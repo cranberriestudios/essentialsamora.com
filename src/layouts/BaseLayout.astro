@@ -4,10 +4,12 @@ import "@fontsource/cormorant-garamond/600.css";
 import "@fontsource/inter/400.css";
 import "@fontsource/inter/500.css";
 import "@fontsource/inter/600.css";
+import "@fontsource/inter/200.css";
+import "@fontsource/inter/800.css";
 import "../styles/global.css";
 import Header from "../components/site/Header.astro";
 import Footer from "../components/site/Footer.astro";
-import { business } from "../data/business";
+import { business, mapsUrl } from "../data/business";
 
 interface Props {
   title: string;
@@ -15,21 +17,76 @@ interface Props {
   nav?: "home" | "massage" | "shop" | "book" | "about" | "contact";
   jsonld?: Record<string, unknown> | Record<string, unknown>[];
   ogType?: string;
+  socialImage?: string;
+  socialImageAlt?: string;
+  noindex?: boolean;
 }
 
-const { title, description, nav = "home", jsonld, ogType = "website" } = Astro.props;
+const {
+  title,
+  description,
+  nav = "home",
+  jsonld,
+  ogType = "website",
+  socialImage = "/assets/img/share/essentials-amora.jpg",
+  socialImageAlt = "Essentials Amora botanical body care and Soluna Touch Therapy in Gainesville, Florida",
+  noindex = false,
+} = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
+const socialImageUrl = new URL(socialImage, Astro.site);
+
+const practitioner = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "@id": "https://www.essentialsamora.com/#erika",
+  name: business.practitionerFullName,
+  jobTitle: "Licensed Massage Therapist",
+  worksFor: { "@id": "https://www.essentialsamora.com/#soluna" },
+  hasCredential: {
+    "@type": "EducationalOccupationalCredential",
+    name: business.licenseTitle,
+    credentialCategory: "Professional license",
+    identifier: business.licenseNumber,
+  },
+};
+
+const brand = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "@id": "https://www.essentialsamora.com/#organization",
+  name: business.name,
+  slogan: business.tagline,
+  url: "https://www.essentialsamora.com/",
+  logo: "https://www.essentialsamora.com/assets/img/brand/logo-dreamcatcher-1280w.jpg",
+  founder: { "@id": "https://www.essentialsamora.com/#erika" },
+};
 
 const localBusiness = {
   "@context": "https://schema.org",
-  "@type": "DaySpa",
-  "@id": "https://www.essentialsamora.com/#business",
-  name: business.name,
-  alternateName: business.practice,
+  "@type": "HealthAndBeautyBusiness",
+  "@id": "https://www.essentialsamora.com/#soluna",
+  name: business.practice,
+  alternateName: `${business.name} - ${business.practice}`,
   slogan: business.tagline,
   url: "https://www.essentialsamora.com/",
+  image: "https://www.essentialsamora.com/assets/img/services/treatment-room-1280w.jpg",
   telephone: business.phone,
   email: business.email,
+  priceRange: "$$",
+  areaServed: {
+    "@type": "City",
+    name: "Gainesville",
+    containedInPlace: { "@type": "State", name: "Florida" },
+  },
+  parentOrganization: { "@id": "https://www.essentialsamora.com/#organization" },
+  founder: { "@id": "https://www.essentialsamora.com/#erika" },
+  hasMap: mapsUrl,
+  sameAs: [mapsUrl],
+  geo: {
+    "@type": "GeoCoordinates",
+    latitude: business.google.latitude,
+    longitude: business.google.longitude,
+  },
   address: {
     "@type": "PostalAddress",
     streetAddress: business.address.street,
@@ -38,9 +95,8 @@ const localBusiness = {
     postalCode: business.address.postalCode,
     addressCountry: business.address.country,
   },
-  hasCredential: business.license,
 };
-const schemas = [localBusiness, ...(Array.isArray(jsonld) ? jsonld : jsonld ? [jsonld] : [])];
+const schemas = [brand, localBusiness, practitioner, ...(Array.isArray(jsonld) ? jsonld : jsonld ? [jsonld] : [])];
 ---
 
 <!doctype html>
@@ -50,15 +106,27 @@ const schemas = [localBusiness, ...(Array.isArray(jsonld) ? jsonld : jsonld ? [j
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex,follow" />}
     <link rel="canonical" href={canonical} />
     <meta name="theme-color" content="#2e1f1a" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32x32.png" type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
     <meta property="og:type" content={ogType} />
     <meta property="og:site_name" content={business.name} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content={socialImageUrl} />
+    <meta property="og:image:secure_url" content={socialImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={socialImageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={socialImageUrl} />
+    <meta name="twitter:image:alt" content={socialImageAlt} />
     {schemas.map((s) => <script type="application/ld+json" set:html={JSON.stringify(s)} />)}
   </head>
   <body class="min-h-screen flex flex-col font-body text-amora-ink bg-amora-cream">
@@ -72,5 +140,44 @@ const schemas = [localBusiness, ...(Array.isArray(jsonld) ? jsonld : jsonld ? [j
       <slot />
     </main>
     <Footer />
+    <script>
+      const closePreview = (dialog: HTMLDialogElement) => {
+        dialog.close();
+        document.documentElement.style.overflow = "";
+      };
+
+      document.addEventListener("click", (event) => {
+        const target = event.target;
+        if (!(target instanceof Element)) return;
+
+        const opener = target.closest<HTMLElement>("[data-preview-open]");
+        if (opener) {
+          const id = opener.dataset.previewOpen;
+          const dialog = id ? document.getElementById(id) : null;
+          if (dialog instanceof HTMLDialogElement) {
+            dialog.showModal();
+            document.documentElement.style.overflow = "hidden";
+          }
+          return;
+        }
+
+        const closer = target.closest<HTMLElement>("[data-preview-close]");
+        if (closer) {
+          const dialog = closer.closest("dialog");
+          if (dialog instanceof HTMLDialogElement) closePreview(dialog);
+          return;
+        }
+
+        if (target instanceof HTMLDialogElement) {
+          const rect = target.getBoundingClientRect();
+          const outside = event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom;
+          if (outside) closePreview(target);
+        }
+      });
+
+      document.addEventListener("close", (event) => {
+        if (event.target instanceof HTMLDialogElement) document.documentElement.style.overflow = "";
+      }, true);
+    </script>
   </body>
 </html>

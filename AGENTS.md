@@ -33,6 +33,25 @@ Discover provider configuration and identity through the installed private
 skills at runtime. Do not embed hosts, endpoints, IDs, accounts, credentials,
 or other private operational details in this repository.
 
+## Images
+
+- Owner originals live in `media/originals/` (never served). Production
+  derivatives are generated: `npm run images` → `public/assets/img/*-480w.webp`
+  etc. Use `<ResponsiveImage>` with the extensionless stem.
+- Never hotlink Wix (`static.wixstatic.com`). Do not migrate Wix stock imagery
+  (e.g. "Citrus Fruits") without verified off-Wix reuse rights. Do not
+  substitute stock/AI imagery where genuine business photography exists.
+
+## Footer / legal
+
+Every page must render the cranberrie signature (official icon at
+`public/assets/brand/cranberrie-icon.png`, link to https://cranberriestudios.com)
+plus a legal row: Terms · Privacy · Booking Policies · Shipping & Returns ·
+Contact. The footer signature uses only the heavier-weight `cranberriestudios`
+wordmark with the official icon and a dynamic Cranberrie copyright year; do not
+add a customer copyright line or credit descriptor. Legal pages carry the
+LegalAssumption drafting notice; `◆` marks decisions awaiting Erika's confirmation.
+
 ## Build / verify
 
 - `npm run build` then `npm run preview` (workerd). `npm test`, `npm run check`.

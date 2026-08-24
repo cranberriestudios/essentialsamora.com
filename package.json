@@ -9,6 +9,7 @@
     "preview": "wrangler dev",
     "deploy": "astro build && wrangler deploy",
     "check": "astro check && tsc --noEmit",
+    "images": "node scripts/optimize-images.mjs",
     "test": "vitest run",
     "test:e2e": "playwright test",
     "lint": "eslint .",
@@ -38,6 +39,7 @@
     "prettier": "^3.9.6",
     "prettier-plugin-astro": "^0.14.1",
     "prettier-plugin-tailwindcss": "^0.8.1",
+    "sharp": "^0.35.3",
     "typescript": "^6.0.3",
     "vitest": "^4.1.11",
     "wrangler": "^4.125.0"

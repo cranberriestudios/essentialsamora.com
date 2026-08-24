@@ -10,8 +10,24 @@
 - [ ] Download **original** media from Wix Media Manager (not resized derivatives)
 - [ ] Archive all exports offline (migration archive)
 
-Current images under `public/assets/img/` were sourced from the live site as a
-stopgap; replace with Media Manager originals during cutover prep.
+Current images under `public/assets/img/` are **optimized derivatives**
+generated from originals preserved in `media/originals/` via
+`npm run images` (sharp). Media Manager originals still to fetch at cutover:
+full photo library beyond the set already mirrored, plus any originals that
+supersede the Wix-hosted copies (e.g. if larger versions exist).
+
+## Imagery decisions
+
+- Erika portrait, treatment room, dreamcatcher logo, product shots, and the
+  Soluna room photo are **owner/business photography** — migrated and in use.
+- `FB_IMG_1757948376803.jpg` (Erika's market booth with dog, sideways
+  rotation) preserved at `media/originals/archive/` — genuine business-history
+  artifact; candidate for an About-page "popping up since 2012" story slot
+  pending Erika's approval (casual quality, needs rotation).
+- "Citrus Fruits" (`11062b_ce2fd8513fae421187d7425625c8bcf9~mv2.jpg`) is Wix
+  stock content — **not migrated**; reuse rights outside Wix unverified.
+- Wix icon/social-sprite assets — not migrated; social links only once the
+  owner supplies real profile URLs.
 
 ## URL inventory & disposition (Wix crawl)
 

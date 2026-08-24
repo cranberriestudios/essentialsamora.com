@@ -32,7 +32,7 @@ const jsonld = {
       Made in small batches from essential oils and nature's finest. Available at the studio —
       {business.address.street}, Gainesville — and by arrangement.
     </p>
-    <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+    <div class="grid auto-rows-fr items-stretch gap-5 sm:grid-cols-2 lg:grid-cols-3">
       {products.map((p) => <ProductCard product={p} />)}
     </div>
   </section>

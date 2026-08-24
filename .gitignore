@@ -10,4 +10,5 @@ dist/
 coverage/
 playwright-report/
 test-results/
+media/originals/google/
 .DS_Store

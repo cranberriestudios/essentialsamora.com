@@ -1,0 +1,75 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import LegalAssumption from "../components/site/LegalAssumption.astro";
+import { business } from "../data/business";
+
+export const prerender = true;
+---
+
+<BaseLayout
+  title="Privacy | Essentials Amora"
+  description="How Essentials Amora handles your information — booking, payment, and contact data processed through Square and Cloudflare."
+>
+  <section class="mx-auto max-w-3xl px-5 py-12 sm:py-16">
+    <h1 class="font-display text-4xl sm:text-5xl m-0 mb-3">Privacy</h1>
+    <p class="text-sm text-amora-ink-soft m-0 mb-6">Last reviewed: August 2026</p>
+    <div class="mb-8"><LegalAssumption /></div>
+
+    <div class="space-y-8 text-amora-ink-soft leading-relaxed">
+      <section aria-labelledby="p-collect">
+        <h2 id="p-collect" class="font-display text-2xl text-amora-ink m-0 mb-3">What we collect</h2>
+        <p>
+          When you book online we collect your <strong class="text-amora-ink">name, email address,
+          phone number, and any note you choose to add</strong> — only what is needed to schedule and
+          confirm your appointment. We do not run advertising trackers, analytics beacons, or social
+          media pixels on this site.
+        </p>
+      </section>
+
+      <section aria-labelledby="p-where">
+        <h2 id="p-where" class="font-display text-2xl text-amora-ink m-0 mb-3">Where it's processed</h2>
+        <ul class="list-disc pl-5 space-y-2 m-0">
+          <li>
+            <strong class="text-amora-ink">Square</strong> — Booking details and your contact
+            information are stored in Square's Customer Directory, and payments are processed by
+            Square. Card details are encrypted by Square and never touch our servers; we never see or
+            store your full card number.
+          </li>
+          <li>
+            <strong class="text-amora-ink">Cloudflare</strong> — This website is hosted on Cloudflare,
+            which processes the technical request data needed to deliver pages reliably and securely
+            (standard web-server logs such as IP address and request metadata).
+          </li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="p-use">
+        <h2 id="p-use" class="font-display text-2xl text-amora-ink m-0 mb-3">How we use it</h2>
+        <ul class="list-disc pl-5 space-y-2 m-0">
+          <li>Scheduling, confirming, and reminding you about appointments</li>
+          <li>Handling payments, receipts, cancellations, and rescheduling</li>
+          <li>Answering your questions when you contact us</li>
+        </ul>
+        <p class="mt-3">We do not sell your information or share it for marketing by others. <span class="font-semibold">◆</span> If appointment reminder emails/SMS preferences should be opt-in or have specific wording, Erika to confirm.</p>
+      </section>
+
+      <section aria-labelledby="p-retention">
+        <h2 id="p-retention" class="font-display text-2xl text-amora-ink m-0 mb-3">Keeping &amp; controlling your data</h2>
+        <p>
+          Customer records live in Square's systems while they are useful for scheduling and
+          legitimate business records. You can ask us to update or delete your information (subject
+          to records we must legally keep, such as payment/transaction history) by contacting us.
+        </p>
+      </section>
+
+      <section aria-labelledby="p-contact">
+        <h2 id="p-contact" class="font-display text-2xl text-amora-ink m-0 mb-3">Contact</h2>
+        <p>
+          Questions about your information: {business.phone} ·
+          <a class="text-amora-terra-deep font-semibold" href={`mailto:${business.email}`}>{business.email}</a> ·
+          <a class="text-amora-terra-deep font-semibold" href="/contact/">contact page</a>.
+        </p>
+      </section>
+    </div>
+  </section>
+</BaseLayout>

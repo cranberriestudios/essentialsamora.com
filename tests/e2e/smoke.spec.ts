@@ -17,6 +17,10 @@ const routes = [
   "/about/",
   "/contact/",
   "/policies/",
+  "/terms/",
+  "/privacy/",
+  "/shipping-returns/",
+  "/qrcodes/",
 ];
 
 test.describe("site surface", () => {
@@ -25,7 +29,7 @@ test.describe("site surface", () => {
       const res = await page.goto(route);
       expect(res?.status(), route).toBe(200);
       await expect(page.locator("h1")).toHaveCount(1);
-      await expect(page.locator("header nav a", { hasText: "Book Now" })).toBeVisible();
+      await expect(page.getByRole("banner").getByRole("link", { name: /Essentials Amora.*home/i })).toBeVisible();
     });
   }
 
@@ -46,6 +50,70 @@ test.describe("site surface", () => {
     const html = await page.content();
     expect(html).not.toContain("wixstatic.com");
     expect(html).not.toContain("wix.com");
+  });
+
+  test("homepage presents maker, products, then massage", async ({ page }) => {
+    await page.goto("/");
+    const headings = await page.locator("main h1, main h2").allTextContents();
+    expect(headings.indexOf("Handcrafted body care")).toBeGreaterThan(headings.indexOf("Made by hand. Rooted in care."));
+    expect(headings.indexOf("Soluna Touch Therapy")).toBeGreaterThan(headings.indexOf("Handcrafted body care"));
+  });
+
+  test("product previews and cart controls hydrate under CSP", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: "Preview Solar Flare" }).click();
+
+    const dialog = page.getByRole("dialog", { name: "Solar Flare" });
+    await expect(dialog).toBeVisible();
+    const box = await dialog.boundingBox();
+    const viewport = page.viewportSize();
+    expect(box).not.toBeNull();
+    expect(viewport).not.toBeNull();
+    expect(box!.height).toBeLessThanOrEqual(viewport!.height * 0.84);
+
+    await dialog.getByRole("button", { name: "Add to cart" }).click();
+    await expect(dialog.getByRole("button", { name: "Added" })).toBeVisible();
+    await dialog.getByRole("button", { name: "Close preview" }).click();
+    await expect(dialog).not.toBeVisible();
+  });
+
+  test("footer exposes legal links + cranberrie signature", async ({ page }) => {
+    await page.goto("/");
+    const footer = page.locator("footer");
+    const legal = footer.getByRole("navigation", { name: "Legal" });
+    for (const label of ["Terms", "Privacy", "Booking Policies", "Shipping & Returns", "Contact"]) {
+      await expect(legal.getByRole("link", { name: label })).toBeVisible();
+    }
+    const sig = footer.locator('a[href="https://cranberriestudios.com"]');
+    await expect(sig).toBeVisible();
+    await expect(sig).toHaveAttribute("href", "https://cranberriestudios.com");
+    await expect(sig.locator(".font-extrabold")).toHaveText("cranberrie");
+    await expect(sig.locator(".font-extralight")).toHaveText("studios");
+    await expect(footer.getByText(`© ${new Date().getFullYear()}. All rights reserved.`)).toBeVisible();
+    await expect(footer.getByText(/Essentials Amora.*All rights reserved/i)).toHaveCount(0);
+  });
+
+  test("SEO and utility-page metadata are explicit", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", "https://www.essentialsamora.com/assets/img/share/essentials-amora.jpg");
+    await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute("content", "summary_large_image");
+
+    await page.goto("/qrcodes/");
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex,follow");
+  });
+
+  test("contact exposes a map and direct directions links", async ({ page }) => {
+    await page.goto("/contact/");
+    await expect(page.getByTitle(/Map showing the Essentials Amora studio/i)).toBeVisible();
+    await expect(page.getByRole("link", { name: /Get directions/i }).first()).toHaveAttribute("href", /google\.com\/maps/);
+  });
+
+  test("verified Google profile and review links use the exact place", async ({ page }) => {
+    await page.goto("/contact/");
+    await expect(page.getByRole("link", { name: /Open Soluna Touch Therapy address/i })).toHaveAttribute("href", /query_place_id=ChIJZWVdeSGl6IgRp5PbarHYKtE/);
+
+    const footer = page.locator("footer");
+    await expect(footer.getByRole("link", { name: "Leave a Google review" })).toHaveAttribute("href", /placeid=ChIJZWVdeSGl6IgRp5PbarHYKtE/);
   });
 });
 

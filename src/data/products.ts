@@ -8,6 +8,8 @@ export interface Product {
   cbd: boolean;
   image: string;
   imageAlt: string;
+  /** Additional owner product shots (ResponsiveImage stems). */
+  extraImages?: string[];
 }
 
 export const products: Product[] = [
@@ -18,7 +20,8 @@ export const products: Product[] = [
     tagline: "Deep, comforting moisture",
     description: ["500mg CBD per oz, infused to help ease aches and pains."],
     cbd: true,
-    image: "/assets/img/products/de-blest-body-butter.png",
+    image: "/assets/img/products/de-blest-body-butter",
+    extraImages: ["/assets/img/products/de-blest-body-butter-alt"],
     imageAlt: "Jar of De'Blest Body Butter, a CBD-infused handcrafted body butter",
   },
   {
@@ -33,7 +36,11 @@ export const products: Product[] = [
       "Massage onto damp skin after bathing for a luminous, sun-kissed glow.",
     ],
     cbd: false,
-    image: "/assets/img/products/solar-flare.jpg",
+    image: "/assets/img/products/solar-flare",
+    extraImages: [
+      "/assets/img/products/solar-flare-alt1",
+      "/assets/img/products/solar-flare-alt2",
+    ],
     imageAlt: "Bottle of Solar Flare body oil glowing in warm light",
   },
   {
@@ -45,7 +52,7 @@ export const products: Product[] = [
       "Feel the gold work deep. A carefully crafted blend of turmeric and seven other essential oils to help reduce inflammation, release tension, and support joint and sinus wellness.",
     ],
     cbd: false,
-    image: "/assets/img/products/bengal-butter.jpg",
+    image: "/assets/img/products/bengal-butter",
     imageAlt: "Jar of Bengal Butter, a golden turmeric-infused body butter",
   },
 ];

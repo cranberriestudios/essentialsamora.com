@@ -7,20 +7,31 @@
 
 # Booking catalog
 /book-online /massage/ 301
+/book-online/ /massage/ 301
 
 # Service detail pages
 /service-page/deep-tissue-swedish-massage /massage/deep-tissue-swedish-massage/ 301
+/service-page/deep-tissue-swedish-massage/ /massage/deep-tissue-swedish-massage/ 301
 /service-page/herbal-throw-cbd-or-arnica-infusion /massage/herbal-throw/ 301
+/service-page/herbal-throw-cbd-or-arnica-infusion/ /massage/herbal-throw/ 301
 /service-page/luminous-glow-red-light-therapy-1 /massage/luminous-glow-red-light-therapy/ 301
+/service-page/luminous-glow-red-light-therapy-1/ /massage/luminous-glow-red-light-therapy/ 301
 /service-page/fragrant-flow-aromatherapy /massage/fragrant-flow-aromatherapy/ 301
+/service-page/fragrant-flow-aromatherapy/ /massage/fragrant-flow-aromatherapy/ 301
 /service-page/deep-dive-2-hour-restorative /massage/deep-dive/ 301
+/service-page/deep-dive-2-hour-restorative/ /massage/deep-dive/ 301
 
 # Shop
 /category/all-products /shop/ 301
+/category/all-products/ /shop/ 301
 /category/body-butters-oil /shop/ 301
+/category/body-butters-oil/ /shop/ 301
 /product-page/de-blest-body-butter /shop/de-blest-body-butter/ 301
+/product-page/de-blest-body-butter/ /shop/de-blest-body-butter/ 301
 /product-page/solar-flare /shop/solar-flare/ 301
+/product-page/solar-flare/ /shop/solar-flare/ 301
 /product-page/bengal-butter /shop/bengal-butter/ 301
+/product-page/bengal-butter/ /shop/bengal-butter/ 301
 
 # Intentional 404s (no redirect): /blog and /portfolio carried no real
 # content on the Wix site and are not being reproduced. They fall through

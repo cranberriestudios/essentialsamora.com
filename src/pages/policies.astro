@@ -7,11 +7,17 @@ export const prerender = true;
 
 <BaseLayout
   title="Booking Policies | Essentials Amora — Gainesville, FL"
-  description="Booking, cancellation, deposit and prepayment policies for Essentials Amora massage sessions in Gainesville, FL."
+  description="Booking, cancellation, rescheduling, deposit and no-show policies for Essentials Amora massage appointments in Gainesville, FL."
   nav="contact"
 >
   <section class="mx-auto max-w-3xl px-5 py-12 sm:py-16">
-    <h1 class="font-display text-4xl sm:text-5xl m-0 mb-8">Booking policies</h1>
+    <h1 class="font-display text-4xl sm:text-5xl m-0 mb-3">Booking policies</h1>
+    <p class="text-sm text-amora-ink-soft m-0 mb-8">
+      These policies cover massage <strong class="text-amora-ink">appointments</strong>. For products
+      see <a class="text-amora-terra-deep font-semibold" href="/shipping-returns/">shipping &amp; returns</a>;
+      for site use see <a class="text-amora-terra-deep font-semibold" href="/terms/">terms</a> and
+      <a class="text-amora-terra-deep font-semibold" href="/privacy/">privacy</a>.
+    </p>
 
     <div class="space-y-10">
       <section aria-labelledby="p-booking">
@@ -43,22 +49,12 @@ export const prerender = true;
         </ul>
       </section>
 
-      <section aria-labelledby="p-privacy">
-        <h2 id="p-privacy" class="font-display text-2xl m-0 mb-3">Privacy</h2>
-        <p class="text-amora-ink-soft">
-          We collect only the information needed to book and confirm your appointment (name, email,
-          phone). Customer records are held in Square's secure Customer Directory, and payment
-          information is processed by Square. We do not sell or share your information.
-        </p>
-      </section>
-
-      <section aria-labelledby="p-cbd">
-        <h2 id="p-cbd" class="font-display text-2xl m-0 mb-3">CBD products</h2>
-        <p class="text-amora-ink-soft">
-          Some products contain hemp-derived CBD. These statements have not been evaluated by the
-          Food and Drug Administration. These products are not intended to diagnose, treat, cure,
-          or prevent any disease. Questions? Ask before your session.
-        </p>
+      <section aria-labelledby="p-arriving">
+        <h2 id="p-arriving" class="font-display text-2xl m-0 mb-3">Your visit</h2>
+        <ul class="list-disc pl-5 space-y-2 text-amora-ink-soft">
+          <li>Sessions take place {business.locationNote}, {business.address.street}, Gainesville — by appointment only.</li>
+          <li>Questions about CBD-infused options? Ask before your session; some products contain hemp-derived CBD.</li>
+        </ul>
       </section>
     </div>
 

@@ -18,13 +18,35 @@ export const business = {
   /** Standalone display form (address blocks) */
   locationLine: "Inside Chance Chiropractic Center",
   license: "FL LMT — MA106822",
+  licenseTitle: "Florida Licensed Massage Therapist",
+  licenseNumber: "MA106822",
   practitioner: "Erika",
+  practitionerFullName: "Erika Gettings",
   since: "2012",
   promoCode: "FIRST1",
   promoNote: "$15 off your first visit",
   bookingTimezone: "America/New_York",
+  google: {
+    placeName: "SOLUNA TOUCH THERAPY",
+    category: "Health and beauty shop",
+    placeId: "ChIJZWVdeSGl6IgRp5PbarHYKtE",
+    entityId: "/g/11xyxm41t9",
+    cid: "0xd12ad8b16adb93a7",
+    latitude: 29.6623828,
+    longitude: -82.3383752,
+    plusCode: "MM66+XJ Gainesville, Florida",
+  },
 } as const;
 
-export const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-  `${business.address.street}, ${business.address.city}, ${business.address.region} ${business.address.postalCode}`
-)}`;
+/** Add verified profile/review URLs here; empty values render as coming soon. */
+export const externalLinks: Record<"instagram" | "facebook" | "googleReview", string> = {
+  instagram: "",
+  facebook: "",
+  googleReview: `https://search.google.com/local/writereview?placeid=${business.google.placeId}`,
+};
+
+export const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(business.google.placeName)}&query_place_id=${business.google.placeId}`;
+
+export const mapsDirectionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${business.google.latitude}%2C${business.google.longitude}&destination_place_id=${business.google.placeId}`;
+
+export const mapsEmbedUrl = `https://www.google.com/maps?q=place_id%3A${business.google.placeId}&output=embed`;

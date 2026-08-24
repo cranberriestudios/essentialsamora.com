@@ -6,6 +6,6 @@
     "verbatimModuleSyntax": true,
     "types": ["@types/node"]
   },
-  "include": ["src/**/*.ts", "src/**/*.vue", "src/**/*.astro", "tests/**/*.ts", ".astro/types.d.ts"],
+  "include": ["src/**/*.ts", "src/**/*.vue", "src/**/*.astro", "tests/**/*.ts", ".astro/types.d.ts", "worker-configuration.d.ts"],
   "exclude": ["dist", "node_modules"]
 }

@@ -1,0 +1,43 @@
+---
+/**
+ * Responsive owner-photography component.
+ *
+ * `src` is a stem WITHOUT extension (e.g. "/assets/img/services/treatment-room").
+ * Available widths are discovered at build time from the derivatives produced
+ * by scripts/optimize-images.mjs (`media/originals/**` → public/assets/img/**).
+ */
+interface Props {
+  src: string;
+  alt: string;
+  sizes?: string;
+  class?: string;
+  loading?: "lazy" | "eager";
+  fetchpriority?: "high" | "auto";
+}
+
+const {
+  src,
+  alt,
+  sizes = "(min-width: 1024px) 40vw, 100vw",
+  class: cls = "",
+  loading = "lazy",
+  fetchpriority = "auto",
+} = Astro.props;
+
+const stem = src.replace(/^\/assets\/img\//, "");
+const files = Object.keys(import.meta.glob("/public/assets/img/**/*.webp"));
+const re = new RegExp(`^/public/assets/img/${stem}-(\\d+)w\\.webp$`);
+const widths = files
+  .map((f) => re.exec(f)?.[1])
+  .filter((w): w is string => Boolean(w))
+  .map(Number)
+  .sort((a, b) => a - b);
+
+const srcset = widths.map((w) => `/assets/img/${stem}-${w}w.webp ${w}w`).join(", ");
+const fallback = `/assets/img/${stem}-1280w.jpg`;
+---
+
+<picture>
+  {srcset && <source type="image/webp" srcset={srcset} sizes={sizes} />}
+  <img src={fallback} alt={alt} class={cls} loading={loading} fetchpriority={fetchpriority} decoding="async" />
+</picture>

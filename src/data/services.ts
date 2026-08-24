@@ -14,6 +14,7 @@ export interface Service {
   /** Display-only cached price, in USD. Square Catalog is authoritative. */
   priceLabel: string;
   priceFrom: number;
+  /** ResponsiveImage stem (no extension) — derivatives generated from media/originals. */
   image: string;
   imageAlt: string;
 }
@@ -29,8 +30,8 @@ export const services: Service[] = [
     durations: [60, 90, 120],
     priceLabel: "From $75",
     priceFrom: 75,
-    image: "/assets/img/services/deep-tissue-swedish-massage.png",
-    imageAlt: "Warm massage studio setting prepared for a deep tissue session",
+    image: "/assets/img/services/treatment-room",
+    imageAlt: "The Essentials Amora treatment room — houseplants, salt lamp glow, and a massage table",
   },
   {
     slug: "herbal-throw",
@@ -42,7 +43,7 @@ export const services: Service[] = [
     durations: [60],
     priceLabel: "$100 · 1 hr",
     priceFrom: 100,
-    image: "/assets/img/services/herbal-throw.jpg",
+    image: "/assets/img/services/herbal-throw",
     imageAlt: "Handcrafted herbal infusion oils and botanicals used in the Herbal Throw treatment",
   },
   {
@@ -55,7 +56,7 @@ export const services: Service[] = [
     durations: [60],
     priceLabel: "$90 · 1 hr",
     priceFrom: 90,
-    image: "/assets/img/services/luminous-glow-red-light-therapy.jpg",
+    image: "/assets/img/services/luminous-glow-red-light-therapy",
     imageAlt: "Soft red light glowing across a calm treatment room",
   },
   {
@@ -68,7 +69,7 @@ export const services: Service[] = [
     durations: [60],
     priceLabel: "$85 · 1 hr",
     priceFrom: 85,
-    image: "/assets/img/services/fragrant-flow-aromatherapy.png",
+    image: "/assets/img/services/fragrant-flow-aromatherapy",
     imageAlt: "Essential oil bottles and fresh botanicals arranged for an aromatherapy session",
   },
   {
@@ -81,8 +82,8 @@ export const services: Service[] = [
     durations: [120],
     priceLabel: "$140 · 2 hr",
     priceFrom: 140,
-    image: "/assets/img/brand/soluna-touch-therapy.jpg",
-    imageAlt: "Soluna Touch Therapy branding artwork — the pulse of the sun, the whisper of the moon",
+    image: "/assets/img/brand/soluna-touch-therapy",
+    imageAlt: "The Soluna Touch Therapy studio — warm lamplight, plants, and framed credentials",
   },
 ];
 

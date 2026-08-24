@@ -1,0 +1,66 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { business, externalLinks } from "../data/business";
+
+export const prerender = true;
+
+const destinations = [
+  { label: "Instagram", href: externalLinks.instagram, note: "Follow studio updates and new products" },
+  { label: "Facebook", href: externalLinks.facebook, note: "Connect with Essentials Amora" },
+  { label: "Google review", href: externalLinks.googleReview, note: "Share your experience after a visit" },
+];
+---
+
+<BaseLayout
+  title="Connect with Essentials Amora"
+  description="Social profiles and review links for Essentials Amora in Gainesville, Florida."
+  noindex
+>
+  <section class="mx-auto max-w-2xl px-5 py-12 sm:py-20">
+    <div class="text-center">
+      <img
+        src="/assets/img/brand/logo-dreamcatcher-1280w.jpg"
+        alt="Essentials Amora dreamcatcher logo"
+        class="mx-auto h-24 w-24 rounded-full border border-amora-line object-cover shadow-sm"
+        width="96"
+        height="96"
+      />
+      <p class="mt-6 text-xs font-semibold uppercase tracking-[0.22em] text-amora-terra-deep">{business.name}</p>
+      <h1 class="mt-2 font-display text-4xl sm:text-5xl">Stay connected</h1>
+      <p class="mx-auto mt-4 max-w-lg text-amora-ink-soft">
+        Social and review destinations will appear here as soon as the verified links are available.
+      </p>
+    </div>
+
+    <div class="mt-10 grid gap-4">
+      {destinations.map((destination) => (
+        destination.href ? (
+          <a
+            href={destination.href}
+            target="_blank"
+            rel="noreferrer"
+            class="flex items-center justify-between gap-5 rounded-[var(--radius-card)] border border-amora-line bg-amora-card p-5 text-amora-ink no-underline shadow-sm transition hover:-translate-y-0.5 hover:border-amora-terra"
+          >
+            <span>
+              <strong class="block text-lg">{destination.label}</strong>
+              <span class="mt-1 block text-sm text-amora-ink-soft">{destination.note}</span>
+            </span>
+            <span aria-hidden="true" class="text-2xl text-amora-terra-deep">→</span>
+          </a>
+        ) : (
+          <div class="flex items-center justify-between gap-5 rounded-[var(--radius-card)] border border-dashed border-amora-line bg-amora-card/60 p-5 text-amora-ink-soft">
+            <span>
+              <strong class="block text-lg text-amora-ink">{destination.label}</strong>
+              <span class="mt-1 block text-sm">{destination.note}</span>
+            </span>
+            <span class="shrink-0 whitespace-nowrap rounded-full bg-amora-cream px-3 py-1 text-xs font-semibold uppercase tracking-wider">Coming soon</span>
+          </div>
+        )
+      ))}
+    </div>
+
+    <p class="mt-10 text-center text-sm text-amora-ink-soft">
+      Need help now? Call or text <a class="font-semibold text-amora-terra-deep" href={`tel:${business.phoneHref}`}>{business.phone}</a>.
+    </p>
+  </section>
+</BaseLayout>

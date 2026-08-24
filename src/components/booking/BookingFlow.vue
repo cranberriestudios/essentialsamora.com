@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, onMounted, ref } from "vue";
 import PaymentForm from "./PaymentForm.vue";
 import { customerSchema, type AvailabilityResponse, type BookingConfirmation } from "../../lib/contracts/booking";
 import { business } from "../../data/business";
@@ -58,6 +58,16 @@ const serviceKey = computed(() =>
 const amountLabel = computed(() => service.value?.priceLabel ?? "");
 
 const stepIndex = computed(() => steps.findIndex((s) => s.id === step.value));
+
+onMounted(() => {
+  const slug = props.preselect ?? new URLSearchParams(window.location.search).get("service");
+  const selected = props.services.find((s) => s.slug === slug);
+  if (!selected) return;
+
+  service.value = selected;
+  duration.value = selected.durations[0];
+  step.value = "time";
+});
 
 function chooseService(s: FlowService) {
   service.value = s;

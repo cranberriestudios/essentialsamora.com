@@ -1,6 +1,8 @@
 ---
 import type { Product } from "../../data/products";
 import { business } from "../../data/business";
+import AddToCartButton from "../shop/AddToCartButton.vue";
+import ResponsiveImage from "./ResponsiveImage.astro";
 
 interface Props {
   product: Product;
@@ -10,14 +12,28 @@ const { product } = Astro.props;
 
 <article>
   <div class="mx-auto max-w-6xl px-5 py-10 sm:py-14 grid gap-8 md:grid-cols-2">
-    <img
-      src={product.image}
-      alt={product.imageAlt}
-      class="w-full aspect-square object-cover rounded-[var(--radius-card)] border border-amora-line"
-      loading="eager"
-      decoding="async"
-      fetchpriority="high"
-    />
+    <div>
+      <ResponsiveImage
+        src={product.image}
+        alt={product.imageAlt}
+        class="w-full aspect-square object-cover rounded-[var(--radius-card)] border border-amora-line"
+        sizes="(min-width: 768px) 50vw, 100vw"
+        loading="eager"
+        fetchpriority="high"
+      />
+      {product.extraImages && product.extraImages.length > 0 && (
+        <div class="mt-3 grid grid-cols-2 gap-3">
+          {product.extraImages.map((stem) => (
+            <ResponsiveImage
+              src={stem}
+              alt={`${product.name} — additional view`}
+              class="w-full aspect-square object-cover rounded-[var(--radius-card)] border border-amora-line"
+              sizes="25vw"
+            />
+          ))}
+        </div>
+      )}
+    </div>
     <div>
       <nav class="text-sm text-amora-ink-soft mb-4" aria-label="Breadcrumb">
         <ol class="list-none p-0 m-0 flex gap-1.5 flex-wrap">
@@ -37,11 +53,12 @@ const { product } = Astro.props;
       <div class="rounded-[var(--radius-card)] border border-amora-line bg-amora-card p-5 max-w-xl">
         <h2 class="font-display text-lg m-0 mb-2">How to buy</h2>
         <p class="text-sm text-amora-ink-soft m-0 mb-4">
-          Products are available at the studio ({business.address.street}, Gainesville) and by
-          arrangement. Online checkout via Square is coming soon.
+          Add eligible products to your cart for online checkout, or purchase at the studio
+          ({business.address.street}, Gainesville). Final price and availability are verified through Square.
         </p>
         <div class="flex gap-3 flex-wrap">
-          <a href="/contact/" class="rounded-full bg-amora-terra px-6 py-2.5 font-semibold text-white no-underline hover:bg-amora-terra-deep transition-colors">Contact to Order</a>
+          <AddToCartButton productKey={product.slug} disabled={product.cbd} disabledLabel="Studio purchase only" client:load />
+          <a href="/cart/" class="rounded-full border border-amora-terra px-6 py-2.5 font-semibold text-amora-terra-deep no-underline">View cart</a>
           <a href={`tel:${business.phoneHref}`} class="rounded-full border border-amora-terra px-6 py-2.5 font-semibold text-amora-terra-deep no-underline">Call {business.phone}</a>
         </div>
       </div>

@@ -1,0 +1,25 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import CartView from "../components/shop/CartView.vue";
+import { products } from "../data/products";
+
+export const prerender = true;
+
+const productSummaries = products.map(({ slug, name, price, size, image, cbd }) => ({ slug, name, price, size, image, cbd }));
+---
+
+<BaseLayout
+  title="Shopping Cart | Essentials Amora"
+  description="Review handcrafted Essentials Amora body care selected for purchase."
+  nav="shop"
+  noindex
+>
+  <section class="mx-auto max-w-6xl px-5 py-10 sm:py-16">
+    <p class="m-0 text-xs font-semibold uppercase tracking-[0.24em] text-amora-terra-deep">Essentials Amora shop</p>
+    <h1 class="mt-2 font-display text-4xl sm:text-5xl">Shopping cart</h1>
+    <p class="mt-4 max-w-2xl text-amora-ink-soft">Review products separately from massage booking. Secure payment stays on this site and uses Square when checkout is enabled.</p>
+    <div class="mt-10">
+      <CartView products={productSummaries} client:load />
+    </div>
+  </section>
+</BaseLayout>
