@@ -1,5 +1,38 @@
 # Agent Notes — essentialsamora.com
 
+## Repository Source of Truth
+
+GitLab is canonical.
+
+GitHub is a forced downstream publication mirror produced by GitLab CI using:
+
+```bash
+git push github --mirror --force
+```
+
+Never make authoritative code changes directly on GitHub.
+
+All source changes must be committed and pushed to GitLab first. Allow GitLab
+CI to mirror the resulting refs and tags to GitHub.
+
+GitHub may be used for read-only inspection, distribution, and validation.
+
+A GitHub-only commit, branch, or tag can be overwritten or removed by the next
+GitLab mirror run. Never rely on GitHub to merge changes back into GitLab.
+
+## Repository Operations
+
+For cross-provider repository work, load the installed private
+`project-management` skill first. Then load `gitlab` for canonical development,
+CI/CD, and release operations, followed by `github` for downstream mirrors,
+tags, releases, assets, and publishing verification. Load
+`nextcloud-tasks-deck` only when Tasks or Deck are involved, and load
+`cranberriestudios-dns` for DNS, tunnel, ingress, or certificate work.
+
+Discover provider configuration and identity through the installed private
+skills at runtime. Do not embed hosts, endpoints, IDs, accounts, credentials,
+or other private operational details in this repository.
+
 ## Build / verify
 
 - `npm run build` then `npm run preview` (workerd). `npm test`, `npm run check`.
