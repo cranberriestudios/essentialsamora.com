@@ -9,7 +9,7 @@ interface Props {
 const { product } = Astro.props;
 ---
 
-<article class="flex h-full flex-col overflow-hidden rounded-[var(--radius-card)] border border-amora-line bg-amora-card shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+<article data-product-card={product.slug} class="flex h-full flex-col overflow-hidden rounded-[var(--radius-card)] border border-amora-line bg-amora-card shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
   <button
     type="button"
     data-preview-open={`product-preview-${product.slug}`}
@@ -22,6 +22,7 @@ const { product } = Astro.props;
       alt={product.imageAlt}
       class="h-full min-h-48 w-full object-cover sm:aspect-square sm:h-auto sm:min-h-0"
       sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+      cartImage
     />
     <div class="flex min-w-0 flex-col gap-3 p-4 sm:p-5">
       <h3 class="m-0 font-display text-lg leading-tight text-amora-ink sm:text-xl">{product.name}</h3>
@@ -29,10 +30,6 @@ const { product } = Astro.props;
       <p class="m-0 font-display text-lg text-amora-terra-deep">
         ${product.price}{product.size ? <span class="font-body text-sm text-amora-ink-soft"> · {product.size}</span> : null}
       </p>
-      <span class="flex items-center gap-2 pt-1 text-sm font-semibold text-amora-terra-deep">
-        <img src="/favicon.svg" alt="" class="h-3.5 w-3.5" aria-hidden="true" />
-        More details
-      </span>
     </div>
   </button>
   <div class="flex flex-wrap items-center gap-3 border-t border-amora-line px-4 py-3 sm:px-5">
@@ -52,6 +49,7 @@ const { product } = Astro.props;
         alt={product.imageAlt}
         class="aspect-[4/3] max-h-[24vh] w-full object-cover md:max-h-none md:h-full md:min-h-[24rem]"
         sizes="(min-width: 768px) 50vw, 100vw"
+        cartImage
       />
       <div class="flex flex-col justify-center px-5 py-6 sm:px-8 sm:py-8">
         <p class="m-0 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-amora-terra-deep"><img src="/favicon.svg" alt="" class="h-3.5 w-3.5" aria-hidden="true" />Product preview</p>

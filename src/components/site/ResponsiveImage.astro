@@ -13,6 +13,7 @@ interface Props {
   class?: string;
   loading?: "lazy" | "eager";
   fetchpriority?: "high" | "auto";
+  cartImage?: boolean;
 }
 
 const {
@@ -22,6 +23,7 @@ const {
   class: cls = "",
   loading = "lazy",
   fetchpriority = "auto",
+  cartImage = false,
 } = Astro.props;
 
 const stem = src.replace(/^\/assets\/img\//, "");
@@ -39,5 +41,5 @@ const fallback = `/assets/img/${stem}-1280w.jpg`;
 
 <picture>
   {srcset && <source type="image/webp" srcset={srcset} sizes={sizes} />}
-  <img src={fallback} alt={alt} class={cls} loading={loading} fetchpriority={fetchpriority} decoding="async" />
+  <img src={fallback} alt={alt} class={cls} loading={loading} fetchpriority={fetchpriority} decoding="async" data-cart-image={cartImage ? "true" : undefined} />
 </picture>

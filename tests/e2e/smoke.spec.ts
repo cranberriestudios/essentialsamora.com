@@ -59,7 +59,17 @@ test.describe("site surface", () => {
     expect(headings.indexOf("Soluna Touch Therapy")).toBeGreaterThan(headings.indexOf("Handcrafted body care"));
   });
 
-  test("product previews and cart controls hydrate under CSP", async ({ page }) => {
+  test("product cards expose one details control", async ({ page }) => {
+    await page.goto("/");
+    for (const card of await page.locator("[data-product-card]").all()) {
+      await expect(card.getByRole("button", { name: "More details" })).toHaveCount(1);
+    }
+    for (const card of await page.locator("[data-service-card]").all()) {
+      await expect(card.getByRole("button", { name: "More details" })).toHaveCount(1);
+    }
+  });
+
+  test("cart works from previews, cards, and product pages", async ({ page }) => {
     await page.goto("/");
     await page.getByRole("button", { name: "Preview Solar Flare" }).click();
 
@@ -72,9 +82,21 @@ test.describe("site surface", () => {
     expect(box!.height).toBeLessThanOrEqual(viewport!.height * 0.84);
 
     await dialog.getByRole("button", { name: "Add to cart" }).click();
-    await expect(dialog.getByRole("button", { name: "Added" })).toBeVisible();
-    await dialog.getByRole("button", { name: "Close preview" }).click();
     await expect(dialog).not.toBeVisible();
+    await expect(page.locator("[data-cart-flyer]")).toBeAttached();
+    await expect(page.locator("[data-cart-target]:visible span")).toHaveText("1");
+    await expect(page.locator('[data-product-card="solar-flare"]').getByRole("button", { name: "Add another (1)" })).toBeVisible();
+    await expect(page.locator("[data-cart-flyer]")).toHaveCount(0, { timeout: 2_000 });
+
+    await page.locator('[data-product-card="solar-flare"]').getByRole("button", { name: "Add another (1)" }).click();
+    await expect(page.getByRole("dialog", { name: "Solar Flare" })).not.toBeVisible();
+    await expect(page.locator("[data-cart-target]:visible span")).toHaveText("2");
+
+    await page.goto("/shop/solar-flare/");
+    await page.getByRole("button", { name: "Add another (2)" }).click();
+    await expect(page.locator("[data-cart-target]:visible span")).toHaveText("3");
+    await page.getByRole("link", { name: "View cart" }).click();
+    await expect(page.getByRole("heading", { name: "3 items" })).toBeVisible();
   });
 
   test("footer exposes legal links + cranberrie signature", async ({ page }) => {

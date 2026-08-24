@@ -20,6 +20,7 @@ const { product } = Astro.props;
         sizes="(min-width: 768px) 50vw, 100vw"
         loading="eager"
         fetchpriority="high"
+        cartImage
       />
       {product.extraImages && product.extraImages.length > 0 && (
         <div class="mt-3 grid grid-cols-2 gap-3">

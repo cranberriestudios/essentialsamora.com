@@ -8,7 +8,7 @@ interface Props {
 const { service } = Astro.props;
 ---
 
-<article class="flex h-full flex-col overflow-hidden rounded-[var(--radius-card)] border border-amora-line bg-amora-card shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+<article data-service-card={service.slug} class="flex h-full flex-col overflow-hidden rounded-[var(--radius-card)] border border-amora-line bg-amora-card shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
   <button
     type="button"
     data-preview-open={`service-preview-${service.slug}`}
@@ -31,10 +31,6 @@ const { service } = Astro.props;
           {service.durations.length > 1 ? `${service.durations[0]}–${service.durations.at(-1)} min` : `${service.durations[0]} min`}
         </span>
       </div>
-      <span class="flex items-center gap-2 pt-1 text-sm font-semibold text-amora-terra-deep">
-        <img src="/favicon.svg" alt="" class="h-3.5 w-3.5" aria-hidden="true" />
-        More details
-      </span>
     </div>
   </button>
   <div class="flex flex-wrap items-center gap-3 border-t border-amora-line px-4 py-3 sm:px-5">
