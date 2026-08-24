@@ -6,8 +6,8 @@
 # Workers _redirects only supports relative paths.
 
 # Booking catalog
-/book-online /massage/ 301
-/book-online/ /massage/ 301
+/book-online /book/ 301
+/book-online/ /book/ 301
 
 # Service detail pages
 /service-page/deep-tissue-swedish-massage /massage/deep-tissue-swedish-massage/ 301

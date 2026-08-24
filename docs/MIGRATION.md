@@ -34,7 +34,7 @@ supersede the Wix-hosted copies (e.g. if larger versions exist).
 | Wix URL | Status | New home |
 | --- | --- | --- |
 | `/` | 200 (said "under construction" — not migrated) | `/` (rebuilt) |
-| `/book-online` | 200 | 301 → `/massage/` |
+| `/book-online` | 200 | 301 → `/book/` (preserves printed business-card QR) |
 | `/service-page/deep-tissue-swedish-massage` | 200 | 301 → `/massage/deep-tissue-swedish-massage/` |
 | `/service-page/herbal-throw-cbd-or-arnica-infusion` | 200 | 301 → `/massage/herbal-throw/` |
 | `/service-page/luminous-glow-red-light-therapy-1` | 200 | 301 → `/massage/luminous-glow-red-light-therapy/` |
@@ -50,6 +50,10 @@ supersede the Wix-hosted copies (e.g. if larger versions exist).
 
 Rationale: no blanket homepage redirects; dead Wix pages fall through to the
 custom 404.
+
+The printed business-card QR at `https://share.google/FRO1cdx0rCJv11Mzs`
+resolves to `/book-online`. Preserve that path permanently so existing cards
+continue directly into the booking flow.
 
 ## Cutover checklist (DNS transfer pending)
 

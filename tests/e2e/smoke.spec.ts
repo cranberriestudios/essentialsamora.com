@@ -36,7 +36,7 @@ test.describe("site surface", () => {
   test("legacy Wix URLs redirect", async ({ page }) => {
     const res = await page.goto("/book-online/");
     expect(res?.status()).toBe(200);
-    expect(page.url()).toContain("/massage/");
+    expect(page.url()).toContain("/book/");
   });
 
   test("unknown route shows custom 404", async ({ page }) => {
