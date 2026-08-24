@@ -4,7 +4,9 @@ stages:
 # GitHub Mirror (cranberriestudios/essentialsamora.com)
 mirror:github:
   stage: mirror
-  image: alpine/git:latest
+  image:
+    name: alpine/git:latest
+    entrypoint: [""]
   rules:
     - if: $CI_COMMIT_BRANCH == "main"
     - if: $CI_COMMIT_BRANCH == "master"
