@@ -4,11 +4,8 @@
 
 GitLab is canonical.
 
-GitHub is a forced downstream publication mirror produced by GitLab CI using:
-
-```bash
-git push github --mirror --force
-```
+GitHub is a forced downstream publication mirror produced by GitLab CI. The
+mirror publishes only canonical branches and tags, never GitLab-internal refs.
 
 Never make authoritative code changes directly on GitHub.
 
