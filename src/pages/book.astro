@@ -1,0 +1,37 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import BookingFlow from "../components/booking/BookingFlow.vue";
+import PolicyBlock from "../components/site/PolicyBlock.astro";
+import { services } from "../data/services";
+import { business } from "../data/business";
+
+export const prerender = true;
+
+const preselect = Astro.url.searchParams.get("service") ?? undefined;
+const flowServices = services.map((s) => ({
+  slug: s.slug,
+  name: s.name,
+  shortName: s.shortName,
+  tagline: s.tagline,
+  durations: s.durations,
+  priceLabel: s.priceLabel,
+}));
+---
+
+<BaseLayout
+  title="Book a Massage | Essentials Amora — Gainesville, FL"
+  description="Book a massage online with Essentials Amora in Gainesville, FL. Real-time availability, secure Square payment, instant confirmation."
+  nav="book"
+>
+  <section class="mx-auto max-w-3xl px-5 py-10 sm:py-14">
+    <h1 class="font-display text-4xl sm:text-5xl m-0 mb-3">Book your session</h1>
+    <p class="text-lg text-amora-ink-soft m-0 mb-8">
+      Choose a service, see real availability, and confirm in a couple of minutes. Prefer to talk?
+      Call <a class="text-amora-terra-deep font-semibold" href={`tel:${business.phoneHref}`}>{business.phone}</a>.
+    </p>
+    <BookingFlow client:load services={flowServices} preselect={preselect} />
+    <div class="mt-8">
+      <PolicyBlock />
+    </div>
+  </section>
+</BaseLayout>

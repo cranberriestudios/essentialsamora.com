@@ -1,0 +1,34 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import ServicePage from "../../components/site/ServicePage.astro";
+import { serviceBySlug } from "../../data/services";
+
+export const prerender = true;
+
+const service = serviceBySlug("deep-tissue-swedish-massage")!;
+const jsonld = {
+  "@context": "https://schema.org",
+  "@type": "Service",
+  serviceType: service.name,
+  name: service.name,
+  description: service.tagline,
+  url: "https://www.essentialsamora.com/massage/deep-tissue-swedish-massage/",
+  provider: { "@id": "https://www.essentialsamora.com/#business" },
+  areaServed: "Gainesville, FL",
+  offers: {
+    "@type": "Offer",
+    priceCurrency: "USD",
+    price: "75.00",
+    description: "From $75 depending on session length (60 / 90 / 120 minutes)",
+  },
+};
+---
+
+<BaseLayout
+  title="Deep Tissue & Swedish Massage in Gainesville, FL | Essentials Amora"
+  description="60, 90 or 120 minute deep tissue & Swedish massage in Gainesville, FL. Trigger point release, polarity techniques, optional red light or CBD add-ons. From $75."
+  nav="massage"
+  jsonld={jsonld}
+>
+  <ServicePage service={service} />
+</BaseLayout>

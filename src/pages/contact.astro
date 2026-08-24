@@ -1,0 +1,45 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import CtaBand from "../components/site/CtaBand.astro";
+import { business, mapsUrl } from "../data/business";
+
+export const prerender = true;
+---
+
+<BaseLayout
+  title="Contact | Essentials Amora — Gainesville, FL Massage"
+  description="Contact Essentials Amora in Gainesville, FL. Call (352) 234-6177, email, or visit us inside Chance Chiropractic Center at 1240 NW 11th Ave."
+  nav="contact"
+>
+  <section class="mx-auto max-w-3xl px-5 py-12 sm:py-16">
+    <h1 class="font-display text-4xl sm:text-5xl m-0 mb-3">Contact</h1>
+    <p class="text-lg text-amora-ink-soft m-0 mb-10">
+      Questions about a session or a product? Reach out — or book online in two minutes.
+    </p>
+
+    <div class="grid gap-5 sm:grid-cols-2">
+      <section class="rounded-[var(--radius-card)] border border-amora-line bg-amora-card p-6" aria-labelledby="c-call">
+        <h2 id="c-call" class="font-display text-xl m-0 mb-2">Call or text</h2>
+        <p class="m-0"><a class="text-amora-terra-deep font-semibold text-lg" href={`tel:${business.phoneHref}`}>{business.phone}</a></p>
+        <p class="mt-2 text-sm text-amora-ink-soft m-0">Fastest for same-day questions and scheduling help.</p>
+      </section>
+      <section class="rounded-[var(--radius-card)] border border-amora-line bg-amora-card p-6" aria-labelledby="c-email">
+        <h2 id="c-email" class="font-display text-xl m-0 mb-2">Email</h2>
+        <p class="m-0 break-all"><a class="text-amora-terra-deep font-semibold" href={`mailto:${business.email}`}>{business.email}</a></p>
+        <p class="mt-2 text-sm text-amora-ink-soft m-0">Best for product orders and non-urgent questions.</p>
+      </section>
+      <section class="rounded-[var(--radius-card)] border border-amora-line bg-amora-card p-6 sm:col-span-2" aria-labelledby="c-visit">
+        <h2 id="c-visit" class="font-display text-xl m-0 mb-2">Visit the studio</h2>
+        <address class="not-italic m-0">
+          {business.name}<br />
+          {business.locationLine}<br />
+          {business.address.street}<br />
+          {business.address.city}, {business.address.region} {business.address.postalCode}
+        </address>
+        <p class="mt-3 m-0"><a class="text-amora-terra-deep font-semibold" href={mapsUrl}>Open in Google Maps</a></p>
+        <p class="mt-2 text-sm text-amora-ink-soft m-0">By appointment only — book online or call ahead.</p>
+      </section>
+    </div>
+  </section>
+  <CtaBand />
+</BaseLayout>

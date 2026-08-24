@@ -1,0 +1,22 @@
+---
+interface Props {
+  heading?: string;
+  body?: string;
+}
+const {
+  heading = "Ready to feel restored?",
+  body = "Choose your session, pick a time that suits you, and we'll take care of the rest.",
+} = Astro.props;
+---
+
+<section class="bg-amora-ink text-amora-cream text-center">
+  <div class="mx-auto max-w-3xl px-5 py-16">
+    <h2 class="font-display text-3xl sm:text-4xl mb-3">{heading}</h2>
+    <p class="text-[#d8c9bd] mb-7">{body}</p>
+    <a
+      href="/book/"
+      class="inline-block rounded-full bg-amora-terra px-7 py-3 font-semibold text-white no-underline hover:bg-amora-terra-deep transition-colors"
+      >Book an Appointment</a
+    >
+  </div>
+</section>

@@ -1,0 +1,45 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import CtaBand from "../components/site/CtaBand.astro";
+import { business } from "../data/business";
+
+export const prerender = true;
+---
+
+<BaseLayout
+  title="About Erika | Essentials Amora — Gainesville, FL"
+  description="Meet Erika, licensed massage therapist (FL LMT MA106822) and creator of Essentials Amora — hands-on healing and handcrafted botanical body care in Gainesville, FL."
+  nav="about"
+>
+  <section class="mx-auto max-w-3xl px-5 py-12 sm:py-16">
+    <h1 class="font-display text-4xl sm:text-5xl m-0 mb-6">About Essentials Amora</h1>
+    <div class="space-y-5 text-lg text-amora-ink-soft leading-relaxed">
+      <p>
+        From the childhood wonder of mixing backyard “medicines and food” to discovering that such
+        magic is truly possible, Essentials Amora was born. Rooted in aromatherapy training and a
+        love for herbal wisdom, the journey began in 2011 with recipes that continue to evolve.
+        Traveling, trading, and sharing knowledge became not just a practice, but a way of life —
+        and may it remain simply so, for all.
+      </p>
+      <p>
+        Owner and creator <strong class="text-amora-ink">{business.practitioner}</strong> now offers
+        hands-on healing in Gainesville, FL — deep Swedish tissue massage with trigger point
+        (knot-releasing) therapy and polarity techniques, using handcrafted products made from
+        essential oils and nature's finest. Designed to melt stress, ease pain, and elevate your
+        energy.
+      </p>
+    </div>
+
+    <dl class="mt-10 grid grid-cols-[10rem_1fr] gap-y-3 text-sm border-t border-amora-line pt-8">
+      <dt class="font-semibold text-amora-ink">Practice</dt>
+      <dd class="m-0">{business.practice} — {business.tagline}</dd>
+      <dt class="font-semibold text-amora-ink">License</dt>
+      <dd class="m-0">{business.license}</dd>
+      <dt class="font-semibold text-amora-ink">Location</dt>
+      <dd class="m-0">{business.locationLine}, {business.address.street}, {business.address.city}, {business.address.region}</dd>
+      <dt class="font-semibold text-amora-ink">Since</dt>
+      <dd class="m-0">Popping up since {business.since}</dd>
+    </dl>
+  </section>
+  <CtaBand heading="Come experience it" />
+</BaseLayout>

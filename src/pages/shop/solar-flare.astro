@@ -1,0 +1,34 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import ProductPage from "../../components/site/ProductPage.astro";
+import { products } from "../../data/products";
+
+export const prerender = true;
+
+const product = products.find((p) => p.slug === "solar-flare")!;
+const jsonld = {
+  "@context": "https://schema.org",
+  "@type": "Product",
+  name: product.name,
+  description: product.description.join(" "),
+  url: "https://www.essentialsamora.com/shop/solar-flare/",
+  brand: { "@type": "Brand", name: "Essentials Amora" },
+  offers: {
+    "@type": "Offer",
+    priceCurrency: "USD",
+    price: "35.00",
+    url: "https://www.essentialsamora.com/shop/solar-flare/",
+    availability: "https://schema.org/InStock",
+  },
+};
+---
+
+<BaseLayout
+  title="Solar Flare — Warming Body Oil | Essentials Amora"
+  description="Solar Flare: a warming blend of sunflower oil, arnica, shea, coconut and castor oil to soothe muscles and brighten skin. 4 oz, $35."
+  nav="shop"
+  jsonld={jsonld}
+  ogType="product"
+>
+  <ProductPage product={product} />
+</BaseLayout>

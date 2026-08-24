@@ -1,0 +1,27 @@
+# Essentials Amora — Wix → Astro/Cloudflare redirect map
+# https://developers.cloudflare.com/workers/static-assets/redirects/
+
+# NOTE: apex → www canonicalization is configured as a Cloudflare Redirect Rule
+# once the essentialsamora.com zone is onboarded (DNS transfer pending).
+# Workers _redirects only supports relative paths.
+
+# Booking catalog
+/book-online /massage/ 301
+
+# Service detail pages
+/service-page/deep-tissue-swedish-massage /massage/deep-tissue-swedish-massage/ 301
+/service-page/herbal-throw-cbd-or-arnica-infusion /massage/herbal-throw/ 301
+/service-page/luminous-glow-red-light-therapy-1 /massage/luminous-glow-red-light-therapy/ 301
+/service-page/fragrant-flow-aromatherapy /massage/fragrant-flow-aromatherapy/ 301
+/service-page/deep-dive-2-hour-restorative /massage/deep-dive/ 301
+
+# Shop
+/category/all-products /shop/ 301
+/category/body-butters-oil /shop/ 301
+/product-page/de-blest-body-butter /shop/de-blest-body-butter/ 301
+/product-page/solar-flare /shop/solar-flare/ 301
+/product-page/bengal-butter /shop/bengal-butter/ 301
+
+# Intentional 404s (no redirect): /blog and /portfolio carried no real
+# content on the Wix site and are not being reproduced. They fall through
+# to the custom 404 page with documented rationale in docs/MIGRATION.md.

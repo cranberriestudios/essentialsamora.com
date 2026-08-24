@@ -1,0 +1,56 @@
+---
+import type { Product } from "../../data/products";
+import { business } from "../../data/business";
+
+interface Props {
+  product: Product;
+}
+const { product } = Astro.props;
+---
+
+<article>
+  <div class="mx-auto max-w-6xl px-5 py-10 sm:py-14 grid gap-8 md:grid-cols-2">
+    <img
+      src={product.image}
+      alt={product.imageAlt}
+      class="w-full aspect-square object-cover rounded-[var(--radius-card)] border border-amora-line"
+      loading="eager"
+      decoding="async"
+      fetchpriority="high"
+    />
+    <div>
+      <nav class="text-sm text-amora-ink-soft mb-4" aria-label="Breadcrumb">
+        <ol class="list-none p-0 m-0 flex gap-1.5 flex-wrap">
+          <li><a class="text-amora-ink-soft hover:text-amora-terra-deep" href="/shop/">Shop</a></li>
+          <li aria-hidden="true">/</li>
+          <li aria-current="page" class="text-amora-ink font-medium">{product.name}</li>
+        </ol>
+      </nav>
+      <h1 class="font-display text-4xl sm:text-5xl m-0 mb-1">{product.name}</h1>
+      <p class="text-amora-ink-soft italic m-0 mb-5">{product.tagline}</p>
+      <p class="font-display text-3xl text-amora-terra-deep m-0 mb-6">
+        ${product.price}{product.size ? <small class="text-base font-body text-amora-ink-soft"> · {product.size}</small> : null}
+      </p>
+      <div class="space-y-4 max-w-xl text-amora-ink-soft leading-relaxed mb-8">
+        {product.description.map((p) => <p class="m-0">{p}</p>)}
+      </div>
+      <div class="rounded-[var(--radius-card)] border border-amora-line bg-amora-card p-5 max-w-xl">
+        <h2 class="font-display text-lg m-0 mb-2">How to buy</h2>
+        <p class="text-sm text-amora-ink-soft m-0 mb-4">
+          Products are available at the studio ({business.address.street}, Gainesville) and by
+          arrangement. Online checkout via Square is coming soon.
+        </p>
+        <div class="flex gap-3 flex-wrap">
+          <a href="/contact/" class="rounded-full bg-amora-terra px-6 py-2.5 font-semibold text-white no-underline hover:bg-amora-terra-deep transition-colors">Contact to Order</a>
+          <a href={`tel:${business.phoneHref}`} class="rounded-full border border-amora-terra px-6 py-2.5 font-semibold text-amora-terra-deep no-underline">Call {business.phone}</a>
+        </div>
+      </div>
+      {product.cbd && (
+        <p class="mt-4 text-xs text-amora-ink-soft max-w-xl">
+          Contains hemp-derived CBD. These statements have not been evaluated by the FDA. This
+          product is not intended to diagnose, treat, cure, or prevent any disease.
+        </p>
+      )}
+    </div>
+  </div>
+</article>

@@ -1,0 +1,30 @@
+---
+import type { Product } from "../../data/products";
+
+interface Props {
+  product: Product;
+}
+const { product } = Astro.props;
+---
+
+<article class="rounded-[var(--radius-card)] border border-amora-line bg-amora-card overflow-hidden shadow-sm hover:shadow-md transition-shadow flex flex-col">
+  <img
+    src={product.image}
+    alt={product.imageAlt}
+    class="aspect-square w-full object-cover"
+    loading="lazy"
+    decoding="async"
+  />
+  <div class="flex flex-col gap-2 p-5 grow">
+    <h3 class="font-display text-xl m-0">
+      <a class="text-amora-ink no-underline hover:text-amora-terra-deep" href={`/shop/${product.slug}/`}>{product.name}</a>
+    </h3>
+    <p class="text-amora-ink-soft text-sm m-0 grow">{product.tagline}</p>
+    <p class="font-display text-lg text-amora-terra-deep m-0">
+      ${product.price}{product.size ? <span class="text-sm font-body text-amora-ink-soft"> · {product.size}</span> : null}
+    </p>
+    <div class="pt-2">
+      <a href={`/shop/${product.slug}/`} class="text-sm font-semibold text-amora-terra-deep">View product</a>
+    </div>
+  </div>
+</article>

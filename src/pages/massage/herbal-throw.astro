@@ -1,0 +1,29 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import ServicePage from "../../components/site/ServicePage.astro";
+import { serviceBySlug } from "../../data/services";
+
+export const prerender = true;
+
+const service = serviceBySlug("herbal-throw")!;
+const jsonld = {
+  "@context": "https://schema.org",
+  "@type": "Service",
+  serviceType: service.name,
+  name: service.name,
+  description: service.tagline,
+  url: "https://www.essentialsamora.com/massage/herbal-throw/",
+  provider: { "@id": "https://www.essentialsamora.com/#business" },
+  areaServed: "Gainesville, FL",
+  offers: { "@type": "Offer", priceCurrency: "USD", price: "100.00" },
+};
+---
+
+<BaseLayout
+  title="Herbal Throw — CBD or Arnica Infusion Massage | Essentials Amora"
+  description="A one-hour CBD or arnica infusion massage in Gainesville, FL — nourishing oils to calm inflammation and soften soreness. $100."
+  nav="massage"
+  jsonld={jsonld}
+>
+  <ServicePage service={service} />
+</BaseLayout>

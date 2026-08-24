@@ -1,0 +1,40 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import ProductCard from "../../components/site/ProductCard.astro";
+import CtaBand from "../../components/site/CtaBand.astro";
+import { products } from "../../data/products";
+import { business } from "../../data/business";
+
+export const prerender = true;
+
+const jsonld = {
+  "@context": "https://schema.org",
+  "@type": "ItemList",
+  name: "Handcrafted body care by Essentials Amora",
+  itemListElement: products.map((p, i) => ({
+    "@type": "ListItem",
+    position: i + 1,
+    name: p.name,
+    url: `https://www.essentialsamora.com/shop/${p.slug}/`,
+  })),
+};
+---
+
+<BaseLayout
+  title="Shop Handcrafted Body Care | Essentials Amora"
+  description="Small-batch body butters and oils handcrafted in Gainesville, FL — CBD body butter, turmeric Bengal Butter, and the brightening Solar Flare oil."
+  nav="shop"
+  jsonld={jsonld}
+>
+  <section class="mx-auto max-w-6xl px-5 py-12 sm:py-16">
+    <h1 class="font-display text-4xl sm:text-5xl m-0 mb-3">Handcrafted body care</h1>
+    <p class="max-w-2xl text-lg text-amora-ink-soft m-0 mb-10">
+      Made in small batches from essential oils and nature's finest. Available at the studio —
+      {business.address.street}, Gainesville — and by arrangement.
+    </p>
+    <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {products.map((p) => <ProductCard product={p} />)}
+    </div>
+  </section>
+  <CtaBand heading="Pair your product with a session" body="Many of these blends appear in our studio treatments. Book a session and take the feeling home." />
+</BaseLayout>

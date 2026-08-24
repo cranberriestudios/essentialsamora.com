@@ -1,0 +1,34 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import ProductPage from "../../components/site/ProductPage.astro";
+import { products } from "../../data/products";
+
+export const prerender = true;
+
+const product = products.find((p) => p.slug === "bengal-butter")!;
+const jsonld = {
+  "@context": "https://schema.org",
+  "@type": "Product",
+  name: product.name,
+  description: product.description.join(" "),
+  url: "https://www.essentialsamora.com/shop/bengal-butter/",
+  brand: { "@type": "Brand", name: "Essentials Amora" },
+  offers: {
+    "@type": "Offer",
+    priceCurrency: "USD",
+    price: "25.00",
+    url: "https://www.essentialsamora.com/shop/bengal-butter/",
+    availability: "https://schema.org/InStock",
+  },
+};
+---
+
+<BaseLayout
+  title="Bengal Butter — Turmeric Body Butter | Essentials Amora"
+  description="Bengal Butter: ancient spice, modern relief. Turmeric and seven essential oils to ease inflammation and release tension. $25."
+  nav="shop"
+  jsonld={jsonld}
+  ogType="product"
+>
+  <ProductPage product={product} />
+</BaseLayout>

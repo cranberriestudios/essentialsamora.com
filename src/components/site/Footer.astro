@@ -1,0 +1,46 @@
+---
+import { business, mapsUrl } from "../../data/business";
+
+const year = new Date().getFullYear();
+---
+
+<footer class="bg-[#241712] text-[#e8ddd2]">
+  <div class="mx-auto max-w-6xl px-5 py-12 grid gap-10 sm:grid-cols-2 lg:grid-cols-3">
+    <section aria-labelledby="footer-visit">
+      <h2 id="footer-visit" class="text-xs font-semibold tracking-[0.2em] uppercase text-amora-sun mb-3">Visit</h2>
+      <address class="not-italic leading-7">
+        {business.name}<br />
+        {business.locationLine}<br />
+        {business.address.street}<br />
+        {business.address.city}, {business.address.region} {business.address.postalCode}
+      </address>
+      <p class="mt-2"><a class="text-[#e8ddd2] hover:text-amora-sun" href={mapsUrl}>Get directions</a></p>
+    </section>
+    <section aria-labelledby="footer-contact">
+      <h2 id="footer-contact" class="text-xs font-semibold tracking-[0.2em] uppercase text-amora-sun mb-3">Contact</h2>
+      <p class="leading-7">
+        <a class="text-[#e8ddd2] hover:text-amora-sun" href={`tel:${business.phoneHref}`}>{business.phone}</a><br />
+        <a class="text-[#e8ddd2] hover:text-amora-sun" href={`mailto:${business.email}`}>{business.email}</a>
+      </p>
+      <p class="mt-2 text-[#b9a395] text-sm">Licensed massage therapist<br />{business.license}</p>
+    </section>
+    <section aria-labelledby="footer-explore">
+      <h2 id="footer-explore" class="text-xs font-semibold tracking-[0.2em] uppercase text-amora-sun mb-3">Explore</h2>
+      <nav aria-label="Footer">
+        <ul class="space-y-1.5">
+          <li><a class="text-[#e8ddd2] hover:text-amora-sun" href="/massage/">Massage services</a></li>
+          <li><a class="text-[#e8ddd2] hover:text-amora-sun" href="/shop/">Shop body care</a></li>
+          <li><a class="text-[#e8ddd2] hover:text-amora-sun" href="/book/">Book an appointment</a></li>
+          <li><a class="text-[#e8ddd2] hover:text-amora-sun" href="/policies/">Booking policies</a></li>
+          <li><a class="text-[#e8ddd2] hover:text-amora-sun" href="/about/">About Erika</a></li>
+        </ul>
+      </nav>
+    </section>
+  </div>
+  <div class="border-t border-[#3a2a23]">
+    <div class="mx-auto max-w-6xl px-5 py-5 flex flex-wrap justify-between gap-2 text-sm">
+      <p>&copy; {year} {business.name}. Popping up since {business.since}.</p>
+      <p class="text-[#b9a395]">Site by <a class="text-[#e8ddd2] hover:text-amora-sun" href="https://cranberriestudios.com">cranberriestudios</a></p>
+    </div>
+  </div>
+</footer>

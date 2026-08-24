@@ -1,0 +1,15 @@
+---
+import { business } from "../../data/business";
+---
+
+<aside class="rounded-[var(--radius-card)] border border-amora-line bg-amora-card p-5 text-sm" aria-labelledby="policy-heading">
+  <h2 id="policy-heading" class="font-display text-lg m-0 mb-2">Booking &amp; cancellation policy</h2>
+  <ul class="list-disc pl-5 space-y-1.5 text-amora-ink-soft m-0">
+    <li>First visit? Use promo code <strong class="text-amora-terra-deep">{business.promoCode}</strong> for {business.promoNote}.</li>
+    <li>Appointments may be booked up to one month in advance.</li>
+    <li>A minimum of 24 hours' notice is required to cancel or reschedule.</li>
+    <li>Cancellations with less than 24 hours' notice forfeit the deposit.</li>
+    <li>Same-day cancellations and no-shows are non-refundable.</li>
+    <li>Rescheduling is free when requested more than 24 hours in advance.</li>
+  </ul>
+</aside>

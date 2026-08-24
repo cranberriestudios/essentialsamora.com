@@ -1,0 +1,63 @@
+---
+import type { Service } from "../../data/services";
+import { business } from "../../data/business";
+import PolicyBlock from "./PolicyBlock.astro";
+import CtaBand from "./CtaBand.astro";
+
+interface Props {
+  service: Service;
+}
+const { service } = Astro.props;
+---
+
+<article>
+  <div class="border-b border-amora-line">
+    <div class="mx-auto max-w-6xl px-5 py-10 sm:py-14 grid gap-8 items-center md:grid-cols-2">
+      <div>
+        <nav class="text-sm text-amora-ink-soft mb-4" aria-label="Breadcrumb">
+          <ol class="list-none p-0 m-0 flex gap-1.5 flex-wrap">
+            <li><a class="text-amora-ink-soft hover:text-amora-terra-deep" href="/massage/">Massage</a></li>
+            <li aria-hidden="true">/</li>
+            <li aria-current="page" class="text-amora-ink font-medium">{service.shortName}</li>
+          </ol>
+        </nav>
+        <h1 class="font-display text-4xl sm:text-5xl m-0 mb-3">{service.name}</h1>
+        <p class="text-lg text-amora-ink-soft m-0 mb-5">{service.tagline}</p>
+        <div class="flex gap-2 flex-wrap mb-6">
+          <span class="rounded-full bg-amora-cream-deep px-3.5 py-1 text-sm font-semibold text-amora-terra-deep">{service.priceLabel}</span>
+          <span class="rounded-full bg-amora-cream-deep px-3.5 py-1 text-sm font-semibold text-amora-terra-deep">
+            {service.durations.length > 1 ? `${service.durations[0]}–${service.durations.at(-1)} minutes` : `${service.durations[0]} minutes`}
+          </span>
+        </div>
+        <div class="flex gap-3 flex-wrap">
+          <a href={`/book/?service=${service.slug}`} class="rounded-full bg-amora-terra px-6 py-3 font-semibold text-white no-underline hover:bg-amora-terra-deep transition-colors">Book This Session</a>
+          <a href="/contact/" class="rounded-full border border-amora-terra px-6 py-3 font-semibold text-amora-terra-deep no-underline hover:bg-amora-terra hover:text-white transition-colors">Ask a Question</a>
+        </div>
+      </div>
+      <img
+        src={service.image}
+        alt={service.imageAlt}
+        class="w-full aspect-[4/3] object-cover rounded-[var(--radius-card)] border border-amora-line"
+        loading="eager"
+        decoding="async"
+        fetchpriority="high"
+      />
+    </div>
+  </div>
+
+  <div class="mx-auto max-w-6xl px-5 py-12 grid gap-10 lg:grid-cols-[1fr_22rem]">
+    <div class="max-w-2xl">
+      <h2 class="font-display text-2xl mb-3">About this session</h2>
+      <p class="text-amora-ink-soft leading-relaxed">{service.description}</p>
+      <h2 class="font-display text-2xl mt-8 mb-3">Good to know</h2>
+      <ul class="space-y-2 text-amora-ink-soft">
+        <li class="flex gap-2"><span class="text-amora-sun font-bold" aria-hidden="true">•</span>Sessions take place {business.locationNote}, {business.address.street}, Gainesville.</li>
+        <li class="flex gap-2"><span class="text-amora-sun font-bold" aria-hidden="true">•</span>First visit? Use code <strong class="text-amora-terra-deep">{business.promoCode}</strong> for {business.promoNote}.</li>
+        <li class="flex gap-2"><span class="text-amora-sun font-bold" aria-hidden="true">•</span>All times shown in Eastern Time ({business.bookingTimezone}).</li>
+      </ul>
+    </div>
+    <PolicyBlock />
+  </div>
+
+  <CtaBand heading={`Book ${service.shortName}`} body="Pick your date and time — real availability, confirmed instantly." />
+</article>

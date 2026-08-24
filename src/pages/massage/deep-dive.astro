@@ -1,0 +1,29 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import ServicePage from "../../components/site/ServicePage.astro";
+import { serviceBySlug } from "../../data/services";
+
+export const prerender = true;
+
+const service = serviceBySlug("deep-dive")!;
+const jsonld = {
+  "@context": "https://schema.org",
+  "@type": "Service",
+  serviceType: "Deep Dive (2-Hour Restorative)",
+  name: service.name,
+  description: service.tagline,
+  url: "https://www.essentialsamora.com/massage/deep-dive/",
+  provider: { "@id": "https://www.essentialsamora.com/#business" },
+  areaServed: "Gainesville, FL",
+  offers: { "@type": "Offer", priceCurrency: "USD", price: "140.00" },
+};
+---
+
+<BaseLayout
+  title="Deep Dive — 2-Hour Restorative Massage | Essentials Amora"
+  description="Two full hours of restorative deep tissue and Swedish massage in Gainesville, FL — trigger point release and polarity work, head to toe. $140."
+  nav="massage"
+  jsonld={jsonld}
+>
+  <ServicePage service={service} />
+</BaseLayout>

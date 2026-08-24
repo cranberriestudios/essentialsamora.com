@@ -1,0 +1,51 @@
+export interface Product {
+  slug: string;
+  name: string;
+  price: number; // USD, display copy of Square Catalog price
+  size?: string;
+  tagline: string;
+  description: string[];
+  cbd: boolean;
+  image: string;
+  imageAlt: string;
+}
+
+export const products: Product[] = [
+  {
+    slug: "de-blest-body-butter",
+    name: "De'Blest Body Butter",
+    price: 60,
+    tagline: "Deep, comforting moisture",
+    description: ["500mg CBD per oz, infused to help ease aches and pains."],
+    cbd: true,
+    image: "/assets/img/products/de-blest-body-butter.png",
+    imageAlt: "Jar of De'Blest Body Butter, a CBD-infused handcrafted body butter",
+  },
+  {
+    slug: "solar-flare",
+    name: "Solar Flare",
+    price: 35,
+    size: "4 oz",
+    tagline: "Ignite your inner radiance",
+    description: [
+      "A warming blend of sunflower oil, arnica, shea, coconut, and castor oil — crafted to soothe muscles and brighten skin with golden vitality.",
+      "Infused with solar energy and intention for confidence, warmth, and creative flow.",
+      "Massage onto damp skin after bathing for a luminous, sun-kissed glow.",
+    ],
+    cbd: false,
+    image: "/assets/img/products/solar-flare.jpg",
+    imageAlt: "Bottle of Solar Flare body oil glowing in warm light",
+  },
+  {
+    slug: "bengal-butter",
+    name: "Bengal Butter",
+    price: 25,
+    tagline: "Ancient spice, modern relief",
+    description: [
+      "Feel the gold work deep. A carefully crafted blend of turmeric and seven other essential oils to help reduce inflammation, release tension, and support joint and sinus wellness.",
+    ],
+    cbd: false,
+    image: "/assets/img/products/bengal-butter.jpg",
+    imageAlt: "Jar of Bengal Butter, a golden turmeric-infused body butter",
+  },
+];

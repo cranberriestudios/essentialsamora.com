@@ -1,0 +1,29 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import ServicePage from "../../components/site/ServicePage.astro";
+import { serviceBySlug } from "../../data/services";
+
+export const prerender = true;
+
+const service = serviceBySlug("fragrant-flow-aromatherapy")!;
+const jsonld = {
+  "@context": "https://schema.org",
+  "@type": "Service",
+  serviceType: service.name,
+  name: service.name,
+  description: service.tagline,
+  url: "https://www.essentialsamora.com/massage/fragrant-flow-aromatherapy/",
+  provider: { "@id": "https://www.essentialsamora.com/#business" },
+  areaServed: "Gainesville, FL",
+  offers: { "@type": "Offer", priceCurrency: "USD", price: "85.00" },
+};
+---
+
+<BaseLayout
+  title="Fragrant Flow Aromatherapy Massage | Essentials Amora"
+  description="A one-hour aromatherapy massage in Gainesville, FL — 1–3 essential oils of your choice entwined with your massage oil. $85."
+  nav="massage"
+  jsonld={jsonld}
+>
+  <ServicePage service={service} />
+</BaseLayout>

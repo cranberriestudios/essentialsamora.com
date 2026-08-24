@@ -1,0 +1,80 @@
+import { z } from "zod";
+
+/** Shared browser ↔ Worker contracts. Never include secrets or card data. */
+
+export const serviceKeySchema = z
+  .string()
+  .regex(/^[a-z0-9-]+:\d+$/, "invalid service key");
+
+export const availabilityRequestSchema = z.object({
+  serviceKey: serviceKeySchema,
+  /** YYYY-MM-DD, interpreted in the studio timezone */
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+});
+export type AvailabilityRequest = z.infer<typeof availabilityRequestSchema>;
+
+export interface AvailabilitySlot {
+  /** ISO-8601 start time returned by Square (UTC offset included) */
+  startAt: string;
+  /** Human label, formatted in the studio timezone */
+  label: string;
+}
+
+export interface AvailabilityResponse {
+  date: string;
+  timezone: string;
+  durationMinutes: number;
+  slots: AvailabilitySlot[];
+}
+
+export const customerSchema = z.object({
+  givenName: z.string().trim().min(1, "First name is required").max(60),
+  familyName: z.string().trim().min(1, "Last name is required").max(60),
+  email: z.string().trim().email("Valid email is required").max(254),
+  phone: z.string().trim().min(7, "Phone number is required").max(32),
+});
+export type CustomerInput = z.infer<typeof customerSchema>;
+
+export const createBookingRequestSchema = z.object({
+  serviceKey: serviceKeySchema,
+  startAt: z.string().datetime({ offset: true }),
+  customer: customerSchema,
+  /** Single-use payment token from the Square Web Payments SDK */
+  sourceToken: z.string().min(1),
+  note: z.string().trim().max(500).optional(),
+});
+export type CreateBookingRequest = z.infer<typeof createBookingRequestSchema>;
+
+export interface BookingConfirmation {
+  bookingId: string;
+  serviceName: string;
+  startAt: string;
+  displayTime: string;
+  timezone: string;
+  durationMinutes: number;
+  amountPaid: { amount: number; currency: string };
+}
+
+export const apiErrorCodes = [
+  "VALIDATION",
+  "SERVICE_NOT_CONFIGURED",
+  "SLOT_UNAVAILABLE",
+  "PAYMENT_DECLINED",
+  "PAYMENT_FAILED",
+  "BOOKING_FAILED",
+  "SQUARE_UNAVAILABLE",
+  "CONFIGURATION",
+] as const;
+export type ApiErrorCode = (typeof apiErrorCodes)[number];
+
+export interface ApiError {
+  error: { code: ApiErrorCode; message: string };
+}
+
+/** Public, non-secret Square client configuration for the Web Payments SDK. */
+export interface PublicSquareConfig {
+  applicationId: string;
+  locationId: string;
+  environment: "sandbox" | "production";
+  timezone: string;
+}

@@ -1,0 +1,29 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import ServicePage from "../../components/site/ServicePage.astro";
+import { serviceBySlug } from "../../data/services";
+
+export const prerender = true;
+
+const service = serviceBySlug("luminous-glow-red-light-therapy")!;
+const jsonld = {
+  "@context": "https://schema.org",
+  "@type": "Service",
+  serviceType: service.name,
+  name: service.name,
+  description: service.tagline,
+  url: "https://www.essentialsamora.com/massage/luminous-glow-red-light-therapy/",
+  provider: { "@id": "https://www.essentialsamora.com/#business" },
+  areaServed: "Gainesville, FL",
+  offers: { "@type": "Offer", priceCurrency: "USD", price: "90.00" },
+};
+---
+
+<BaseLayout
+  title="Luminous Glow Red Light Therapy Massage | Essentials Amora"
+  description="One hour of rotating red light therapy with hands-on massage in Gainesville, FL — warmth, renewal and radiant circulation. $90."
+  nav="massage"
+  jsonld={jsonld}
+>
+  <ServicePage service={service} />
+</BaseLayout>

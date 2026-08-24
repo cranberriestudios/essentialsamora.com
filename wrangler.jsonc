@@ -1,0 +1,39 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "essentialsamora",
+  // Astro 7 + @astrojs/cloudflare v14: adapter-provided unified entrypoint.
+  "main": "@astrojs/cloudflare/entrypoints/server",
+  "compatibility_date": "2026-08-22",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "binding": "ASSETS",
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  },
+  "observability": { "enabled": true },
+  // Non-secret configuration. Secrets (SQUARE_ACCESS_TOKEN, webhook key,
+  // OAuth material) are set via `wrangler secret put` / dashboard.
+  // Default environment is SANDBOX. Production values belong in
+  // [env.production] and must never be mixed with sandbox tokens.
+  "vars": {
+    "SQUARE_ENVIRONMENT": "sandbox",
+    "SQUARE_API_VERSION": "2026-08-19",
+    "PUBLIC_SITE_URL": "https://www.essentialsamora.com",
+    "BOOKING_TIMEZONE": "America/New_York",
+    "SQUARE_APPLICATION_ID": "",
+    "SQUARE_LOCATION_ID": "",
+    "SQUARE_TEAM_MEMBER_ID": ""
+  },
+  "env": {
+    "production": {
+      "vars": {
+        "SQUARE_ENVIRONMENT": "production",
+        // Filled during production smoke-test step; sandbox values must
+        // never be reused here.
+        "SQUARE_APPLICATION_ID": "",
+        "SQUARE_LOCATION_ID": "",
+        "SQUARE_TEAM_MEMBER_ID": ""
+      }
+    }
+  }
+}

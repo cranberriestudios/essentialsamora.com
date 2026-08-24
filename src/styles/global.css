@@ -1,0 +1,43 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Cormorant Garamond", "Iowan Old Style", Georgia, serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --color-amora-cream: #faf6ef;
+  --color-amora-cream-deep: #f3eadf;
+  --color-amora-ink: #2e1f1a;
+  --color-amora-ink-soft: #5c4a41;
+  --color-amora-terra: #b0562f;
+  --color-amora-terra-deep: #8f3f22;
+  --color-amora-sun: #e8a13c;
+  --color-amora-sage: #7a8450;
+  --color-amora-line: #e5d9c9;
+  --color-amora-card: #fffdf9;
+
+  --radius-card: 0.875rem;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  background: var(--color-amora-cream);
+  color: var(--color-amora-ink);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Visible focus for keyboard users across the whole booking journey */
+:focus-visible {
+  outline: 2px solid var(--color-amora-terra);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
