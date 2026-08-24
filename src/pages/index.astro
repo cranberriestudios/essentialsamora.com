@@ -4,6 +4,7 @@ import ServiceCard from "../components/site/ServiceCard.astro";
 import ProductCard from "../components/site/ProductCard.astro";
 import CtaBand from "../components/site/CtaBand.astro";
 import ResponsiveImage from "../components/site/ResponsiveImage.astro";
+import SolunaLogo from "../components/site/SolunaLogo.astro";
 import { services } from "../data/services";
 import { products } from "../data/products";
 import { business } from "../data/business";
@@ -22,8 +23,9 @@ export const prerender = true;
         <p class="mb-3 text-xs font-semibold tracking-[0.28em] uppercase text-amora-terra-deep">
           Meet the maker · Gainesville, Florida
         </p>
-        <h1 class="m-0 mb-4 font-display text-4xl leading-[1.05] min-[380px]:text-5xl sm:mb-5 sm:text-6xl sm:leading-tight">
-          Made by hand. Rooted in care.
+        <h1 class="m-0 mb-4 font-display text-4xl leading-[0.9] min-[380px]:text-5xl sm:mb-5 sm:text-6xl">
+          <span class="block">Made by hand.</span>
+          <span class="block whitespace-nowrap">Rooted in care.</span>
         </h1>
         <p class="m-0 mb-6 max-w-xl text-base leading-relaxed text-amora-ink-soft max-lg:mx-auto sm:mb-8 sm:text-lg">
           {business.practitioner} created Essentials Amora from a love of aromatherapy, herbal wisdom,
@@ -45,6 +47,18 @@ export const prerender = true;
       />
     </div>
   </section>
+
+  <figure class="relative m-0 h-44 overflow-hidden border-b border-amora-line sm:h-56 lg:h-72">
+    <ResponsiveImage
+      src="/assets/img/services/studio-panorama"
+      alt="A wide view of the plant-filled Soluna Touch Therapy studio"
+      class="h-full w-full object-cover object-center"
+      sizes="100vw"
+    />
+    <figcaption class="absolute right-4 bottom-3 rounded-full bg-amora-ink/80 px-3 py-1.5 text-xs font-semibold tracking-wide text-white backdrop-blur-sm sm:right-6 sm:bottom-5">
+      Inside the Soluna studio
+    </figcaption>
+  </figure>
 
   <section class="mx-auto max-w-6xl px-5 py-11 sm:py-14" aria-labelledby="shop-h">
     <div class="mb-8 max-w-2xl">
@@ -70,6 +84,7 @@ export const prerender = true;
         sizes="(min-width: 1024px) 50vw, 100vw"
       />
       <div>
+        <SolunaLogo class="mb-4 max-w-44" />
         <p class="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.22em] text-amora-terra-deep"><span class="text-[#18a9b8]" aria-hidden="true">♥</span>From body care to hands-on care</p>
         <h2 id="soluna-intro-h" class="font-display text-3xl sm:text-4xl m-0 mb-4">Soluna Touch Therapy</h2>
         <p class="m-0 leading-relaxed text-amora-ink-soft">

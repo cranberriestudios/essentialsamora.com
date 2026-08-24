@@ -53,7 +53,7 @@ const { service } = Astro.props;
       <h2 class="font-display text-2xl mt-8 mb-3">Good to know</h2>
       <ul class="space-y-2 text-amora-ink-soft">
         <li class="flex gap-2"><span class="text-amora-sun font-bold" aria-hidden="true">•</span>Sessions take place {business.locationNote}, {business.address.street}, Gainesville.</li>
-        <li class="flex gap-2"><span class="text-amora-sun font-bold" aria-hidden="true">•</span>First visit? Use code <strong class="text-amora-terra-deep">{business.promoCode}</strong> for {business.promoNote}.</li>
+        <li class="flex gap-2"><span class="text-amora-sun font-bold" aria-hidden="true">•</span>First visit? Use code{" "}<strong class="text-amora-terra-deep">{business.promoCode}</strong>{" "}for {business.promoNote}.</li>
         <li class="flex gap-2"><span class="text-amora-sun font-bold" aria-hidden="true">•</span>All times shown in Eastern Time ({business.bookingTimezone}).</li>
       </ul>
     </div>

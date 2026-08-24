@@ -2,6 +2,7 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import BookingFlow from "../components/booking/BookingFlow.vue";
 import PolicyBlock from "../components/site/PolicyBlock.astro";
+import SolunaLogo from "../components/site/SolunaLogo.astro";
 import { services } from "../data/services";
 import { business } from "../data/business";
 
@@ -24,11 +25,16 @@ const flowServices = services.map((s) => ({
   nav="book"
 >
   <section class="mx-auto max-w-3xl px-5 py-10 sm:py-14">
-    <h1 class="font-display text-4xl sm:text-5xl m-0 mb-3">Book your session</h1>
-    <p class="text-lg text-amora-ink-soft m-0 mb-8">
-      Choose a service, see real availability, and confirm in a couple of minutes. Prefer to talk?
-      Call <a class="text-amora-terra-deep font-semibold" href={`tel:${business.phoneHref}`}>{business.phone}</a>.
-    </p>
+    <div class="mb-8 grid items-center gap-5 sm:grid-cols-[160px_minmax(0,1fr)] sm:gap-8">
+      <SolunaLogo class="mx-auto max-w-40 sm:max-w-none" loading="eager" />
+      <div>
+        <h1 class="font-display text-4xl sm:text-5xl m-0 mb-3">Book your session</h1>
+        <p class="text-lg text-amora-ink-soft m-0">
+          Choose a service, see real availability, and confirm in a couple of minutes. Prefer to talk?
+          Call{" "}<a class="text-amora-terra-deep font-semibold" href={`tel:${business.phoneHref}`}>{business.phone}</a>.
+        </p>
+      </div>
+    </div>
     <BookingFlow client:load services={flowServices} preselect={preselect} />
     <div class="mt-8">
       <PolicyBlock />

@@ -2,6 +2,7 @@
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import ServiceCard from "../../components/site/ServiceCard.astro";
 import CtaBand from "../../components/site/CtaBand.astro";
+import SolunaLogo from "../../components/site/SolunaLogo.astro";
 import { services } from "../../data/services";
 import { business } from "../../data/business";
 
@@ -27,12 +28,17 @@ const jsonld = {
   jsonld={jsonld}
 >
   <section class="mx-auto max-w-6xl px-5 py-12 sm:py-16">
-    <h1 class="font-display text-4xl sm:text-5xl m-0 mb-3">Massage &amp; touch therapy</h1>
-    <p class="max-w-2xl text-lg text-amora-ink-soft m-0 mb-10">
-      Every session is tailored to your needs. Sessions take place {business.locationNote},{" "}
-      {business.address.street}, Gainesville. First visit? Code{" "}
-      <strong class="text-amora-terra-deep">{business.promoCode}</strong>{" "}takes {business.promoNote}.
-    </p>
+    <div class="mb-10 grid items-center gap-6 sm:grid-cols-[190px_minmax(0,1fr)] sm:gap-9">
+      <SolunaLogo class="mx-auto max-w-48 sm:max-w-none" loading="eager" />
+      <div>
+        <h1 class="font-display text-4xl sm:text-5xl m-0 mb-3">Massage &amp; touch therapy</h1>
+        <p class="max-w-2xl text-lg text-amora-ink-soft m-0">
+          Every session is tailored to your needs. Sessions take place {business.locationNote},{" "}
+          {business.address.street}, Gainesville. First visit? Code{" "}
+          <strong class="text-amora-terra-deep">{business.promoCode}</strong>{" "}takes {business.promoNote}.
+        </p>
+      </div>
+    </div>
     <div class="grid auto-rows-fr items-stretch gap-5 sm:grid-cols-2 lg:grid-cols-3">
       {services.map((s) => <ServiceCard service={s} />)}
     </div>

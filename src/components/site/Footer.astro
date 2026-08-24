@@ -75,19 +75,7 @@ const year = new Date().getFullYear();
   </div>
   <div class="border-t border-[#3a2a23]">
     <div class="mx-auto flex max-w-6xl flex-col items-center gap-4 px-5 py-5 text-center text-sm sm:flex-row sm:justify-between sm:text-left">
-      <p class="m-0 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1 text-xs text-[#b9a395] sm:justify-start">
-        <a
-          href="https://cranberriestudios.com"
-          target="_blank"
-          rel="noreferrer"
-          class="inline-flex items-center gap-1.5 text-[#b9a395] no-underline transition-colors hover:text-[#e8ddd2]"
-        >
-          <img src="/assets/brand/cranberrie-icon.png" alt="" width="12" height="12" class="h-3 w-3" aria-hidden="true" />
-          <span class="inline-flex items-baseline lowercase"><span class="font-extrabold">cranberrie</span><span class="font-extralight">studios</span></span>
-        </a>
-        <span>&copy; {year}. All rights reserved.</span>
-      </p>
-      <nav aria-label="Legal">
+      <nav class="sm:order-2" aria-label="Legal">
         <ul class="m-0 flex list-none flex-wrap justify-center gap-x-3 gap-y-1 p-0 text-xs sm:justify-end">
           <li><a class="text-[#b9a395] hover:text-amora-sun" href="/terms/">Terms</a></li>
           <li aria-hidden="true" class="text-[#5c4a41]">|</li>
@@ -100,6 +88,18 @@ const year = new Date().getFullYear();
           <li><a class="text-[#b9a395] hover:text-amora-sun" href="/contact/">Contact</a></li>
         </ul>
       </nav>
+      <p class="m-0 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1 text-xs text-[#b9a395] sm:order-1 sm:justify-start">
+        <a
+          href="https://cranberriestudios.com"
+          target="_blank"
+          rel="noreferrer"
+          class="inline-flex items-center gap-1.5 text-[#b9a395] no-underline transition-colors hover:text-[#e8ddd2]"
+        >
+          <img src="/assets/brand/cranberrie-icon.png" alt="" width="12" height="12" class="h-3 w-3" aria-hidden="true" />
+          <span class="inline-flex items-baseline lowercase"><span class="font-extrabold">cranberrie</span><span class="font-extralight">studios</span></span>
+        </a>
+        <span>&copy; {year}. All rights reserved.</span>
+      </p>
     </div>
   </div>
 </footer>

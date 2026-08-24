@@ -13,9 +13,9 @@ export const prerender = true;
   <section class="mx-auto max-w-3xl px-5 py-12 sm:py-16">
     <h1 class="font-display text-4xl sm:text-5xl m-0 mb-3">Booking policies</h1>
     <p class="text-sm text-amora-ink-soft m-0 mb-8">
-      These policies cover massage <strong class="text-amora-ink">appointments</strong>. For products
-      see <a class="text-amora-terra-deep font-semibold" href="/shipping-returns/">shipping &amp; returns</a>;
-      for site use see <a class="text-amora-terra-deep font-semibold" href="/terms/">terms</a> and
+      These policies cover massage{" "}<strong class="text-amora-ink">appointments</strong>. For products
+      see{" "}<a class="text-amora-terra-deep font-semibold" href="/shipping-returns/">shipping &amp; returns</a>;
+      for site use see{" "}<a class="text-amora-terra-deep font-semibold" href="/terms/">terms</a>{" "}and{" "}
       <a class="text-amora-terra-deep font-semibold" href="/privacy/">privacy</a>.
     </p>
 
@@ -26,7 +26,7 @@ export const prerender = true;
           <li>Appointments may be booked up to one month in advance.</li>
           <li>Availability shown online comes live from our appointment system — the time you select is the time you get.</li>
           <li>All session times are shown in Eastern Time ({business.bookingTimezone}).</li>
-          <li>First visit? Promo code <strong class="text-amora-terra-deep">{business.promoCode}</strong> gives {business.promoNote}.</li>
+          <li>First visit? Promo code{" "}<strong class="text-amora-terra-deep">{business.promoCode}</strong>{" "}gives {business.promoNote}.</li>
         </ul>
       </section>
 
@@ -59,10 +59,8 @@ export const prerender = true;
     </div>
 
     <p class="mt-10 text-sm text-amora-ink-soft">
-      Questions about a policy? Call
-      <a class="text-amora-terra-deep font-semibold" href={`tel:${business.phoneHref}`}>{business.phone}</a>
-      or email
-      <a class="text-amora-terra-deep font-semibold" href={`mailto:${business.email}`}>{business.email}</a>.
+      Questions about a policy? Call{" "}<a class="text-amora-terra-deep font-semibold" href={`tel:${business.phoneHref}`}>{business.phone}</a>{" "}
+      or email{" "}<a class="text-amora-terra-deep font-semibold" href={`mailto:${business.email}`}>{business.email}</a>.
     </p>
   </section>
 </BaseLayout>
