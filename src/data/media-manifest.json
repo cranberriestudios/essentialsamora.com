@@ -1,0 +1,808 @@
+{
+  "sources": [
+    {
+      "path": "media/README.md",
+      "category": "Media documentation",
+      "bytes": 900
+    },
+    {
+      "path": "media/originals/archive/client-uploads-2026-08-24/soluna-business-card.jpg",
+      "category": "Archive and historical uploads",
+      "bytes": 251288
+    },
+    {
+      "path": "media/originals/archive/client-uploads-2026-08-24/soluna-touch-therapy-logo-upload.jpg",
+      "category": "Archive and historical uploads",
+      "bytes": 100232
+    },
+    {
+      "path": "media/originals/archive/fb-img-popping-up-since-2012.jpg",
+      "category": "Archive and historical uploads",
+      "bytes": 253945
+    },
+    {
+      "path": "media/originals/archive/wix-export-2026-08-24/20250819_125656.heic",
+      "category": "Archive and historical uploads",
+      "bytes": 6681113
+    },
+    {
+      "path": "media/originals/archive/wix-export-2026-08-24/20250923_131713-205a2f86c1034926b21488a5e7eaf37b.heic",
+      "category": "Archive and historical uploads",
+      "bytes": 5434474
+    },
+    {
+      "path": "media/originals/archive/wix-export-2026-08-24/20250923_131713.heic",
+      "category": "Archive and historical uploads",
+      "bytes": 5434474
+    },
+    {
+      "path": "media/originals/archive/wix-export-2026-08-24/20250923_131713_edited.jpg",
+      "category": "Archive and historical uploads",
+      "bytes": 1936723
+    },
+    {
+      "path": "media/originals/archive/wix-export-2026-08-24/20250926_134735.heic",
+      "category": "Archive and historical uploads",
+      "bytes": 11893355
+    },
+    {
+      "path": "media/originals/archive/wix-export-2026-08-24/20250926_134735_edited.jpg",
+      "category": "Archive and historical uploads",
+      "bytes": 3851832
+    },
+    {
+      "path": "media/originals/archive/wix-export-2026-08-24/20250926_134735_edited_edited.jpg",
+      "category": "Archive and historical uploads",
+      "bytes": 3017980
+    },
+    {
+      "path": "media/originals/archive/wix-export-2026-08-24/20250926_134735_edited_edited_edited.png",
+      "category": "Archive and historical uploads",
+      "bytes": 3056978
+    },
+    {
+      "path": "media/originals/archive/wix-export-2026-08-24/20251003_113141.heic",
+      "category": "Archive and historical uploads",
+      "bytes": 12833261
+    },
+    {
+      "path": "media/originals/archive/wix-export-2026-08-24/20251020_121243.jpg",
+      "category": "Archive and historical uploads",
+      "bytes": 149807
+    },
+    {
+      "path": "media/originals/archive/wix-export-2026-08-24/20251128_104301.heic",
+      "category": "Archive and historical uploads",
+      "bytes": 4163400
+    },
+    {
+      "path": "media/originals/archive/wix-export-2026-08-24/20251128_104450-d4992fdab3584a1b83d3fede7fb43ac4.heic",
+      "category": "Archive and historical uploads",
+      "bytes": 2832637
+    },
+    {
+      "path": "media/originals/archive/wix-export-2026-08-24/20251128_104450.heic",
+      "category": "Archive and historical uploads",
+      "bytes": 2832637
+    },
+    {
+      "path": "media/originals/archive/wix-export-2026-08-24/20251128_110523-8a8200dd3b4c40bb99af47526aa65634.jpg",
+      "category": "Archive and historical uploads",
+      "bytes": 1299809
+    },
+    {
+      "path": "media/originals/archive/wix-export-2026-08-24/20251128_110523.jpg",
+      "category": "Archive and historical uploads",
+      "bytes": 1299809
+    },
+    {
+      "path": "media/originals/archive/wix-export-2026-08-24/22e53e_7ce192b539bc4ccfa676553133f07a78~mv2.jpg",
+      "category": "Archive and historical uploads",
+      "bytes": 1543917
+    },
+    {
+      "path": "media/originals/archive/wix-export-2026-08-24/ErikaMassage2025-.png",
+      "category": "Archive and historical uploads",
+      "bytes": 4090734
+    },
+    {
+      "path": "media/originals/archive/wix-export-2026-08-24/FB_IMG_1757948376803.jpg",
+      "category": "Archive and historical uploads",
+      "bytes": 253945
+    },
+    {
+      "path": "media/originals/archive/wix-export-2026-08-24/File Share FAQ.pdf",
+      "category": "Archive and historical uploads",
+      "bytes": 43829
+    },
+    {
+      "path": "media/originals/archive/wix-export-2026-08-24/LOGO.jpg",
+      "category": "Archive and historical uploads",
+      "bytes": 149176
+    },
+    {
+      "path": "media/originals/archive/wix-export-2026-08-24/LOGO_edited.png",
+      "category": "Archive and historical uploads",
+      "bytes": 124606
+    },
+    {
+      "path": "media/originals/archive/wix-export-2026-08-24/LOGOmini.jpg",
+      "category": "Archive and historical uploads",
+      "bytes": 10532
+    },
+    {
+      "path": "media/originals/archive/wix-export-2026-08-24/MINI LOGO.jpg",
+      "category": "Archive and historical uploads",
+      "bytes": 6747
+    },
+    {
+      "path": "media/originals/archive/wix-export-2026-08-24/Screenshot_20251001_152532_Photoroom.jpg",
+      "category": "Archive and historical uploads",
+      "bytes": 176495
+    },
+    {
+      "path": "media/originals/archive/wix-export-2026-08-24/Screenshot_20251008_201856_Photoroom.jpg",
+      "category": "Archive and historical uploads",
+      "bytes": 1848848
+    },
+    {
+      "path": "media/originals/archive/wix-export-2026-08-24/Screenshot_20260103_143209_ChatGPT.jpg",
+      "category": "Archive and historical uploads",
+      "bytes": 524866
+    },
+    {
+      "path": "media/originals/archive/wix-export-2026-08-24/Welcome to File Share.pdf",
+      "category": "Archive and historical uploads",
+      "bytes": 76309
+    },
+    {
+      "path": "media/originals/archive/wix-export-2026-08-24/ai-massage-scene.jpg",
+      "category": "Archive and historical uploads",
+      "bytes": 776000
+    },
+    {
+      "path": "media/originals/archive/wix-export-2026-08-24/another.png",
+      "category": "Archive and historical uploads",
+      "bytes": 1830080
+    },
+    {
+      "path": "media/originals/archive/wix-export-2026-08-24/aroma.png",
+      "category": "Archive and historical uploads",
+      "bytes": 2160617
+    },
+    {
+      "path": "media/originals/archive/wix-export-2026-08-24/bula space.jpg",
+      "category": "Archive and historical uploads",
+      "bytes": 420233
+    },
+    {
+      "path": "media/originals/archive/wix-export-2026-08-24/ealogo.png",
+      "category": "Archive and historical uploads",
+      "bytes": 2516915
+    },
+    {
+      "path": "media/originals/archive/wix-export-2026-08-24/fl2-b94590353dee4e75a0fb0ca49a08a6d8.png",
+      "category": "Archive and historical uploads",
+      "bytes": 2501867
+    },
+    {
+      "path": "media/originals/archive/wix-export-2026-08-24/fl2.png",
+      "category": "Archive and historical uploads",
+      "bytes": 3025483
+    },
+    {
+      "path": "media/originals/archive/wix-export-2026-08-24/fl2_edited.jpg",
+      "category": "Archive and historical uploads",
+      "bytes": 1218314
+    },
+    {
+      "path": "media/originals/archive/wix-export-2026-08-24/image.png",
+      "category": "Archive and historical uploads",
+      "bytes": 2375348
+    },
+    {
+      "path": "media/originals/archive/wix-export-2026-08-24/image_edited.jpg",
+      "category": "Archive and historical uploads",
+      "bytes": 1318230
+    },
+    {
+      "path": "media/originals/archive/wix-export-2026-08-24/oldprod6.jpg",
+      "category": "Archive and historical uploads",
+      "bytes": 157262
+    },
+    {
+      "path": "media/originals/archive/wix-export-2026-08-24/result_img_2026_01_26_23_08_15-5dc63c5d18b743d7b146ab06b3f6bf6c.jpg",
+      "category": "Archive and historical uploads",
+      "bytes": 113257
+    },
+    {
+      "path": "media/originals/archive/wix-export-2026-08-24/result_img_2026_01_26_23_08_15.jpg",
+      "category": "Archive and historical uploads",
+      "bytes": 113257
+    },
+    {
+      "path": "media/originals/archive/wix-export-2026-08-24/result_img_2026_01_26_23_09_39.jpg",
+      "category": "Archive and historical uploads",
+      "bytes": 335661
+    },
+    {
+      "path": "media/originals/archive/wix-export-2026-08-24/stones.png",
+      "category": "Archive and historical uploads",
+      "bytes": 1850846
+    },
+    {
+      "path": "media/originals/brand/logo-dreamcatcher.jpg",
+      "category": "Active brand originals",
+      "bytes": 10532
+    },
+    {
+      "path": "media/originals/brand/soluna-touch-therapy-logo.jpg",
+      "category": "Active brand originals",
+      "bytes": 150329
+    },
+    {
+      "path": "media/originals/brand/soluna-touch-therapy.jpg",
+      "category": "Active brand originals",
+      "bytes": 1936723
+    },
+    {
+      "path": "media/originals/erika/erika-portrait.jpg",
+      "category": "Active erika originals",
+      "bytes": 1218314
+    },
+    {
+      "path": "media/originals/google/soluna-google-profile.jpg",
+      "category": "Active google originals",
+      "bytes": 230232
+    },
+    {
+      "path": "media/originals/products/bengal-butter.jpg",
+      "category": "Active products originals",
+      "bytes": 133285
+    },
+    {
+      "path": "media/originals/products/de-blest-body-butter-alt.png",
+      "category": "Active products originals",
+      "bytes": 2832637
+    },
+    {
+      "path": "media/originals/products/de-blest-body-butter.png",
+      "category": "Active products originals",
+      "bytes": 4163400
+    },
+    {
+      "path": "media/originals/products/solar-flare-alt1.jpg",
+      "category": "Active products originals",
+      "bytes": 113257
+    },
+    {
+      "path": "media/originals/products/solar-flare-alt2.jpg",
+      "category": "Active products originals",
+      "bytes": 335661
+    },
+    {
+      "path": "media/originals/products/solar-flare.jpg",
+      "category": "Active products originals",
+      "bytes": 1848848
+    },
+    {
+      "path": "media/originals/services/fragrant-flow-aromatherapy.png",
+      "category": "Active services originals",
+      "bytes": 2160617
+    },
+    {
+      "path": "media/originals/services/herbal-throw.jpg",
+      "category": "Active services originals",
+      "bytes": 113257
+    },
+    {
+      "path": "media/originals/services/luminous-glow-red-light-therapy.jpg",
+      "category": "Active services originals",
+      "bytes": 149807
+    },
+    {
+      "path": "media/originals/services/treatment-room.png",
+      "category": "Active services originals",
+      "bytes": 5434474
+    },
+    {
+      "path": "media/social/homepage-share.png",
+      "category": "Social source artwork",
+      "bytes": 1221207
+    }
+  ],
+  "public": [
+    {
+      "path": "public/apple-touch-icon.png",
+      "category": "Site icons",
+      "bytes": 4819,
+      "href": "/apple-touch-icon.png"
+    },
+    {
+      "path": "public/assets/brand/amora-care-heart-teal.svg",
+      "category": "Public brand marks",
+      "bytes": 350,
+      "href": "/assets/brand/amora-care-heart-teal.svg"
+    },
+    {
+      "path": "public/assets/brand/cranberrie-icon.png",
+      "category": "Public brand marks",
+      "bytes": 32764,
+      "href": "/assets/brand/cranberrie-icon.png"
+    },
+    {
+      "path": "public/assets/brand/cranberrie-logo-horizontal-white.png",
+      "category": "Public brand marks",
+      "bytes": 107089,
+      "href": "/assets/brand/cranberrie-logo-horizontal-white.png"
+    },
+    {
+      "path": "public/assets/brand/essentials-amora-mark.png",
+      "category": "Public brand marks",
+      "bytes": 409553,
+      "href": "/assets/brand/essentials-amora-mark.png"
+    },
+    {
+      "path": "public/assets/brand/soluna-mark-v2.png",
+      "category": "Public brand marks",
+      "bytes": 545428,
+      "href": "/assets/brand/soluna-mark-v2.png"
+    },
+    {
+      "path": "public/assets/brand/soluna-touch-therapy-logo.png",
+      "category": "Public brand marks",
+      "bytes": 1061333,
+      "href": "/assets/brand/soluna-touch-therapy-logo.png"
+    },
+    {
+      "path": "public/assets/img/brand/logo-dreamcatcher-118w.webp",
+      "category": "Brand image derivatives",
+      "bytes": 8750,
+      "href": "/assets/img/brand/logo-dreamcatcher-118w.webp"
+    },
+    {
+      "path": "public/assets/img/brand/logo-dreamcatcher-1280w.jpg",
+      "category": "Brand image derivatives",
+      "bytes": 8176,
+      "href": "/assets/img/brand/logo-dreamcatcher-1280w.jpg"
+    },
+    {
+      "path": "public/assets/img/brand/soluna-touch-therapy-1280w.jpg",
+      "category": "Brand image derivatives",
+      "bytes": 121335,
+      "href": "/assets/img/brand/soluna-touch-therapy-1280w.jpg"
+    },
+    {
+      "path": "public/assets/img/brand/soluna-touch-therapy-1600w.webp",
+      "category": "Brand image derivatives",
+      "bytes": 135420,
+      "href": "/assets/img/brand/soluna-touch-therapy-1600w.webp"
+    },
+    {
+      "path": "public/assets/img/brand/soluna-touch-therapy-2400w.webp",
+      "category": "Brand image derivatives",
+      "bytes": 224550,
+      "href": "/assets/img/brand/soluna-touch-therapy-2400w.webp"
+    },
+    {
+      "path": "public/assets/img/brand/soluna-touch-therapy-2427w.webp",
+      "category": "Brand image derivatives",
+      "bytes": 227984,
+      "href": "/assets/img/brand/soluna-touch-therapy-2427w.webp"
+    },
+    {
+      "path": "public/assets/img/brand/soluna-touch-therapy-480w.webp",
+      "category": "Brand image derivatives",
+      "bytes": 22478,
+      "href": "/assets/img/brand/soluna-touch-therapy-480w.webp"
+    },
+    {
+      "path": "public/assets/img/brand/soluna-touch-therapy-960w.webp",
+      "category": "Brand image derivatives",
+      "bytes": 68828,
+      "href": "/assets/img/brand/soluna-touch-therapy-960w.webp"
+    },
+    {
+      "path": "public/assets/img/brand/soluna-touch-therapy-logo-1280w.jpg",
+      "category": "Brand image derivatives",
+      "bytes": 51376,
+      "href": "/assets/img/brand/soluna-touch-therapy-logo-1280w.jpg"
+    },
+    {
+      "path": "public/assets/img/brand/soluna-touch-therapy-logo-480w.webp",
+      "category": "Brand image derivatives",
+      "bytes": 13356,
+      "href": "/assets/img/brand/soluna-touch-therapy-logo-480w.webp"
+    },
+    {
+      "path": "public/assets/img/brand/soluna-touch-therapy-logo-950w.webp",
+      "category": "Brand image derivatives",
+      "bytes": 30420,
+      "href": "/assets/img/brand/soluna-touch-therapy-logo-950w.webp"
+    },
+    {
+      "path": "public/assets/img/erika/erika-portrait-1280w.jpg",
+      "category": "Portrait derivatives",
+      "bytes": 164987,
+      "href": "/assets/img/erika/erika-portrait-1280w.jpg"
+    },
+    {
+      "path": "public/assets/img/erika/erika-portrait-480w.webp",
+      "category": "Portrait derivatives",
+      "bytes": 58014,
+      "href": "/assets/img/erika/erika-portrait-480w.webp"
+    },
+    {
+      "path": "public/assets/img/erika/erika-portrait-960w.webp",
+      "category": "Portrait derivatives",
+      "bytes": 180164,
+      "href": "/assets/img/erika/erika-portrait-960w.webp"
+    },
+    {
+      "path": "public/assets/img/products/bengal-butter-v2-1280w.jpg",
+      "category": "Product image derivatives",
+      "bytes": 50260,
+      "href": "/assets/img/products/bengal-butter-v2-1280w.jpg"
+    },
+    {
+      "path": "public/assets/img/products/bengal-butter-v2-480w.webp",
+      "category": "Product image derivatives",
+      "bytes": 34266,
+      "href": "/assets/img/products/bengal-butter-v2-480w.webp"
+    },
+    {
+      "path": "public/assets/img/products/bengal-butter-v2-579w.webp",
+      "category": "Product image derivatives",
+      "bytes": 45902,
+      "href": "/assets/img/products/bengal-butter-v2-579w.webp"
+    },
+    {
+      "path": "public/assets/img/products/de-blest-body-butter-1280w.jpg",
+      "category": "Product image derivatives",
+      "bytes": 164386,
+      "href": "/assets/img/products/de-blest-body-butter-1280w.jpg"
+    },
+    {
+      "path": "public/assets/img/products/de-blest-body-butter-1600w.webp",
+      "category": "Product image derivatives",
+      "bytes": 178558,
+      "href": "/assets/img/products/de-blest-body-butter-1600w.webp"
+    },
+    {
+      "path": "public/assets/img/products/de-blest-body-butter-1970w.webp",
+      "category": "Product image derivatives",
+      "bytes": 223298,
+      "href": "/assets/img/products/de-blest-body-butter-1970w.webp"
+    },
+    {
+      "path": "public/assets/img/products/de-blest-body-butter-480w.webp",
+      "category": "Product image derivatives",
+      "bytes": 36282,
+      "href": "/assets/img/products/de-blest-body-butter-480w.webp"
+    },
+    {
+      "path": "public/assets/img/products/de-blest-body-butter-960w.webp",
+      "category": "Product image derivatives",
+      "bytes": 96250,
+      "href": "/assets/img/products/de-blest-body-butter-960w.webp"
+    },
+    {
+      "path": "public/assets/img/products/de-blest-body-butter-alt-1280w.jpg",
+      "category": "Product image derivatives",
+      "bytes": 151762,
+      "href": "/assets/img/products/de-blest-body-butter-alt-1280w.jpg"
+    },
+    {
+      "path": "public/assets/img/products/de-blest-body-butter-alt-1368w.webp",
+      "category": "Product image derivatives",
+      "bytes": 133390,
+      "href": "/assets/img/products/de-blest-body-butter-alt-1368w.webp"
+    },
+    {
+      "path": "public/assets/img/products/de-blest-body-butter-alt-480w.webp",
+      "category": "Product image derivatives",
+      "bytes": 28644,
+      "href": "/assets/img/products/de-blest-body-butter-alt-480w.webp"
+    },
+    {
+      "path": "public/assets/img/products/de-blest-body-butter-alt-960w.webp",
+      "category": "Product image derivatives",
+      "bytes": 81538,
+      "href": "/assets/img/products/de-blest-body-butter-alt-960w.webp"
+    },
+    {
+      "path": "public/assets/img/products/solar-flare-1280w.jpg",
+      "category": "Product image derivatives",
+      "bytes": 207497,
+      "href": "/assets/img/products/solar-flare-1280w.jpg"
+    },
+    {
+      "path": "public/assets/img/products/solar-flare-1600w.webp",
+      "category": "Product image derivatives",
+      "bytes": 212518,
+      "href": "/assets/img/products/solar-flare-1600w.webp"
+    },
+    {
+      "path": "public/assets/img/products/solar-flare-2400w.webp",
+      "category": "Product image derivatives",
+      "bytes": 337106,
+      "href": "/assets/img/products/solar-flare-2400w.webp"
+    },
+    {
+      "path": "public/assets/img/products/solar-flare-3084w.webp",
+      "category": "Product image derivatives",
+      "bytes": 450782,
+      "href": "/assets/img/products/solar-flare-3084w.webp"
+    },
+    {
+      "path": "public/assets/img/products/solar-flare-480w.webp",
+      "category": "Product image derivatives",
+      "bytes": 43260,
+      "href": "/assets/img/products/solar-flare-480w.webp"
+    },
+    {
+      "path": "public/assets/img/products/solar-flare-960w.webp",
+      "category": "Product image derivatives",
+      "bytes": 112192,
+      "href": "/assets/img/products/solar-flare-960w.webp"
+    },
+    {
+      "path": "public/assets/img/products/solar-flare-alt1-1080w.webp",
+      "category": "Product image derivatives",
+      "bytes": 47918,
+      "href": "/assets/img/products/solar-flare-alt1-1080w.webp"
+    },
+    {
+      "path": "public/assets/img/products/solar-flare-alt1-1280w.jpg",
+      "category": "Product image derivatives",
+      "bytes": 78551,
+      "href": "/assets/img/products/solar-flare-alt1-1280w.jpg"
+    },
+    {
+      "path": "public/assets/img/products/solar-flare-alt1-480w.webp",
+      "category": "Product image derivatives",
+      "bytes": 18514,
+      "href": "/assets/img/products/solar-flare-alt1-480w.webp"
+    },
+    {
+      "path": "public/assets/img/products/solar-flare-alt1-960w.webp",
+      "category": "Product image derivatives",
+      "bytes": 41392,
+      "href": "/assets/img/products/solar-flare-alt1-960w.webp"
+    },
+    {
+      "path": "public/assets/img/products/solar-flare-alt2-1280w.jpg",
+      "category": "Product image derivatives",
+      "bytes": 144497,
+      "href": "/assets/img/products/solar-flare-alt2-1280w.jpg"
+    },
+    {
+      "path": "public/assets/img/products/solar-flare-alt2-1600w.webp",
+      "category": "Product image derivatives",
+      "bytes": 155270,
+      "href": "/assets/img/products/solar-flare-alt2-1600w.webp"
+    },
+    {
+      "path": "public/assets/img/products/solar-flare-alt2-1817w.webp",
+      "category": "Product image derivatives",
+      "bytes": 186070,
+      "href": "/assets/img/products/solar-flare-alt2-1817w.webp"
+    },
+    {
+      "path": "public/assets/img/products/solar-flare-alt2-480w.webp",
+      "category": "Product image derivatives",
+      "bytes": 27518,
+      "href": "/assets/img/products/solar-flare-alt2-480w.webp"
+    },
+    {
+      "path": "public/assets/img/products/solar-flare-alt2-960w.webp",
+      "category": "Product image derivatives",
+      "bytes": 77944,
+      "href": "/assets/img/products/solar-flare-alt2-960w.webp"
+    },
+    {
+      "path": "public/assets/img/services/fragrant-flow-aromatherapy-1280w.jpg",
+      "category": "Service image derivatives",
+      "bytes": 76615,
+      "href": "/assets/img/services/fragrant-flow-aromatherapy-1280w.jpg"
+    },
+    {
+      "path": "public/assets/img/services/fragrant-flow-aromatherapy-1536w.webp",
+      "category": "Service image derivatives",
+      "bytes": 70062,
+      "href": "/assets/img/services/fragrant-flow-aromatherapy-1536w.webp"
+    },
+    {
+      "path": "public/assets/img/services/fragrant-flow-aromatherapy-480w.webp",
+      "category": "Service image derivatives",
+      "bytes": 13294,
+      "href": "/assets/img/services/fragrant-flow-aromatherapy-480w.webp"
+    },
+    {
+      "path": "public/assets/img/services/fragrant-flow-aromatherapy-960w.webp",
+      "category": "Service image derivatives",
+      "bytes": 35364,
+      "href": "/assets/img/services/fragrant-flow-aromatherapy-960w.webp"
+    },
+    {
+      "path": "public/assets/img/services/herbal-throw-1080w.webp",
+      "category": "Service image derivatives",
+      "bytes": 47918,
+      "href": "/assets/img/services/herbal-throw-1080w.webp"
+    },
+    {
+      "path": "public/assets/img/services/herbal-throw-1280w.jpg",
+      "category": "Service image derivatives",
+      "bytes": 78551,
+      "href": "/assets/img/services/herbal-throw-1280w.jpg"
+    },
+    {
+      "path": "public/assets/img/services/herbal-throw-480w.webp",
+      "category": "Service image derivatives",
+      "bytes": 18514,
+      "href": "/assets/img/services/herbal-throw-480w.webp"
+    },
+    {
+      "path": "public/assets/img/services/herbal-throw-960w.webp",
+      "category": "Service image derivatives",
+      "bytes": 41392,
+      "href": "/assets/img/services/herbal-throw-960w.webp"
+    },
+    {
+      "path": "public/assets/img/services/luminous-glow-red-light-therapy-1274w.webp",
+      "category": "Service image derivatives",
+      "bytes": 34286,
+      "href": "/assets/img/services/luminous-glow-red-light-therapy-1274w.webp"
+    },
+    {
+      "path": "public/assets/img/services/luminous-glow-red-light-therapy-1280w.jpg",
+      "category": "Service image derivatives",
+      "bytes": 59581,
+      "href": "/assets/img/services/luminous-glow-red-light-therapy-1280w.jpg"
+    },
+    {
+      "path": "public/assets/img/services/luminous-glow-red-light-therapy-480w.webp",
+      "category": "Service image derivatives",
+      "bytes": 11520,
+      "href": "/assets/img/services/luminous-glow-red-light-therapy-480w.webp"
+    },
+    {
+      "path": "public/assets/img/services/luminous-glow-red-light-therapy-960w.webp",
+      "category": "Service image derivatives",
+      "bytes": 24748,
+      "href": "/assets/img/services/luminous-glow-red-light-therapy-960w.webp"
+    },
+    {
+      "path": "public/assets/img/services/treatment-room-1280w.jpg",
+      "category": "Service image derivatives",
+      "bytes": 97341,
+      "href": "/assets/img/services/treatment-room-1280w.jpg"
+    },
+    {
+      "path": "public/assets/img/services/treatment-room-1600w.webp",
+      "category": "Service image derivatives",
+      "bytes": 110806,
+      "href": "/assets/img/services/treatment-room-1600w.webp"
+    },
+    {
+      "path": "public/assets/img/services/treatment-room-2400w.webp",
+      "category": "Service image derivatives",
+      "bytes": 184156,
+      "href": "/assets/img/services/treatment-room-2400w.webp"
+    },
+    {
+      "path": "public/assets/img/services/treatment-room-2992w.webp",
+      "category": "Service image derivatives",
+      "bytes": 246240,
+      "href": "/assets/img/services/treatment-room-2992w.webp"
+    },
+    {
+      "path": "public/assets/img/services/treatment-room-480w.webp",
+      "category": "Service image derivatives",
+      "bytes": 17152,
+      "href": "/assets/img/services/treatment-room-480w.webp"
+    },
+    {
+      "path": "public/assets/img/services/treatment-room-960w.webp",
+      "category": "Service image derivatives",
+      "bytes": 53070,
+      "href": "/assets/img/services/treatment-room-960w.webp"
+    },
+    {
+      "path": "public/assets/img/share/essentials-amora-home-v2.jpg",
+      "category": "Social and search previews",
+      "bytes": 73823,
+      "href": "/assets/img/share/essentials-amora-home-v2.jpg"
+    },
+    {
+      "path": "public/favicon-32x32.png",
+      "category": "Site icons",
+      "bytes": 915,
+      "href": "/favicon-32x32.png"
+    },
+    {
+      "path": "public/favicon.svg",
+      "category": "Site icons",
+      "bytes": 274,
+      "href": "/favicon.svg"
+    },
+    {
+      "path": "public/qrcodes/manifest.json",
+      "category": "QR metadata",
+      "bytes": 1727,
+      "href": "/qrcodes/manifest.json"
+    },
+    {
+      "path": "public/qrcodes/print/qrcode_print-booking.png",
+      "category": "QR wall cards",
+      "bytes": 127533,
+      "href": "/qrcodes/print/qrcode_print-booking.png"
+    },
+    {
+      "path": "public/qrcodes/print/qrcode_print-directions.png",
+      "category": "QR wall cards",
+      "bytes": 189755,
+      "href": "/qrcodes/print/qrcode_print-directions.png"
+    },
+    {
+      "path": "public/qrcodes/print/qrcode_print-essentials-facebook.png",
+      "category": "QR wall cards",
+      "bytes": 119480,
+      "href": "/qrcodes/print/qrcode_print-essentials-facebook.png"
+    },
+    {
+      "path": "public/qrcodes/print/qrcode_print-google-review.png",
+      "category": "QR wall cards",
+      "bytes": 158369,
+      "href": "/qrcodes/print/qrcode_print-google-review.png"
+    },
+    {
+      "path": "public/qrcodes/print/qrcode_print-soluna-facebook.png",
+      "category": "QR wall cards",
+      "bytes": 150647,
+      "href": "/qrcodes/print/qrcode_print-soluna-facebook.png"
+    },
+    {
+      "path": "public/qrcodes/print/qrcode_print-website.png",
+      "category": "QR wall cards",
+      "bytes": 146620,
+      "href": "/qrcodes/print/qrcode_print-website.png"
+    },
+    {
+      "path": "public/qrcodes/raw/qrcode_booking.png",
+      "category": "Raw QR codes",
+      "bytes": 10346,
+      "href": "/qrcodes/raw/qrcode_booking.png"
+    },
+    {
+      "path": "public/qrcodes/raw/qrcode_directions.png",
+      "category": "Raw QR codes",
+      "bytes": 14354,
+      "href": "/qrcodes/raw/qrcode_directions.png"
+    },
+    {
+      "path": "public/qrcodes/raw/qrcode_essentials-facebook.png",
+      "category": "Raw QR codes",
+      "bytes": 10353,
+      "href": "/qrcodes/raw/qrcode_essentials-facebook.png"
+    },
+    {
+      "path": "public/qrcodes/raw/qrcode_google-review.png",
+      "category": "Raw QR codes",
+      "bytes": 11905,
+      "href": "/qrcodes/raw/qrcode_google-review.png"
+    },
+    {
+      "path": "public/qrcodes/raw/qrcode_soluna-facebook.png",
+      "category": "Raw QR codes",
+      "bytes": 11367,
+      "href": "/qrcodes/raw/qrcode_soluna-facebook.png"
+    },
+    {
+      "path": "public/qrcodes/raw/qrcode_website.png",
+      "category": "Raw QR codes",
+      "bytes": 9808,
+      "href": "/qrcodes/raw/qrcode_website.png"
+    }
+  ]
+}

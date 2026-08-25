@@ -26,8 +26,8 @@ export const services: Service[] = [
     shortName: "Deep Tissue & Swedish",
     tagline: "Relax, restore, and release tension with a massage tailored to your needs.",
     description:
-      "The perfect blend of relaxation and therapeutic care. Deep tissue and Swedish techniques ease muscle tension, reduce stress and improve circulation while combining trigger point release with soothing polarity work, customized to your comfort level and focus areas. Available in 60, 90 or 120 minutes, with optional add-ons like red light therapy or a CBD infusion for deeper relaxation and recovery.",
-    durations: [60, 90, 120],
+      "The perfect blend of relaxation and therapeutic care. Deep tissue and Swedish techniques ease muscle tension, reduce stress and improve circulation while combining trigger point release with soothing polarity work, customized to your comfort level and focus areas. Available in 60 or 120 minutes, with optional add-ons like red light therapy or a CBD infusion for deeper relaxation and recovery.",
+    durations: [60, 120],
     priceLabel: "From $75",
     priceFrom: 75,
     image: "/assets/img/services/treatment-room",

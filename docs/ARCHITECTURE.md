@@ -2,71 +2,149 @@
 
 ## Topology
 
-```
-Browser (essentialsamora.com)
-├── Static HTML/CSS/images (prerendered Astro pages)
-│     Home, Massage ×5, Shop ×3, About, Contact, Policies, Book
-│
-├── BookingFlow.vue island (only on /book/)
-│     service → date/time → details → payment → confirmation
-│
-└── Square Web Payments SDK (lazy-loaded in payment step only)
-          │
-          ▼ (HTTPS, same origin)
-Cloudflare Worker (Astro /api/*, on-demand)
-  ├── GET  /api/config                    public Square app/location ids
-  ├── POST /api/booking/availability      Square availability/search proxy
-  ├── POST /api/booking/create            transactional booking + payment
-  └── POST /api/square/webhook            verified event sink
+```text
+Browser
+├── Prerendered Astro marketing, service, product, legal, and brand pages
+├── BookingFlow.vue on /book/
+│   └── service → customer details → date/time → confirmation
+├── CartView.vue on /cart/
+│   └── cart → pickup details → Square Web Payments → confirmation
+└── Same-origin /api/* requests
           │
           ▼
-   Square REST (Bookings, Customers, Catalog, Payments)
+Cloudflare Worker (Astro on-demand routes; runs before static assets for /api/*)
+├── GET  /api/booking/status
+├── POST /api/booking/availability
+├── POST /api/booking/create
+├── POST /api/store/quote
+├── POST /api/store/checkout
+├── GET  /api/config
+├── GET  /api/square/oauth/{connect,callback}
+└── POST /api/square/webhook
           │
           ▼
-   Square Dashboard (owner's admin UI — system of record)
+Square REST APIs + Cloudflare KV
+          │
+          ▼
+Square Dashboard (business system of record)
 ```
+
+Square is infrastructure, not navigation. Customers remain on the Essentials
+Amora site throughout booking and product checkout.
 
 ## System-of-record boundaries
 
-| Concern                         | Owner                       |
-| ------------------------------- | --------------------------- |
-| Site content / design / code    | This Git repository         |
-| Service prices, durations, bookability | Square Catalog         |
-| Appointment schedule            | Square Bookings             |
-| Customer CRM                    | Square Customer Directory   |
-| Payment records                 | Square Payments             |
-| Owner admin UI                  | Square Dashboard/App        |
+| Concern | Owner |
+| --- | --- |
+| Site content, design, and code | GitLab repository |
+| Service and product prices | Square Catalog |
+| Service duration and bookability | Square Catalog/Appointments |
+| Appointment schedule | Square Bookings |
+| Product availability and inventory | Square Catalog/Inventory |
+| Customer CRM | Square Customer Directory |
+| Orders and payment records | Square Orders/Payments |
+| Business administration | Square Dashboard/App |
 
-`src/data/services.ts` / `src/data/products.ts` are **display copies**; the
-Worker resolves the authoritative price from Catalog during booking.
+`src/data/services.ts` and `src/data/products.ts` are display copies. The
+Worker resolves transactional catalog objects and totals from Square.
 
-## Booking create orchestration (load-bearing)
+## Authentication
 
-1. Zod-validate input (no browser prices/ids trusted).
-2. Map `serviceKey` → Square variation id (`src/data/square-map.ts`).
-3. Re-search availability around the chosen `startAt`; 409 `SLOT_UNAVAILABLE`
-   if it vanished (displayed availability is not a reservation).
-4. `getServiceVariation` → authoritative amount/currency/duration/version.
-5. Find customer by email (server-side), else create.
-6. `POST /v2/payments` with `autocomplete:false` (authorization hold).
-7. `POST /v2/bookings`. On success → `payments/{id}/complete`.
-   On failure → `payments/{id}/cancel` (void the hold, customer not charged).
-8. Respond with a sanitized `BookingConfirmation`.
+The personal access token is server-only and handles catalog, customers,
+availability, orders, inventory, and payments. Appointment creation uses a
+separate buyer-level OAuth token restricted to `APPOINTMENTS_WRITE`, which is
+required for booking writes on Square Appointments Free.
 
-All mutation calls use server-generated `crypto.randomUUID()` idempotency keys.
-The UI disables submit while in flight and treats `SLOT_UNAVAILABLE` as
-recoverable (returns to time selection preserving customer details).
+OAuth state and tokens are stored in the `SQUARE_BOOKING_OAUTH` Cloudflare KV
+binding. The callback consumes one-time state and rejects a merchant mismatch.
+The connect route is disabled after authorization. Public status and
+availability requests check that an authorization exists without refreshing
+it; booking creation refreshes the token when necessary.
 
-## Error taxonomy
+## Booking orchestration
 
-`VALIDATION`, `SERVICE_NOT_CONFIGURED`, `SLOT_UNAVAILABLE`, `PAYMENT_DECLINED`,
-`PAYMENT_FAILED`, `BOOKING_FAILED`, `SQUARE_UNAVAILABLE`, `CONFIGURATION` —
-mapped to customer-safe messages at the edge. Raw Square errors never reach the
-browser; logs carry codes/status only (no PII, tokens, or card data).
+Appointments are paid in person. `/api/booking/create` performs these steps:
+
+1. Validate the browser request with the shared Zod contract.
+2. Resolve the configured Square service variation.
+3. Check Square's business booking status and obtain the OAuth token.
+4. Re-search the exact selected time because displayed availability is not a
+   reservation.
+5. Atomically acquire a pending operation lease before any customer or booking
+   mutation.
+6. Resolve authoritative price, duration, currency, and catalog version.
+7. Find the customer by email or create one idempotently.
+8. Create the appointment with the persisted operation ID.
+9. Persist and return the sanitized confirmation.
+
+Pending retries with the same request fingerprint bypass step 4. Only the D1
+lease owner may replay the same Square idempotency keys; concurrent callers wait
+for its result, and an expired lease can be taken over. This handles a lost HTTP
+response after Square created an appointment: the occupied slot does not block
+reconciliation, and a completed D1 result can be returned directly. Completion
+and definitive-failure cleanup are fenced by fingerprint and owner token. A
+changed request cannot reuse a pending operation ID. Completed records expire
+after 48 hours.
+
+## Store checkout orchestration
+
+Store checkout is studio-pickup-only:
+
+1. Quote and validate catalog objects, location availability, inventory, tax,
+   quantities, and totals with Square.
+2. Tokenize payment details in the browser with Square Web Payments.
+3. Revalidate inventory and create an idempotent pickup order.
+4. Reject and refresh the browser quote if the authoritative total changed.
+5. Find or create the customer idempotently.
+6. Complete the payment against the order.
+7. Cancel the unpaid order after a definitive pre-payment or payment failure.
+
+The browser retains the exact source token and operation ID after an unknown
+network result, allowing an identical idempotent retry. It prevents order edits
+during that reconciliation. A definitive response clears that token and uses a
+new operation ID for any corrected request. `PENDING`, `APPROVED`, network,
+rate-limit, and server-error payment outcomes are treated as unknown and must
+not be blindly retried with changed data.
+
+## Error contract
+
+Booking errors use a stable code, a customer-safe message, and an optional
+customer field:
+
+```json
+{
+  "error": {
+    "code": "VALIDATION",
+    "message": "Please enter a valid phone number",
+    "field": "phone"
+  }
+}
+```
+
+The UI focuses rejected contact fields, refreshes stale availability and
+quotes, and distinguishes definitive failures from unknown outcomes. Program
+logic uses codes, not message text. Server logs contain pipeline stage, HTTP
+status, Square codes, and field names, but no access tokens, card data, contact
+values, or raw Square error details.
+
+## Cloudflare routing and storage
+
+Cloudflare Assets must retain `run_worker_first: ["/api/*"]`; otherwise a valid
+API route can return the static 404 page before Astro runs. Transactional
+responses use `Cache-Control: no-store`.
+
+KV stores OAuth state and tokens. The strongly consistent D1 database stores
+short-lived booking and checkout operation states so retries and page reloads
+can be reconciled safely. It is not a second calendar, order ledger, or source
+of truth; operation records exist only to coordinate idempotent mutations.
+Five-minute owner leases serialize matching writes and allow an abandoned
+operation to be retried safely; completed records expire after 48 hours. Apply
+repository D1 migrations before deploying Worker code that uses a new schema.
 
 ## Webhooks
 
-Signature: `base64(HMAC-SHA256(key=SQUARE_WEBHOOK_SIGNATURE_KEY, msg=webhookUrl+rawBody))`
-vs `x-square-hmacsha256-signature`, constant-time compare, else 401.
-Handlers are idempotent, log event type only, answer 200 fast. No persistence
-(initially) — Square remains authoritative.
+The webhook endpoint verifies
+`base64(HMAC-SHA256(key, webhookUrl + rawBody))` against
+`x-square-hmacsha256-signature` with a constant-time comparison. It logs event
+type only and responds quickly. Square remains authoritative; webhook payloads
+are not used as a parallel transactional database.

@@ -20,7 +20,7 @@ export const prerender = true;
     <div class="mx-auto grid max-w-6xl items-center gap-8 px-5 py-9 sm:gap-10 sm:py-16 lg:grid-cols-2 lg:py-20">
       <div class="text-center lg:text-left">
         <p class="mb-3 text-xs font-semibold tracking-[0.28em] uppercase text-amora-leaf">
-          Meet the maker · Gainesville, Florida
+          Meet the maker <span class="mx-1 text-amora-teal" aria-hidden="true">♥</span> Gainesville, Florida
         </p>
         <h1 class="m-0 mb-4 font-display text-4xl leading-[0.9] min-[380px]:text-5xl sm:mb-5 sm:text-6xl">
           <span class="block">Made by hand.</span>
@@ -99,15 +99,16 @@ export const prerender = true;
       <h2 id="services-h" class="font-display text-3xl sm:text-4xl m-0 mb-2">Massage that meets you where you are</h2>
       <p class="m-0 text-amora-ink-soft">Every Soluna session is tailored to your comfort level and focus areas.</p>
       <ul class="mt-3 list-none p-0 text-sm text-amora-ink-soft">
-        <li class="flex items-start gap-2">
-          <span class="mt-0.5 font-bold text-amora-teal" aria-hidden="true">•</span>
-          <span>First visit? Code <code class="mx-1 rounded-md bg-amora-ink px-2 py-0.5 text-white">{business.promoCode}</code> takes {business.promoNote} where applicable.</span>
+        <li class="flex items-start gap-2 italic">
+          <span class="mt-0.5 text-xs font-bold text-amora-teal" aria-hidden="true">♥</span>
+          <span>First visit? Code <code class="rounded bg-amora-ink px-2 py-0.5 font-mono text-[0.82em] font-bold not-italic tracking-wider text-amora-cream">{business.promoCode}</code> takes {business.promoNote} where applicable.</span>
         </li>
       </ul>
     </div>
     <div class="grid auto-rows-fr items-stretch gap-5 sm:grid-cols-2 lg:grid-cols-3">
       {services.map((s) => <ServiceCard service={s} />)}
     </div>
+    <p class="mt-7"><a href="/massage/" class="font-semibold text-amora-terra-deep underline decoration-amora-line underline-offset-4 hover:decoration-amora-terra">Explore all massage services</a></p>
   </section>
 
 </BaseLayout>

@@ -14,7 +14,6 @@ export interface SquareServiceTarget {
 
 export type ServiceKey =
   | "deep-tissue-swedish-massage:60"
-  | "deep-tissue-swedish-massage:90"
   | "deep-tissue-swedish-massage:120"
   | "herbal-throw:60"
   | "luminous-glow-red-light-therapy:60"
@@ -22,13 +21,12 @@ export type ServiceKey =
   | "deep-dive:120";
 
 export const squareServiceMap: Record<ServiceKey, SquareServiceTarget> = {
-  "deep-tissue-swedish-massage:60": { variationId: "" },
-  "deep-tissue-swedish-massage:90": { variationId: "" },
-  "deep-tissue-swedish-massage:120": { variationId: "" },
-  "herbal-throw:60": { variationId: "" },
-  "luminous-glow-red-light-therapy:60": { variationId: "" },
-  "fragrant-flow-aromatherapy:60": { variationId: "" },
-  "deep-dive:120": { variationId: "" },
+  "deep-tissue-swedish-massage:60": { variationId: "Y2MPNYB7O5XEKWGJQW3DGZIK" },
+  "deep-tissue-swedish-massage:120": { variationId: "SQYFVZOK2SNOCS6NQZC56YS7" },
+  "herbal-throw:60": { variationId: "WAIWMX3RL3GOMLMMMR2VCLY2" },
+  "luminous-glow-red-light-therapy:60": { variationId: "OHFTC3ETDW443EOAPXHJKJ5W" },
+  "fragrant-flow-aromatherapy:60": { variationId: "IFM3JVK5MHXLN7JTB72H2744" },
+  "deep-dive:120": { variationId: "X2376IX3GWBFR5JWYMUNK2VM" },
 };
 
 export class ServiceNotConfiguredError extends Error {

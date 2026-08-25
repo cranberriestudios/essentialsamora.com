@@ -10,6 +10,8 @@ const envSchema = z.object({
   SQUARE_ENVIRONMENT: z.enum(["sandbox", "production"]),
   SQUARE_API_VERSION: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   SQUARE_APPLICATION_ID: z.string().min(1),
+  SQUARE_APPLICATION_SECRET: z.string().min(1).optional(),
+  SQUARE_MERCHANT_ID: z.string().min(1),
   SQUARE_LOCATION_ID: z.string().min(1),
   SQUARE_TEAM_MEMBER_ID: z.string().min(1),
   SQUARE_ACCESS_TOKEN: z.string().min(1).optional(),

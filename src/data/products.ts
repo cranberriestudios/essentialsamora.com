@@ -12,11 +12,14 @@ export interface Product {
   extraImages?: string[];
 }
 
+export const cbdOnlineSalesEnabled = true;
+
 export const products: Product[] = [
   {
     slug: "de-blest-body-butter",
     name: "De'Blest Body Butter",
     price: 60,
+    size: "1 oz",
     tagline: "Deep, comforting moisture",
     description: ["500mg CBD per oz, infused to help ease aches and pains."],
     cbd: true,
@@ -47,12 +50,13 @@ export const products: Product[] = [
     slug: "bengal-butter",
     name: "Bengal Butter",
     price: 25,
+    size: "1.5 oz",
     tagline: "Ancient spice, modern relief",
     description: [
       "Feel the gold work deep. A carefully crafted blend of turmeric and seven other essential oils to help reduce inflammation, release tension, and support joint and sinus wellness.",
     ],
     cbd: false,
-    image: "/assets/img/products/bengal-butter",
+    image: "/assets/img/products/bengal-butter-v2",
     imageAlt: "Jar of Bengal Butter, a golden turmeric-infused body butter",
   },
 ];

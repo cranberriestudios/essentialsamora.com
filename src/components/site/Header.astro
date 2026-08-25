@@ -17,19 +17,29 @@ const links = [
 
 <header class="sticky top-0 z-50 border-b border-amora-line bg-amora-cream/95 shadow-sm backdrop-blur">
   <div class="relative mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-2.5 sm:px-5 sm:py-3">
-    <a href="/" class="flex min-w-0 items-center gap-2.5 no-underline text-amora-ink" aria-label={`${business.name} home`}>
+    <a href="/" class="flex min-w-0 items-center gap-2 no-underline text-amora-ink sm:gap-2.5">
       <img
-        src="/assets/img/brand/logo-dreamcatcher-1280w.jpg"
+        src="/assets/brand/essentials-amora-mark.png"
         alt=""
-        width="34"
-        height="34"
-        class="h-[34px] w-[34px] rounded-full border border-amora-line object-cover"
+        width="44"
+        height="50"
+        class="h-11 w-10 shrink-0 object-contain sm:h-12 sm:w-11"
         aria-hidden="true"
       />
+      <span class="sr-only">Essentials Amora home</span>
       <span class="flex min-w-0 flex-col leading-tight">
         <span class="truncate font-display text-lg sm:text-xl">{business.name}</span>
-        <span class="hidden text-[0.62rem] tracking-[0.14em] uppercase text-amora-ink-soft min-[360px]:block sm:text-[0.68rem] sm:tracking-[0.16em]">{business.practice}</span>
+        <span class="hidden text-[0.58rem] tracking-[0.13em] uppercase text-amora-ink-soft min-[360px]:block sm:text-[0.65rem] sm:tracking-[0.15em]">{business.practice}</span>
       </span>
+      <span class="ml-1 hidden h-11 border-l border-amora-lavender/70 min-[430px]:block" aria-hidden="true"></span>
+      <img
+        src="/assets/brand/soluna-mark-v2.png"
+        alt=""
+        width="810"
+        height="727"
+        class="hidden h-10 w-11 shrink-0 object-contain min-[430px]:block sm:h-12 sm:w-14"
+        aria-hidden="true"
+      />
     </a>
     <nav aria-label="Primary" class="hidden items-center gap-x-5 md:flex">
       {

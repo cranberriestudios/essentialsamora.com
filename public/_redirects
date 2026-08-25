@@ -9,6 +9,10 @@
 /book-online /book/ 301
 /book-online/ /book/ 301
 
+# Internal brand resources consolidated into the brand kit
+/qrcodes /brandkit/#qrcodes 301
+/qrcodes/ /brandkit/#qrcodes 301
+
 # Service detail pages
 /service-page/deep-tissue-swedish-massage /massage/deep-tissue-swedish-massage/ 301
 /service-page/deep-tissue-swedish-massage/ /massage/deep-tissue-swedish-massage/ 301

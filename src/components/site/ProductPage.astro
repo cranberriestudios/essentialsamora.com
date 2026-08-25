@@ -1,5 +1,5 @@
 ---
-import type { Product } from "../../data/products";
+import { cbdOnlineSalesEnabled, type Product } from "../../data/products";
 import { business } from "../../data/business";
 import AddToCartButton from "../shop/AddToCartButton.vue";
 import ResponsiveImage from "./ResponsiveImage.astro";
@@ -8,32 +8,43 @@ interface Props {
   product: Product;
 }
 const { product } = Astro.props;
+const fullImage = (stem: string) => `${stem}-1280w.jpg`;
+const unavailable = product.cbd && !cbdOnlineSalesEnabled;
 ---
 
 <article>
   <div class="mx-auto max-w-6xl px-5 py-10 sm:py-14 grid gap-8 md:grid-cols-2">
-    <div>
-      <ResponsiveImage
-        src={product.image}
-        alt={product.imageAlt}
-        class="w-full aspect-square object-cover rounded-[var(--radius-card)] border border-amora-line"
-        sizes="(min-width: 768px) 50vw, 100vw"
-        loading="eager"
-        fetchpriority="high"
-        cartImage
-      />
+    <div data-product-gallery>
+      <button type="button" data-image-open data-image-src={fullImage(product.image)} data-image-alt={product.imageAlt} class="group block w-full cursor-zoom-in" aria-label={`Enlarge ${product.name} image`}>
+        <ResponsiveImage
+          src={product.image}
+          alt={product.imageAlt}
+          class="w-full aspect-square object-cover rounded-[var(--radius-card)] border border-amora-line transition group-hover:brightness-95"
+          sizes="(min-width: 768px) 50vw, 100vw"
+          loading="eager"
+          fetchpriority="high"
+          cartImage
+        />
+      </button>
+      <p class="mt-2 text-center text-xs text-amora-ink-soft">Select an image to enlarge</p>
       {product.extraImages && product.extraImages.length > 0 && (
         <div class="mt-3 grid grid-cols-2 gap-3">
           {product.extraImages.map((stem) => (
-            <ResponsiveImage
-              src={stem}
-              alt={`${product.name}, additional view`}
-              class="w-full aspect-square object-cover rounded-[var(--radius-card)] border border-amora-line"
-              sizes="25vw"
-            />
+            <button type="button" data-image-open data-image-src={fullImage(stem)} data-image-alt={`${product.name}, additional view`} class="group block w-full cursor-zoom-in" aria-label={`Enlarge additional view of ${product.name}`}>
+              <ResponsiveImage
+                src={stem}
+                alt={`${product.name}, additional view`}
+                class="w-full aspect-square object-cover rounded-[var(--radius-card)] border border-amora-line transition group-hover:brightness-95"
+                sizes="25vw"
+              />
+            </button>
           ))}
         </div>
       )}
+      <dialog data-image-dialog aria-label={`Enlarged image of ${product.name}`} class="m-auto max-h-[94dvh] w-[calc(100%-1rem)] max-w-6xl overflow-hidden rounded-2xl border border-amora-line bg-amora-ink p-2 shadow-2xl backdrop:bg-amora-ink/85 sm:p-3">
+        <button type="button" data-image-close class="absolute right-4 top-4 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-white text-2xl text-amora-ink shadow-md" aria-label="Close enlarged image">×</button>
+        <img data-image-full src="" alt="" class="mx-auto max-h-[calc(94dvh-1.5rem)] w-auto max-w-full rounded-xl object-contain" />
+      </dialog>
     </div>
     <div>
       <nav class="text-sm text-amora-ink-soft mb-4" aria-label="Breadcrumb">
@@ -45,8 +56,8 @@ const { product } = Astro.props;
       </nav>
       <h1 class="font-display text-4xl sm:text-5xl m-0 mb-1">{product.name}</h1>
       <p class="text-amora-ink-soft italic m-0 mb-5">{product.tagline}</p>
-      <p class="font-display text-3xl text-amora-terra-deep m-0 mb-6">
-        ${product.price}{product.size ? <small class="text-base font-body text-amora-ink-soft"> · {product.size}</small> : null}
+      <p class="m-0 mb-6 inline-flex items-baseline gap-2 font-display text-3xl text-amora-terra-deep">
+        <span>${product.price}</span>{product.size ? <><span class="font-body text-xl font-semibold text-amora-teal" aria-hidden="true">|</span><small class="font-body text-base font-medium tracking-wide text-amora-ink-soft">{product.size}</small></> : null}
       </p>
       <div class="space-y-4 max-w-xl text-amora-ink-soft leading-relaxed mb-8">
         {product.description.map((p) => <p class="m-0">{p}</p>)}
@@ -58,7 +69,7 @@ const { product } = Astro.props;
           ({business.address.street}, Gainesville). Final price and availability are verified through Square.
         </p>
         <div class="flex gap-3 flex-wrap">
-          <AddToCartButton productKey={product.slug} disabled={product.cbd} disabledLabel="Studio purchase only" client:load />
+          <AddToCartButton productKey={product.slug} disabled={unavailable} disabledLabel="Studio purchase only" client:load />
           <a href="/cart/" class="rounded-full border border-amora-terra px-6 py-2.5 font-semibold text-amora-terra-deep no-underline">View cart</a>
           <a href={`tel:${business.phoneHref}`} class="rounded-full border border-amora-terra px-6 py-2.5 font-semibold text-amora-terra-deep no-underline">Call {business.phone}</a>
         </div>
@@ -72,3 +83,24 @@ const { product } = Astro.props;
     </div>
   </div>
 </article>
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-product-gallery]").forEach((gallery) => {
+    const dialog = gallery.querySelector<HTMLDialogElement>("[data-image-dialog]");
+    const image = gallery.querySelector<HTMLImageElement>("[data-image-full]");
+    if (!dialog || !image) return;
+
+    gallery.querySelectorAll<HTMLButtonElement>("[data-image-open]").forEach((button) => {
+      button.addEventListener("click", () => {
+        image.src = button.dataset.imageSrc ?? "";
+        image.alt = button.dataset.imageAlt ?? "";
+        dialog.setAttribute("aria-label", `Enlarged image: ${image.alt}`);
+        dialog.showModal();
+      });
+    });
+    dialog.querySelector<HTMLButtonElement>("[data-image-close]")?.addEventListener("click", () => dialog.close());
+    dialog.addEventListener("click", (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+  });
+</script>

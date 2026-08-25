@@ -58,11 +58,15 @@ continue directly into the booking flow.
 ## Cutover checklist (DNS transfer pending)
 
 - [ ] Sandbox acceptance tests pass (docs/TESTING.md)
-- [ ] Production Square config + smoke test authorized by owner
-- [ ] CBD program approval verified before enabling CBD commerce
+- [x] Production Square config + booking smoke test verified (2026-08-25)
+- [x] CBD program approval verified before enabling CBD commerce (owner confirmed 2026-08-25)
 - [ ] essentialsamora.com zone onboarded to Cloudflare; nameservers pointed
 - [ ] Redirect Rule: apex `essentialsamora.com` → `https://www.essentialsamora.com`
 - [ ] Custom domain attached to the `essentialsamora` Worker
 - [ ] Post-cutover crawl: all new routes 200, all Wix URLs 301, zero internal 404s
 - [ ] Lighthouse mobile+desktop vs Wix baseline; submit sitemap in Search Console
 - [ ] Only then cancel Wix
+
+DNS cutover is the only launch blocker currently known. The registrar/DNS
+change is subject to a seven-day waiting period; keep the Workers preview live
+and do not cancel Wix during that hold.

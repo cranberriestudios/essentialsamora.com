@@ -13,20 +13,20 @@ const jsonld = {
   name: service.name,
   description: service.tagline,
   url: "https://www.essentialsamora.com/massage/deep-tissue-swedish-massage/",
-  provider: { "@id": "https://www.essentialsamora.com/#business" },
+  provider: { "@id": "https://www.essentialsamora.com/#soluna" },
   areaServed: "Gainesville, FL",
   offers: {
     "@type": "Offer",
     priceCurrency: "USD",
     price: "75.00",
-    description: "From $75 depending on session length (60 / 90 / 120 minutes)",
+    description: "From $75 depending on session length (60 or 120 minutes)",
   },
 };
 ---
 
 <BaseLayout
   title="Deep Tissue & Swedish Massage in Gainesville, FL | Essentials Amora"
-  description="60, 90 or 120 minute deep tissue & Swedish massage in Gainesville, FL. Trigger point release, polarity techniques, optional red light or CBD add-ons. From $75."
+  description="60 or 120 minute deep tissue & Swedish massage in Gainesville, FL. Trigger point release, polarity techniques, optional red light or CBD add-ons. From $75."
   nav="massage"
   jsonld={jsonld}
 >

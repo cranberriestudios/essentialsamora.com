@@ -1,0 +1,603 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import destinations from "../data/qr-destinations.json";
+import mediaManifest from "../data/media-manifest.json";
+
+export const prerender = true;
+
+const colors = [
+  { name: "Amora Cream", hex: "#FAF6EF", className: "bg-amora-cream", dark: false },
+  { name: "Cream Deep", hex: "#F3EADF", className: "bg-amora-cream-deep", dark: false },
+  { name: "Amora Ink", hex: "#2E1F1A", className: "bg-amora-ink", dark: true },
+  { name: "Ink Soft", hex: "#5C4A41", className: "bg-amora-ink-soft", dark: true },
+  { name: "Amora Terra", hex: "#7A477E", className: "bg-amora-terra", dark: true },
+  { name: "Terra Deep", hex: "#5C3561", className: "bg-amora-terra-deep", dark: true },
+  { name: "Amora Sun", hex: "#E8A13C", className: "bg-amora-sun", dark: false },
+  { name: "Amora Sage", hex: "#6C7545", className: "bg-amora-sage", dark: true },
+  { name: "Amora Leaf", hex: "#344A36", className: "bg-amora-leaf", dark: true },
+  { name: "Amora Lavender", hex: "#B699BA", className: "bg-amora-lavender", dark: false },
+  { name: "Amora Pink", hex: "#FFD1EA", className: "bg-amora-pink", dark: false },
+  { name: "Amora Teal", hex: "#217B80", className: "bg-amora-teal", dark: true },
+  { name: "Amora Line", hex: "#E5D9C9", className: "bg-amora-line", dark: false },
+  { name: "Amora Card", hex: "#FFFDF9", className: "bg-amora-card", dark: false },
+];
+
+const logoAssets = [
+  {
+    name: "Essentials Amora mark",
+    detail: "Primary dreamcatcher symbol · transparent PNG",
+    src: "/assets/brand/essentials-amora-mark.png",
+    previewClass: "h-44 w-44 object-contain",
+  },
+  {
+    name: "Soluna Touch Therapy logo",
+    detail: "Complete practice identity · PNG",
+    src: "/assets/brand/soluna-touch-therapy-logo.png",
+    previewClass: "h-44 w-full object-contain",
+  },
+  {
+    name: "Soluna compact mark",
+    detail: "Approved standalone header mark · transparent PNG",
+    src: "/assets/brand/soluna-mark-v2.png",
+    previewClass: "h-44 w-full object-contain",
+  },
+  {
+    name: "Amora Care Heart",
+    detail: "Signature care accent · Amora Teal #217B80 · scalable SVG",
+    src: "/assets/brand/amora-care-heart-teal.svg",
+    previewClass: "h-28 w-28 object-contain",
+  },
+];
+
+const responsiveSets = [
+  {
+    name: "Essentials Amora dreamcatcher",
+    note: "Repository-hosted original and compact web derivative.",
+    preview: "/assets/img/brand/logo-dreamcatcher-1280w.jpg",
+    alt: "Essentials Amora dreamcatcher logo",
+    variants: [
+      { label: "JPG · 1280w", href: "/assets/img/brand/logo-dreamcatcher-1280w.jpg" },
+      { label: "WebP · 118w", href: "/assets/img/brand/logo-dreamcatcher-118w.webp" },
+    ],
+  },
+  {
+    name: "Soluna complete logo",
+    note: "Use the width nearest the final placement to preserve clarity.",
+    preview: "/assets/img/brand/soluna-touch-therapy-logo-950w.webp",
+    alt: "Soluna Touch Therapy complete logo",
+    variants: [
+      { label: "JPG · 1280w", href: "/assets/img/brand/soluna-touch-therapy-logo-1280w.jpg" },
+      { label: "WebP · 950w", href: "/assets/img/brand/soluna-touch-therapy-logo-950w.webp" },
+      { label: "WebP · 480w", href: "/assets/img/brand/soluna-touch-therapy-logo-480w.webp" },
+    ],
+  },
+  {
+    name: "Soluna studio original",
+    note: "The current wide environmental image for practice-led storytelling.",
+    preview: "/assets/img/brand/soluna-touch-therapy-960w.webp",
+    alt: "Warm, plant-filled Soluna Touch Therapy studio",
+    variants: [
+      { label: "WebP · 2427w", href: "/assets/img/brand/soluna-touch-therapy-2427w.webp" },
+      { label: "WebP · 2400w", href: "/assets/img/brand/soluna-touch-therapy-2400w.webp" },
+      { label: "WebP · 1600w", href: "/assets/img/brand/soluna-touch-therapy-1600w.webp" },
+      { label: "JPG · 1280w", href: "/assets/img/brand/soluna-touch-therapy-1280w.jpg" },
+      { label: "WebP · 960w", href: "/assets/img/brand/soluna-touch-therapy-960w.webp" },
+      { label: "WebP · 480w", href: "/assets/img/brand/soluna-touch-therapy-480w.webp" },
+    ],
+  },
+];
+
+const assetIndex = [
+  { file: "essentials-amora-mark.png", use: "Primary transparent Essentials Amora mark", href: "/assets/brand/essentials-amora-mark.png" },
+  { file: "logo-dreamcatcher-1280w.jpg", use: "Compatible JPG dreamcatcher artwork", href: "/assets/img/brand/logo-dreamcatcher-1280w.jpg" },
+  { file: "logo-dreamcatcher-118w.webp", use: "Compact web dreamcatcher artwork", href: "/assets/img/brand/logo-dreamcatcher-118w.webp" },
+  { file: "soluna-touch-therapy-logo.png", use: "Transparent full Soluna identity", href: "/assets/brand/soluna-touch-therapy-logo.png" },
+  { file: "soluna-mark-v2.png", use: "Approved compact Soluna header mark", href: "/assets/brand/soluna-mark-v2.png" },
+  { file: "soluna-touch-therapy-logo-950w.webp", use: "Full Soluna web logo", href: "/assets/img/brand/soluna-touch-therapy-logo-950w.webp" },
+  { file: "soluna-touch-therapy-logo-480w.webp", use: "Compact full Soluna web logo", href: "/assets/img/brand/soluna-touch-therapy-logo-480w.webp" },
+  { file: "soluna-touch-therapy-logo-1280w.jpg", use: "Compatible JPG full Soluna logo", href: "/assets/img/brand/soluna-touch-therapy-logo-1280w.jpg" },
+  { file: "essentials-amora-home-v2.jpg", use: "1200 × 630 social and search preview", href: "/assets/img/share/essentials-amora-home-v2.jpg" },
+  { file: "amora-care-heart-teal.svg", use: "Signature care accent in approved Amora Teal", href: "/assets/brand/amora-care-heart-teal.svg" },
+];
+
+type MediaEntry = (typeof mediaManifest.sources)[number] & { href?: string };
+const groupMedia = (entries: MediaEntry[]) => Array.from(
+  entries.reduce((groups, entry) => {
+    const group = groups.get(entry.category) ?? [];
+    group.push(entry);
+    groups.set(entry.category, group);
+    return groups;
+  }, new Map<string, MediaEntry[]>()),
+);
+const publicGroups = groupMedia(mediaManifest.public);
+const formatBytes = (bytes: number) => bytes >= 1_000_000
+  ? `${(bytes / 1_000_000).toFixed(1)} MB`
+  : `${Math.max(1, Math.round(bytes / 1_000))} KB`;
+---
+
+<BaseLayout
+  title="Brand Kit | Essentials Amora"
+  description="Internal brand standards and downloadable assets for Essentials Amora and Soluna Touch Therapy."
+  noindex
+>
+  <div class="overflow-hidden">
+    <section class="relative border-b border-amora-line bg-[radial-gradient(circle_at_78%_24%,#ffd1ea_0,transparent_24%),radial-gradient(circle_at_15%_85%,#e8d8ea_0,transparent_27%),linear-gradient(135deg,#fffdf9_0%,#faf6ef_58%,#f3eadf_100%)]">
+      <div class="pointer-events-none absolute -right-28 -top-32 h-80 w-80 rounded-full border border-amora-lavender/40 sm:h-[30rem] sm:w-[30rem]"></div>
+      <div class="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full border border-amora-terra/20 sm:h-80 sm:w-80"></div>
+      <div class="relative mx-auto grid max-w-6xl items-center gap-10 px-5 py-16 sm:py-20 md:grid-cols-[minmax(0,1fr)_19rem] lg:py-24">
+        <div>
+          <p class="m-0 flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.26em] text-amora-leaf">
+            <span class="h-px w-9 bg-amora-teal" aria-hidden="true"></span>Internal brand reference
+          </p>
+          <h1 class="mt-5 max-w-3xl font-display text-5xl leading-[0.92] sm:text-7xl lg:text-[5.5rem]">
+            Rooted in care.<br /><em class="font-medium text-amora-terra">Held with intention.</em>
+          </h1>
+          <p class="mt-7 max-w-2xl text-lg leading-relaxed text-amora-ink-soft sm:text-xl">
+            A shared visual language for Essentials Amora and Soluna Touch Therapy, from handcrafted botanical care to restorative touch.
+          </p>
+          <dl class="mt-8 flex flex-wrap gap-x-8 gap-y-4 border-t border-amora-line pt-6">
+            <div><dt class="text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-amora-ink-soft">Identities</dt><dd class="mt-1 font-display text-2xl text-amora-terra-deep">2 connected</dd></div>
+            <div><dt class="text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-amora-ink-soft">Approved marks</dt><dd class="mt-1 font-display text-2xl text-amora-terra-deep">4 ready</dd></div>
+            <div><dt class="text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-amora-ink-soft">QR cards</dt><dd class="mt-1 font-display text-2xl text-amora-terra-deep">6 verified</dd></div>
+          </dl>
+        </div>
+        <div class="relative mx-auto flex aspect-square w-full max-w-64 items-center justify-center rounded-full border border-amora-lavender/50 bg-amora-card/75 p-10 shadow-[0_20px_60px_rgba(92,53,97,0.13)] backdrop-blur-sm md:max-w-none">
+          <span class="absolute inset-4 rounded-full border border-dashed border-amora-sun/55" aria-hidden="true"></span>
+          <img src="/assets/brand/essentials-amora-mark.png" alt="Essentials Amora dreamcatcher mark" class="relative h-full w-full object-contain" width="512" height="512" />
+        </div>
+      </div>
+    </section>
+
+    <nav aria-label="Brand kit sections" class="sticky top-0 z-30 border-b border-amora-line bg-amora-card/95 shadow-[0_5px_20px_rgba(46,31,26,0.05)] backdrop-blur-md">
+      <div data-brand-tablist class="mx-auto flex max-w-6xl items-center gap-1 overflow-x-auto px-5 py-2 text-xs font-semibold uppercase tracking-[0.13em] text-amora-ink-soft">
+        <a data-brand-tab href="#architecture" class="brand-tab shrink-0 rounded-full px-4 py-2.5 no-underline">Overview</a>
+        <a data-brand-tab href="#assets" class="brand-tab shrink-0 rounded-full px-4 py-2.5 no-underline">Marks</a>
+        <a data-brand-tab href="#color" class="brand-tab shrink-0 rounded-full px-4 py-2.5 no-underline">Color</a>
+        <a data-brand-tab href="#type" class="brand-tab shrink-0 rounded-full px-4 py-2.5 no-underline">Typography</a>
+        <a data-brand-tab href="#guidance" class="brand-tab shrink-0 rounded-full px-4 py-2.5 no-underline">Guidance</a>
+        <a data-brand-tab href="#qrcodes" class="brand-tab shrink-0 rounded-full px-4 py-2.5 no-underline">QR cards</a>
+        <a data-brand-tab href="#asset-index" class="brand-tab shrink-0 rounded-full px-4 py-2.5 no-underline">Files</a>
+      </div>
+    </nav>
+
+    <section aria-labelledby="start-heading" class="border-b border-amora-line bg-amora-card">
+      <div class="mx-auto max-w-6xl px-5 py-10 sm:py-12">
+        <div class="grid gap-6 lg:grid-cols-[14rem_minmax(0,1fr)] lg:items-start">
+          <header>
+            <p class="m-0 text-xs font-semibold uppercase tracking-[0.22em] text-amora-teal">Use the kit</p>
+            <h2 id="start-heading" class="mt-2 font-display text-3xl leading-none">Start with the task</h2>
+          </header>
+          <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            <a href="#assets" class="group rounded-xl border border-amora-line bg-amora-cream p-5 no-underline transition-colors hover:border-amora-terra">
+              <span class="text-xs font-semibold uppercase tracking-[0.16em] text-amora-teal">Download</span>
+              <strong class="mt-2 block font-display text-xl text-amora-ink group-hover:text-amora-terra-deep">I need a logo</strong>
+              <span class="mt-2 block text-sm leading-relaxed text-amora-ink-soft">Approved marks and responsive formats.</span>
+            </a>
+            <a href="#guidance" class="group rounded-xl border border-amora-line bg-amora-cream p-5 no-underline transition-colors hover:border-amora-terra">
+              <span class="text-xs font-semibold uppercase tracking-[0.16em] text-amora-teal">Create</span>
+              <strong class="mt-2 block font-display text-xl text-amora-ink group-hover:text-amora-terra-deep">I’m making something</strong>
+              <span class="mt-2 block text-sm leading-relaxed text-amora-ink-soft">Colors, type, voice, imagery, and checks.</span>
+            </a>
+            <a href="#qrcodes" class="group rounded-xl border border-amora-line bg-amora-cream p-5 no-underline transition-colors hover:border-amora-terra">
+              <span class="text-xs font-semibold uppercase tracking-[0.16em] text-amora-teal">Print</span>
+              <strong class="mt-2 block font-display text-xl text-amora-ink group-hover:text-amora-terra-deep">I need a QR card</strong>
+              <span class="mt-2 block text-sm leading-relaxed text-amora-ink-soft">Verified wall cards and raw codes.</span>
+            </a>
+            <a href="#asset-index" class="group rounded-xl border border-amora-line bg-amora-cream p-5 no-underline transition-colors hover:border-amora-terra">
+              <span class="text-xs font-semibold uppercase tracking-[0.16em] text-amora-teal">Find</span>
+              <strong class="mt-2 block font-display text-xl text-amora-ink group-hover:text-amora-terra-deep">I need a source file</strong>
+              <span class="mt-2 block text-sm leading-relaxed text-amora-ink-soft">Complete public and repository inventories.</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="architecture" data-brand-panel class="mx-auto max-w-6xl scroll-mt-20 px-5 py-16 sm:py-20">
+      <div class="grid gap-10 lg:grid-cols-[15rem_minmax(0,1fr)]">
+        <header>
+          <p class="m-0 text-xs font-semibold uppercase tracking-[0.22em] text-amora-teal">01 · Brand architecture</p>
+          <h2 class="mt-3 font-display text-4xl leading-none sm:text-5xl">One ethos,<br />two expressions</h2>
+        </header>
+        <div class="grid gap-5 md:grid-cols-2">
+          <article class="relative overflow-hidden rounded-[var(--radius-card)] border border-amora-pink bg-[#fff6fa] p-7 sm:p-9">
+            <span class="absolute right-5 top-4 font-display text-6xl text-amora-pink" aria-hidden="true">A</span>
+            <img src="/assets/brand/essentials-amora-mark.png" alt="" class="h-20 w-20 object-contain" width="80" height="80" />
+            <p class="mt-7 text-xs font-semibold uppercase tracking-[0.2em] text-amora-leaf">Master brand</p>
+            <h3 class="mt-2 font-display text-3xl">Essentials Amora</h3>
+            <p class="mt-3 leading-relaxed text-amora-ink-soft">The parent identity and product world. Lead with Essentials Amora for botanical body care, maker stories, retail, and communication spanning the complete business.</p>
+          </article>
+          <article class="relative overflow-hidden rounded-[var(--radius-card)] border border-amora-lavender/60 bg-[#f8f0f8] p-7 sm:p-9">
+            <span class="absolute right-5 top-4 font-display text-6xl text-amora-lavender/40" aria-hidden="true">S</span>
+            <img src="/assets/brand/soluna-mark-v2.png" alt="" class="h-20 w-24 object-contain" width="122" height="96" />
+            <p class="mt-7 text-xs font-semibold uppercase tracking-[0.2em] text-amora-terra">Practice brand</p>
+            <h3 class="mt-2 font-display text-3xl">Soluna Touch Therapy</h3>
+            <p class="mt-3 leading-relaxed text-amora-ink-soft">The service expression for massage and hands-on healing. Lead with Soluna when the message concerns appointments, the studio, therapeutic care, or the client experience.</p>
+          </article>
+          <div class="md:col-span-2 flex flex-col gap-4 rounded-[var(--radius-card)] border border-amora-line bg-amora-card p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
+            <p class="m-0 max-w-2xl font-display text-2xl leading-snug sm:text-3xl">When both worlds appear, establish Essentials Amora first and present Soluna as its touch-therapy practice.</p>
+            <span class="shrink-0 rounded-full border border-amora-sage px-4 py-2 text-xs font-semibold uppercase tracking-[0.16em] text-amora-leaf">Maker → Practice</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="assets" data-brand-panel class="scroll-mt-20 border-y border-amora-line bg-amora-cream-deep/55">
+      <div class="mx-auto max-w-6xl px-5 py-16 sm:py-20">
+        <header class="grid gap-4 md:grid-cols-[1fr_1fr] md:items-end">
+          <div>
+            <p class="m-0 text-xs font-semibold uppercase tracking-[0.22em] text-amora-teal">02 · Logo library</p>
+            <h2 class="mt-3 font-display text-4xl sm:text-5xl">Approved marks</h2>
+          </div>
+          <p class="m-0 max-w-xl leading-relaxed text-amora-ink-soft md:justify-self-end">Download from the repository-hosted masters below. Keep proportions intact, allow generous clear space, and never redraw or recolor the artwork.</p>
+        </header>
+
+        <div class="mt-10 grid gap-5 sm:grid-cols-2">
+          {logoAssets.map((asset) => (
+            <article class="group overflow-hidden rounded-[var(--radius-card)] border border-amora-line bg-amora-card shadow-sm">
+              <div class="flex min-h-64 items-center justify-center bg-[linear-gradient(45deg,#f3eadf_25%,transparent_25%),linear-gradient(-45deg,#f3eadf_25%,transparent_25%),linear-gradient(45deg,transparent_75%,#f3eadf_75%),linear-gradient(-45deg,transparent_75%,#f3eadf_75%)] bg-[size:20px_20px] bg-[position:0_0,0_10px,10px_-10px,-10px_0] p-8">
+                <div class="flex min-h-48 w-full items-center justify-center rounded-xl bg-white/90 p-5">
+                  <img src={asset.src} alt={asset.name} class={asset.previewClass} loading="lazy" decoding="async" />
+                </div>
+              </div>
+              <div class="flex flex-col gap-4 p-5 min-[440px]:flex-row min-[440px]:items-center min-[440px]:justify-between sm:p-6">
+                <div>
+                  <h3 class="font-display text-2xl">{asset.name}</h3>
+                  <p class="mt-1 text-sm text-amora-ink-soft">{asset.detail}</p>
+                </div>
+                <a href={asset.src} download class="shrink-0 rounded-full bg-amora-terra px-5 py-2.5 text-center text-sm font-semibold text-white no-underline transition-colors hover:bg-amora-terra-deep">Download</a>
+              </div>
+            </article>
+          ))}
+        </div>
+
+        <div class="mt-14 flex items-end justify-between gap-5 border-b border-amora-line pb-5">
+          <div>
+            <p class="m-0 text-xs font-semibold uppercase tracking-[0.2em] text-amora-sage">Responsive originals</p>
+            <h3 class="mt-2 font-display text-3xl sm:text-4xl">Choose the right resolution</h3>
+          </div>
+          <p class="m-0 hidden max-w-sm text-right text-sm text-amora-ink-soft sm:block">For screens, prefer WebP. Keep JPG originals for broad compatibility and print handoff.</p>
+        </div>
+
+        <div class="mt-7 grid gap-6 lg:grid-cols-3">
+          {responsiveSets.map((asset) => (
+            <article class="flex flex-col overflow-hidden rounded-[var(--radius-card)] border border-amora-line bg-amora-card">
+              <div class="flex aspect-[16/10] items-center justify-center overflow-hidden bg-white p-4">
+                <img src={asset.preview} alt={asset.alt} class="h-full w-full object-contain" loading="lazy" decoding="async" />
+              </div>
+              <div class="flex grow flex-col p-6">
+                <h4 class="font-display text-2xl">{asset.name}</h4>
+                <p class="mt-2 text-sm leading-relaxed text-amora-ink-soft">{asset.note}</p>
+                <div class="mt-5 flex flex-wrap gap-2">
+                  {asset.variants.map((variant) => (
+                    <a href={variant.href} download class="rounded-full border border-amora-terra/45 px-3.5 py-2 text-xs font-semibold text-amora-terra-deep no-underline hover:border-amora-terra hover:bg-amora-terra hover:text-white">{variant.label}</a>
+                  ))}
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section id="color" data-brand-panel class="mx-auto max-w-6xl scroll-mt-20 px-5 py-16 sm:py-20">
+      <div class="grid gap-10 lg:grid-cols-[15rem_minmax(0,1fr)]">
+        <header>
+          <p class="m-0 text-xs font-semibold uppercase tracking-[0.22em] text-amora-teal">03 · Color</p>
+          <h2 class="mt-3 font-display text-4xl sm:text-5xl">Earth, bloom & sky</h2>
+          <p class="mt-5 leading-relaxed text-amora-ink-soft">Cream creates calm. Ink grounds. Terra leads action. Botanical and celestial accents should feel collected, not crowded.</p>
+        </header>
+        <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
+          {colors.map((color) => (
+            <div class:list={["flex aspect-[4/3] flex-col justify-end rounded-xl border p-4", color.className, color.dark ? "border-transparent text-white" : "border-amora-line text-amora-ink"]}>
+              <strong class="text-sm font-semibold">{color.name}</strong>
+              <span class:list={["mt-1 font-mono text-xs uppercase", color.dark ? "text-white/75" : "text-amora-ink-soft"]}>{color.hex}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section id="type" data-brand-panel class="scroll-mt-20 border-y border-amora-line bg-amora-ink text-amora-cream">
+      <div class="mx-auto max-w-6xl px-5 py-16 sm:py-20">
+        <header class="mb-12 grid gap-4 border-b border-amora-cream/20 pb-8 md:grid-cols-2 md:items-end">
+          <div>
+            <p class="m-0 text-xs font-semibold uppercase tracking-[0.22em] text-[#76c8ca]">04 · Typography</p>
+            <h2 class="mt-3 font-display text-4xl sm:text-5xl">Expressive, then clear</h2>
+          </div>
+          <p class="m-0 max-w-xl leading-relaxed text-amora-cream/70 md:justify-self-end">Cormorant carries warmth and character. Inter handles every practical detail. Keep the contrast intentional and the reading experience effortless.</p>
+        </header>
+        <div class="grid gap-12 lg:grid-cols-2 lg:gap-16">
+          <article>
+            <div class="flex items-center justify-between gap-4 border-b border-amora-cream/20 pb-4">
+              <p class="m-0 text-xs font-semibold uppercase tracking-[0.22em] text-amora-lavender">Display · Cormorant Garamond</p>
+              <span class="text-xs text-amora-cream/55">500 / 600</span>
+            </div>
+            <p class="mt-8 font-display text-7xl leading-none text-amora-pink sm:text-8xl">Aa</p>
+            <p class="mt-6 font-display text-4xl leading-tight sm:text-5xl">Botanical ritual,<br /><em>restorative touch.</em></p>
+            <p class="mt-7 max-w-lg font-display text-2xl leading-relaxed text-amora-cream/75">A warm, expressive serif for headlines, quiet declarations, and brand-led storytelling.</p>
+          </article>
+          <article>
+            <div class="flex items-center justify-between gap-4 border-b border-amora-cream/20 pb-4">
+              <p class="m-0 text-xs font-semibold uppercase tracking-[0.22em] text-[#76c8ca]">Body · Inter</p>
+              <span class="text-xs text-amora-cream/55">200 / 400 / 500 / 600 / 800</span>
+            </div>
+            <p class="mt-8 text-7xl font-semibold leading-none text-amora-sun sm:text-8xl">Aa</p>
+            <p class="mt-6 text-2xl font-medium leading-snug sm:text-3xl">Clear, grounded, and easy to follow.</p>
+            <p class="mt-7 max-w-lg text-base leading-8 text-amora-cream/70">Use Inter for paragraphs, navigation, labels, buttons, captions, and practical details. Generous line height keeps care information approachable.</p>
+            <p class="mt-7 text-xs font-semibold uppercase tracking-[0.24em] text-amora-lavender">ABCDEFGHIJKLMNOPQRSTUVWXYZ · 0123456789</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="guidance" data-brand-panel class="mx-auto max-w-6xl scroll-mt-20 px-5 py-16 sm:py-20">
+      <header class="max-w-2xl">
+        <p class="m-0 text-xs font-semibold uppercase tracking-[0.22em] text-amora-teal">05 · In practice</p>
+        <h2 class="mt-3 font-display text-4xl sm:text-5xl">Protect the feeling</h2>
+        <p class="mt-5 text-lg leading-relaxed text-amora-ink-soft">Every application should feel human, grounded, and quietly magical, never clinical or overly polished.</p>
+      </header>
+      <div class="mt-10 flex items-center gap-4">
+        <span class="text-xs font-semibold uppercase tracking-[0.18em] text-amora-terra-deep">Signature system</span>
+        <span class="h-px grow bg-amora-line" aria-hidden="true"></span>
+      </div>
+      <article class="mt-5 grid overflow-hidden rounded-[var(--radius-card)] border border-amora-line bg-amora-card shadow-sm md:grid-cols-[16rem_minmax(0,1fr)]">
+        <div class="flex min-h-64 items-center justify-center bg-amora-cream-deep p-12">
+          <div class="flex aspect-square w-full max-w-44 items-center justify-center rounded-full bg-white shadow-[0_16px_45px_rgba(33,123,128,0.14)]">
+            <img src="/assets/brand/amora-care-heart-teal.svg" alt="Amora Care Heart in turquoise" class="h-24 w-24" width="96" height="96" />
+          </div>
+        </div>
+        <div class="p-7 sm:p-9">
+          <p class="m-0 text-xs font-semibold uppercase tracking-[0.2em] text-amora-teal">Signature accent</p>
+          <h3 class="mt-2 font-display text-3xl sm:text-4xl">Amora Care Heart</h3>
+          <p class="mt-4 max-w-2xl leading-relaxed text-amora-ink-soft">The turquoise heart is the shared symbol of warmth, personal care, and human connection across Essentials Amora and Soluna Touch Therapy. It is an intentional brand asset, not generic decoration.</p>
+          <dl class="mt-6 grid gap-4 text-sm sm:grid-cols-2">
+            <div><dt class="font-semibold text-amora-ink">Approved color</dt><dd class="mt-1 text-amora-ink-soft">Amora Teal · #217B80 on light fields</dd></div>
+            <div><dt class="font-semibold text-amora-ink">Minimum size</dt><dd class="mt-1 text-amora-ink-soft">12px digital · 4mm print</dd></div>
+            <div><dt class="font-semibold text-amora-ink">Clear space</dt><dd class="mt-1 text-amora-ink-soft">At least half the heart’s width on every side</dd></div>
+            <div><dt class="font-semibold text-amora-ink">Accessibility</dt><dd class="mt-1 text-amora-ink-soft">Hide decorative use; label meaningful use in adjacent text</dd></div>
+          </dl>
+          <div class="mt-6 flex flex-wrap gap-3">
+            <a href="/assets/brand/amora-care-heart-teal.svg" download class="rounded-full bg-amora-terra px-5 py-2.5 text-sm font-semibold text-white no-underline">Download SVG</a>
+            <span class="rounded-full border border-amora-teal px-4 py-2.5 text-sm font-semibold text-amora-teal">Use once, with intention</span>
+          </div>
+        </div>
+      </article>
+      <div class="mt-10 flex items-center gap-4">
+        <span class="text-xs font-semibold uppercase tracking-[0.18em] text-amora-terra-deep">Four working principles</span>
+        <span class="h-px grow bg-amora-line" aria-hidden="true"></span>
+      </div>
+      <div class="mt-5 grid gap-px overflow-hidden rounded-[var(--radius-card)] border border-amora-line bg-amora-line md:grid-cols-2 xl:grid-cols-4">
+        <article class="bg-amora-card p-7 sm:p-8">
+          <span class="font-display text-4xl text-amora-sage">01</span>
+          <h3 class="mt-5 font-display text-2xl">Lead with space</h3>
+          <p class="mt-3 leading-relaxed text-amora-ink-soft">Give marks and messages room to breathe. Use cream as the primary field and reserve saturated color for emphasis.</p>
+        </article>
+        <article class="bg-amora-card p-7 sm:p-8">
+          <span class="font-display text-4xl text-amora-terra">02</span>
+          <h3 class="mt-5 font-display text-2xl">Keep each voice clear</h3>
+          <p class="mt-3 leading-relaxed text-amora-ink-soft">Use Essentials Amora for products and the maker story. Use Soluna for therapeutic services and studio communication.</p>
+        </article>
+        <article class="bg-amora-card p-7 sm:p-8">
+          <span class="font-display text-4xl text-amora-teal">03</span>
+          <h3 class="mt-5 font-display text-2xl">Use genuine imagery</h3>
+          <p class="mt-3 leading-relaxed text-amora-ink-soft">Favor Erika, the actual studio, ingredients, and handcrafted products. Avoid generic wellness stock and artificial imagery.</p>
+        </article>
+        <article class="bg-amora-card p-7 sm:p-8">
+          <span class="text-4xl text-amora-teal" aria-hidden="true">♥</span>
+          <h3 class="mt-5 font-display text-2xl">The turquoise heart</h3>
+          <p class="mt-3 leading-relaxed text-amora-ink-soft">Use the approved Amora Care Heart for contact cues, favorites, confirmations, or a quiet signature. Do not recolor, outline, stretch, rotate, repeat as a pattern, or use it alone as an unlabeled control.</p>
+        </article>
+      </div>
+
+      <div class="mt-12 flex items-center gap-4">
+        <span class="text-xs font-semibold uppercase tracking-[0.18em] text-amora-terra-deep">Publishing reference</span>
+        <span class="h-px grow bg-amora-line" aria-hidden="true"></span>
+      </div>
+      <div class="mt-5 grid gap-6 lg:grid-cols-[minmax(0,1.35fr)_minmax(18rem,0.65fr)]">
+        <figure class="m-0 overflow-hidden rounded-[var(--radius-card)] border border-amora-line bg-amora-card shadow-sm">
+          <img src="/assets/img/share/essentials-amora-home-v2.jpg" alt="Current Essentials Amora homepage social preview" class="aspect-[1200/630] h-auto w-full object-cover" width="1200" height="630" loading="lazy" decoding="async" />
+          <figcaption class="flex flex-col gap-4 p-5 min-[480px]:flex-row min-[480px]:items-center min-[480px]:justify-between sm:p-6">
+            <div>
+              <p class="m-0 text-xs font-semibold uppercase tracking-[0.18em] text-amora-teal">Current social preview</p>
+              <p class="mt-1 text-sm text-amora-ink-soft">1200 × 630 · Repository hosted</p>
+            </div>
+            <a href="/assets/img/share/essentials-amora-home-v2.jpg" download class="rounded-full border border-amora-terra px-5 py-2.5 text-center text-sm font-semibold text-amora-terra-deep no-underline hover:bg-amora-terra hover:text-white">Download JPG</a>
+          </figcaption>
+        </figure>
+        <aside class="rounded-[var(--radius-card)] bg-amora-terra-deep p-7 text-white sm:p-9">
+          <p class="m-0 text-xs font-semibold uppercase tracking-[0.2em] text-amora-pink">Quick check</p>
+          <h3 class="mt-3 font-display text-3xl">Before publishing</h3>
+          <ul class="mt-6 space-y-4 text-sm leading-relaxed text-white/80">
+            <li class="flex gap-3"><span class="text-amora-sun" aria-hidden="true">◆</span><span>The correct brand leads the message.</span></li>
+            <li class="flex gap-3"><span class="text-amora-sun" aria-hidden="true">◆</span><span>Artwork is undistorted and has clear space.</span></li>
+            <li class="flex gap-3"><span class="text-amora-sun" aria-hidden="true">◆</span><span>Color values match this reference.</span></li>
+            <li class="flex gap-3"><span class="text-amora-sun" aria-hidden="true">◆</span><span>Typography remains readable at final size.</span></li>
+            <li class="flex gap-3"><span class="text-amora-sun" aria-hidden="true">◆</span><span>Photography is genuine and locally hosted.</span></li>
+          </ul>
+        </aside>
+      </div>
+    </section>
+
+    <section id="qrcodes" data-brand-panel class="scroll-mt-20 border-t border-amora-line bg-amora-ink text-amora-cream">
+      <div class="mx-auto max-w-6xl px-5 py-16 sm:py-20">
+        <header class="grid gap-5 md:grid-cols-[minmax(0,1fr)_minmax(16rem,0.55fr)] md:items-end">
+          <div>
+            <p class="m-0 text-xs font-semibold uppercase tracking-[0.22em] text-[#76c8ca]">06 · QR print library</p>
+            <h2 class="mt-3 font-display text-4xl sm:text-5xl">Ready for the wall or counter</h2>
+          </div>
+          <p class="m-0 leading-relaxed text-amora-cream/70">Each restrained 300-DPI wall card and raw 1200px code is decoded after generation. Facebook is included; Instagram is omitted until a real profile exists.</p>
+        </header>
+
+        <div class="mt-10 grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+          {destinations.map((destination) => (
+            <article class="overflow-hidden rounded-[var(--radius-card)] border border-amora-cream/15 bg-[#332a36]">
+              <a href={`/qrcodes/print/qrcode_print-${destination.slug}.png`} target="_blank" class="block bg-amora-cream-deep p-4" aria-label={`Open print graphic for ${destination.label}`}>
+                <img src={`/qrcodes/print/qrcode_print-${destination.slug}.png`} alt={`Print-ready QR wall card for ${destination.label}`} class="mx-auto h-auto w-full max-w-72 shadow-lg" width="1200" height="1600" loading="lazy" decoding="async" />
+              </a>
+              <div class="p-5">
+                <p class="m-0 text-xs font-semibold uppercase tracking-[0.18em] text-[#76c8ca]">{destination.eyebrow}</p>
+                <h3 class="mt-2 font-display text-2xl text-white">{destination.label}</h3>
+                <p class="mt-2 text-sm leading-relaxed text-amora-cream/70">{destination.note}</p>
+                <div class="mt-5 flex flex-wrap gap-2">
+                  <a href={`/qrcodes/print/qrcode_print-${destination.slug}.png`} download class="rounded-full bg-amora-pink px-4 py-2 text-xs font-semibold text-amora-ink no-underline">Wall card</a>
+                  <a href={`/qrcodes/raw/qrcode_${destination.slug}.png`} download class="rounded-full border border-amora-cream/40 px-4 py-2 text-xs font-semibold text-white no-underline">Raw code</a>
+                  <a href={destination.target} target="_blank" rel="noreferrer" class="px-2 py-2 text-xs font-semibold text-[#76c8ca] underline underline-offset-4">Verify</a>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section id="asset-index" data-brand-panel class="scroll-mt-20 border-t border-amora-line bg-amora-cream-deep/55">
+      <div class="mx-auto max-w-6xl px-5 py-16 sm:py-20">
+        <header class="max-w-3xl">
+          <p class="m-0 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.22em] text-amora-terra-deep"><span class="text-amora-teal" aria-hidden="true">♥</span>07 · Asset index</p>
+          <h2 class="mt-3 font-display text-4xl sm:text-5xl">Every public asset</h2>
+          <p class="mt-5 leading-relaxed text-amora-ink-soft">Approved handoff files appear first. The generated inventory below lists every downloadable public brand/image asset, QR file, and site icon.</p>
+        </header>
+
+        <div class="mt-9 rounded-[var(--radius-card)] border border-amora-line bg-amora-card p-5 shadow-sm sm:p-7">
+          <div class="flex flex-col gap-3 border-b border-amora-line pb-5 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p class="m-0 text-xs font-semibold uppercase tracking-[0.18em] text-amora-teal">Approved handoff set</p>
+              <h3 class="mt-2 font-display text-3xl">The files to use first</h3>
+            </div>
+            <p class="m-0 max-w-md text-sm leading-relaxed text-amora-ink-soft">These are the current, public-facing masters. Use the technical inventory below only when you need a specific derivative.</p>
+          </div>
+          <div class="mt-5 grid gap-3 md:grid-cols-2">
+            {assetIndex.map((asset) => (
+              <article class="flex min-w-0 items-start justify-between gap-4 rounded-xl border border-amora-line bg-amora-cream p-4">
+                <div class="min-w-0">
+                  <h4 class="break-all font-mono text-xs font-semibold text-amora-ink">{asset.file}</h4>
+                  <p class="mt-2 text-sm leading-relaxed text-amora-ink-soft">{asset.use}</p>
+                </div>
+                <a href={asset.href} download class="shrink-0 rounded-full border border-amora-terra/45 px-3 py-2 text-xs font-semibold text-amora-terra-deep no-underline hover:bg-amora-terra hover:text-white">Download</a>
+              </article>
+            ))}
+          </div>
+        </div>
+
+        <div class="mt-12 rounded-[var(--radius-card)] bg-amora-ink p-5 text-amora-cream sm:p-8">
+          <div class="grid gap-5 border-b border-amora-cream/15 pb-7 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,0.65fr)] lg:items-end">
+            <div>
+              <p class="m-0 text-xs font-semibold uppercase tracking-[0.18em] text-[#76c8ca]">Technical library</p>
+              <h3 class="mt-2 font-display text-3xl sm:text-4xl">Open only what you need</h3>
+            </div>
+            <p class="m-0 text-sm leading-relaxed text-amora-cream/70">All groups are collapsed by default. Public files can be opened and downloaded directly.</p>
+          </div>
+          <div class="mt-8">
+          <section aria-labelledby="public-inventory-heading">
+            <p class="m-0 text-xs font-semibold uppercase tracking-[0.18em] text-[#76c8ca]">{mediaManifest.public.length} downloadable files</p>
+            <h4 id="public-inventory-heading" class="mt-2 font-display text-3xl">Complete public inventory</h4>
+            <div class="mt-5 space-y-3">
+              {publicGroups.map(([category, entries]) => (
+                <details class="rounded-xl border border-amora-cream/15 bg-white/[0.06] p-4">
+                  <summary class="cursor-pointer font-semibold text-white">{category} <span class="text-sm font-normal text-amora-cream/60">({entries.length})</span></summary>
+                  <ul class="mt-4 space-y-2 border-t border-amora-cream/15 pt-4">
+                    {entries.map((asset) => (
+                      <li class="flex items-start justify-between gap-3 text-xs">
+                        <a href={asset.href} download class="min-w-0 break-all font-mono text-amora-pink underline decoration-amora-cream/25 underline-offset-4">{asset.path.replace("public/", "")}</a>
+                        <span class="shrink-0 text-amora-cream/60">{formatBytes(asset.bytes)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              ))}
+            </div>
+          </section>
+
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const tablist = document.querySelector<HTMLElement>("[data-brand-tablist]");
+    const tabs = Array.from(document.querySelectorAll<HTMLAnchorElement>("[data-brand-tab]"));
+    const panels = Array.from(document.querySelectorAll<HTMLElement>("[data-brand-panel]"));
+    const panelIds = new Set(panels.map((panel) => panel.id));
+
+    function activateTab(id: string, updateHash = false, focusTab = false) {
+      if (!panelIds.has(id)) return;
+
+      for (const panel of panels) {
+        const active = panel.id === id;
+        panel.hidden = !active;
+        panel.setAttribute("aria-labelledby", `brand-tab-${panel.id}`);
+      }
+
+      for (const tab of tabs) {
+        const active = tab.hash === `#${id}`;
+        tab.setAttribute("aria-selected", String(active));
+        tab.tabIndex = active ? 0 : -1;
+        if (active && focusTab) tab.focus();
+      }
+
+      if (updateHash) {
+        history.pushState(null, "", `#${id}`);
+        requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView({ block: "start" }));
+      }
+    }
+
+    if (tablist && tabs.length === panels.length) {
+      tablist.setAttribute("role", "tablist");
+      tablist.setAttribute("aria-label", "Brand kit reference sections");
+      tabs.forEach((tab) => {
+        const id = tab.hash.slice(1);
+        tab.id = `brand-tab-${id}`;
+        tab.setAttribute("role", "tab");
+        tab.setAttribute("aria-controls", id);
+        tab.addEventListener("click", (event) => {
+          event.preventDefault();
+          activateTab(id, true);
+        });
+      });
+      panels.forEach((panel) => panel.setAttribute("role", "tabpanel"));
+
+      const initialId = panelIds.has(location.hash.slice(1)) ? location.hash.slice(1) : "architecture";
+      activateTab(initialId);
+
+      tablist.addEventListener("keydown", (event) => {
+        if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+        event.preventDefault();
+        const current = Math.max(0, tabs.findIndex((tab) => tab.getAttribute("aria-selected") === "true"));
+        const next = event.key === "Home"
+          ? 0
+          : event.key === "End"
+            ? tabs.length - 1
+            : (current + (event.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length;
+        const nextTab = tabs[next];
+        if (nextTab) activateTab(nextTab.hash.slice(1), true, true);
+      });
+
+      document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach((link) => {
+        if (link.hasAttribute("data-brand-tab")) return;
+        const id = link.hash.slice(1);
+        if (!panelIds.has(id)) return;
+        link.addEventListener("click", () => activateTab(id));
+      });
+
+      window.addEventListener("hashchange", () => activateTab(location.hash.slice(1)));
+    }
+  </script>
+
+  <style>
+    .brand-tab {
+      transition: background-color 160ms ease, color 160ms ease;
+    }
+
+    .brand-tab:hover {
+      background: #f3eadf;
+      color: #5c3561;
+    }
+
+    .brand-tab[aria-selected="true"] {
+      background: #2e1f1a;
+      color: #faf6ef;
+    }
+  </style>
+</BaseLayout>

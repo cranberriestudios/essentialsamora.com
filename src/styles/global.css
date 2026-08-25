@@ -11,11 +11,11 @@
   --color-amora-terra: #7a477e;
   --color-amora-terra-deep: #5c3561;
   --color-amora-sun: #e8a13c;
-  --color-amora-sage: #7a8450;
+  --color-amora-sage: #6c7545;
   --color-amora-leaf: #344a36;
   --color-amora-lavender: #b699ba;
   --color-amora-pink: #ffd1ea;
-  --color-amora-teal: #2a9297;
+  --color-amora-teal: #217b80;
   --color-amora-line: #e5d9c9;
   --color-amora-card: #fffdf9;
 
@@ -24,6 +24,7 @@
 
 html {
   scroll-behavior: smooth;
+  scrollbar-gutter: stable;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -44,4 +45,9 @@ body {
   outline: 2px solid var(--color-amora-terra);
   outline-offset: 2px;
   border-radius: 2px;
+}
+
+footer :focus-visible,
+dialog[data-image-dialog] :focus-visible {
+  outline-color: var(--color-amora-cream);
 }

@@ -3,20 +3,30 @@ import {
   createBookingRequestSchema,
   type ApiErrorCode,
   type BookingConfirmation,
+  type CustomerInput,
 } from "../../../lib/contracts/booking";
 import { readEnv, ConfigurationError } from "../../../lib/server/env";
 import {
-  authorizePayment,
-  cancelPayment,
-  completePayment,
   createBooking,
   createCustomer,
   findCustomerByEmail,
+  getBusinessBookingStatus,
   getServiceVariation,
   searchAvailability,
   SquareApiError,
 } from "../../../lib/server/square";
 import { serviceBySlug } from "../../../data/services";
+import { getBookingAccessToken } from "../../../lib/server/square-oauth";
+import {
+  claimOperation,
+  completeOperation,
+  deletePendingOperation,
+  getOperation,
+  OperationClaimContentionError,
+  OperationLeaseLostError,
+  operationFingerprint,
+  renewOperationLease,
+} from "../../../lib/server/operations";
 import {
   resolveVariationId,
   ServiceNotConfiguredError,
@@ -25,25 +35,29 @@ import {
 
 export const prerender = false;
 
-function jsonError(code: ApiErrorCode, message: string, status: number) {
-  return Response.json({ error: { code, message } }, { status });
+function jsonError(
+  code: ApiErrorCode,
+  message: string,
+  status: number,
+  field?: keyof CustomerInput
+) {
+  return Response.json({ error: { code, message, ...(field ? { field } : {}) } }, { status });
 }
 
 /**
- * POST /api/booking/create — transactional booking + payment.
+ * POST /api/booking/create — Square-backed appointment booking.
  *
  * Order of operations (see docs/ARCHITECTURE.md):
- *   validate → resolve Square ids → re-verify slot → customer →
- *   AUTHORIZE payment (autocomplete:false) → create booking →
- *   CAPTURE payment (or VOID the authorization if booking fails).
+ *   validate → resolve Square ids → re-verify slot → customer → booking.
  *
  * Amounts always come from Square Catalog, never from the browser.
  */
 export const POST: APIRoute = async ({ request }) => {
   const { env: workerEnv } = await import("cloudflare:workers");
+  const runtime = workerEnv as unknown as Env;
   let env;
   try {
-    env = readEnv(workerEnv as unknown as Record<string, unknown>);
+    env = readEnv(runtime as unknown as Record<string, unknown>);
   } catch (err) {
     if (err instanceof ConfigurationError) {
       return jsonError("CONFIGURATION", "Online booking is temporarily unavailable.", 503);
@@ -53,7 +67,18 @@ export const POST: APIRoute = async ({ request }) => {
 
   let input;
   try {
-    input = createBookingRequestSchema.parse(await request.json());
+    const parsed = createBookingRequestSchema.safeParse(await request.json());
+    if (!parsed.success) {
+      const issue = parsed.error.issues[0];
+      const field = issue?.path[0] === "customer" ? issue.path[1] : undefined;
+      return jsonError(
+        "VALIDATION",
+        issue?.message ?? "Please check your booking details and try again.",
+        400,
+        typeof field === "string" ? (field as keyof CustomerInput) : undefined
+      );
+    }
+    input = parsed.data;
   } catch {
     return jsonError("VALIDATION", "Please check your booking details and try again.", 400);
   }
@@ -61,6 +86,27 @@ export const POST: APIRoute = async ({ request }) => {
   const slug = input.serviceKey.split(":")[0] ?? "";
   const service = serviceBySlug(slug);
   if (!service) return jsonError("VALIDATION", "Unknown service.", 400);
+
+  const fingerprint = await operationFingerprint(input);
+  const existingOperation = await getOperation<BookingConfirmation>(
+    runtime.OPERATIONS_DB,
+    "booking",
+    input.operationId
+  );
+  if (existingOperation && existingOperation.fingerprint !== fingerprint) {
+    return jsonError(
+      "BOOKING_STATUS_UNKNOWN",
+      "These details differ from an earlier booking attempt. Please check your email or call the studio before trying again.",
+      409
+    );
+  }
+  if (existingOperation?.status === "completed" && existingOperation.result) {
+    return Response.json(existingOperation.result, {
+      status: 200,
+      headers: { "Cache-Control": "no-store" },
+    });
+  }
+  const replayingPendingOperation = existingOperation?.status === "pending";
 
   let variationId: string;
   try {
@@ -72,98 +118,221 @@ export const POST: APIRoute = async ({ request }) => {
     throw err;
   }
 
-  // 1. Re-verify the slot: displayed availability is not a reservation.
-  let slotStillOpen = false;
+  let bookingAccessToken: string;
   try {
-    const start = new Date(input.startAt);
-    const window = await searchAvailability({
-      env,
-      serviceVariationId: variationId,
-      startAtRange: {
-        startAt: start.toISOString(),
-        endAt: new Date(start.getTime() + 15 * 60_000).toISOString(),
-      },
-    });
-    slotStillOpen = (window.availabilities ?? []).some(
-      (a) => a.startAt && new Date(a.startAt).getTime() === start.getTime()
-    );
+    const bookingStatus = await getBusinessBookingStatus(env);
+    if (!bookingStatus.bookingEnabled) {
+      return jsonError("CONFIGURATION", "Online booking is temporarily unavailable.", 503);
+    }
+    bookingAccessToken = await getBookingAccessToken(env, runtime.SQUARE_BOOKING_OAUTH);
   } catch (err) {
-    if (err instanceof SquareApiError) {
-      return jsonError("SQUARE_UNAVAILABLE", "Could not verify your time. Please try again.", 502);
+    if (err instanceof ConfigurationError || err instanceof SquareApiError) {
+      return jsonError("SQUARE_UNAVAILABLE", "Online booking is temporarily unavailable.", 503);
     }
     throw err;
   }
-  if (!slotStillOpen) {
+
+  if (!replayingPendingOperation) {
+    // Displayed availability is not a reservation. Pending retries skip this
+    // check so Square can replay the original idempotent booking request.
+    let slotStillOpen: boolean;
+    try {
+      const start = new Date(input.startAt);
+      const halfDayMs = 12 * 60 * 60_000;
+      const window = await searchAvailability({
+        env,
+        serviceVariationId: variationId,
+        startAtRange: {
+          startAt: new Date(start.getTime() - halfDayMs).toISOString(),
+          endAt: new Date(start.getTime() + halfDayMs).toISOString(),
+        },
+      });
+      slotStillOpen = (window.availabilities ?? []).some(
+        (a) => a.startAt && new Date(a.startAt).getTime() === start.getTime()
+      );
+    } catch (err) {
+      if (err instanceof SquareApiError) {
+        return jsonError(
+          "SQUARE_UNAVAILABLE",
+          "We couldn't recheck that time with Square. No appointment was created. Please wait a moment and try again.",
+          502
+        );
+      }
+      throw err;
+    }
+    if (!slotStillOpen) {
+      return jsonError(
+        "SLOT_UNAVAILABLE",
+        "That time was just taken. Please choose another time.",
+        409
+      );
+    }
+  }
+
+  let claim;
+  try {
+    claim = await claimOperation<BookingConfirmation>(
+      runtime.OPERATIONS_DB,
+      "booking",
+      input.operationId,
+      fingerprint
+    );
+  } catch (error) {
+    if (error instanceof OperationClaimContentionError) {
+      return jsonError(
+        "BOOKING_STATUS_UNKNOWN",
+        "This appointment is still being confirmed. Please wait a moment, then check your email or retry once with the same details.",
+        503
+      );
+    }
+    throw error;
+  }
+  if (claim.operation.fingerprint !== fingerprint) {
     return jsonError(
-      "SLOT_UNAVAILABLE",
-      "That time was just taken. Please choose another time.",
+      "BOOKING_STATUS_UNKNOWN",
+      "These details differ from an earlier booking attempt. Please check your email or call the studio before trying again.",
       409
     );
   }
+  if (claim.operation.status === "completed" && claim.operation.result) {
+    return Response.json(claim.operation.result, {
+      status: 200,
+      headers: { "Cache-Control": "no-store" },
+    });
+  }
+  if (!claim.acquired || !claim.ownerToken) {
+    return jsonError(
+      "BOOKING_STATUS_UNKNOWN",
+      "This appointment is still being confirmed. Please wait a moment, then check your email or retry once with the same details.",
+      503
+    );
+  }
+  const ownerToken = claim.ownerToken;
 
-  let paymentId: string | undefined;
   let bookingId: string | undefined;
+  let variation;
+  let stage = "catalog lookup";
   try {
     // 2. Authoritative price/duration/version from Square Catalog.
-    const variation = await getServiceVariation(env, variationId);
+    variation = await getServiceVariation(env, variationId);
 
     // 3. Customer: find by email or create (server-side; no enumeration surface).
+    stage = "customer search";
     let customerId = await findCustomerByEmail(env, input.customer.email);
     if (!customerId) {
+      stage = "customer creation";
+      await renewOperationLease(
+        runtime.OPERATIONS_DB,
+        "booking",
+        input.operationId,
+        fingerprint,
+        ownerToken
+      );
       customerId = await createCustomer(env, {
         ...input.customer,
-        idempotencyKey: crypto.randomUUID(),
+        idempotencyKey: `${input.operationId}:customer`,
       });
     }
 
-    // 4. Authorize payment with the trusted catalog amount.
-    paymentId = await authorizePayment({
-      env,
-      idempotencyKey: crypto.randomUUID(),
-      sourceToken: input.sourceToken,
-      customerId,
-      amount: variation.amount,
-      currency: variation.currency,
-      note: `${service.name} — ${input.startAt} (Essentials Amora online booking)`,
-    });
-
-    // 5. Create the booking.
+    // 4. Create the booking. Payment is collected in person.
+    stage = "booking creation";
+    await renewOperationLease(
+      runtime.OPERATIONS_DB,
+      "booking",
+      input.operationId,
+      fingerprint,
+      ownerToken
+    );
     const booking = await createBooking({
       env,
-      idempotencyKey: crypto.randomUUID(),
+      idempotencyKey: `${input.operationId}:booking`,
       customerId,
       startAt: input.startAt,
-      durationMinutes: variation.durationMinutes,
       serviceVariationId: variationId,
       serviceVariationVersion: variation.variationVersion,
+      accessToken: bookingAccessToken,
       note: input.note,
     });
     bookingId = booking.booking?.id;
     if (!bookingId) throw new SquareApiError(500, ["BOOKING"], "booking id missing");
 
-    // 6. Booking succeeded → capture the authorization.
-    await completePayment(env, paymentId);
   } catch (err) {
-    if (!bookingId && paymentId) {
-      // Booking failed after authorization → void the hold, customer not charged.
-      try {
-        await cancelPayment(env, paymentId);
-      } catch (voidErr) {
-        console.error("CRITICAL: payment void failed after booking failure", {
-          status: voidErr instanceof SquareApiError ? voidErr.status : "network",
-        });
-      }
+    if (err instanceof OperationLeaseLostError) {
       return jsonError(
-        "BOOKING_FAILED",
-        "We couldn't complete your booking. Your card was not charged.",
-        502
+        "BOOKING_STATUS_UNKNOWN",
+        "This appointment is still being confirmed. Please wait a moment, then check your email or retry once with the same details.",
+        503
       );
     }
     if (err instanceof SquareApiError) {
-      if (err.status === 400 || err.status === 402) {
-        return jsonError("PAYMENT_DECLINED", "Your payment was declined. Please try another card.", 402);
+      console.error("Square booking pipeline failed", {
+        stage,
+        status: err.status,
+        codes: err.codes,
+        fields: err.fields,
+        serviceKey: input.serviceKey,
+      });
+      const outcomeUnknown =
+        (stage === "customer creation" || stage === "booking creation") &&
+        (err.status === 0 || err.status === 429 || err.status >= 500);
+      if (outcomeUnknown) {
+        return jsonError(
+          "BOOKING_STATUS_UNKNOWN",
+          "Square did not confirm the booking result. Please wait a moment and retry once with the same details, or check your email before calling the studio.",
+          503
+        );
       }
-      return jsonError("SQUARE_UNAVAILABLE", "Our booking system had a problem. Please try again.", 502);
+      await deletePendingOperation(
+        runtime.OPERATIONS_DB,
+        "booking",
+        input.operationId,
+        fingerprint,
+        ownerToken
+      );
+      if (err.codes.includes("INVALID_PHONE_NUMBER") || err.fields.includes("phone")) {
+        return jsonError("VALIDATION", "Please enter a valid phone number.", 400, "phone");
+      }
+      if (err.fields.includes("email")) {
+        return jsonError(
+          "VALIDATION",
+          "Please enter a valid email address that can receive appointment confirmations.",
+          400,
+          "email"
+        );
+      }
+      if (stage === "catalog lookup") {
+        return jsonError(
+          "SQUARE_UNAVAILABLE",
+          "We couldn't confirm this service's current details. No appointment was created. Please choose the service again or call the studio.",
+          502
+        );
+      }
+      if (stage === "customer search" || stage === "customer creation") {
+        return jsonError(
+          "SQUARE_UNAVAILABLE",
+          "We couldn't save your contact details with Square. No appointment was created. Please wait a moment and try again.",
+          502
+        );
+      }
+      if (err.status === 401 || err.status === 403) {
+        return jsonError(
+          "CONFIGURATION",
+          "Online booking is temporarily unavailable. No appointment was created. Please call the studio to book.",
+          503
+        );
+      }
+      if (err.status === 429) {
+        return jsonError(
+          "SQUARE_UNAVAILABLE",
+          "Square is receiving too many booking requests right now. No appointment was created. Please wait a minute and try again.",
+          503
+        );
+      }
+      return jsonError(
+        "BOOKING_FAILED",
+        "Square couldn't create the appointment. No appointment was created. Please wait a moment and try again, or call the studio.",
+        502
+      );
     }
     throw err;
   }
@@ -177,15 +346,37 @@ export const POST: APIRoute = async ({ request }) => {
     hour: "numeric",
     minute: "2-digit",
   });
-  const variation = await getServiceVariation(env, variationId);
   const confirmation: BookingConfirmation = {
     bookingId: bookingId!,
     serviceName: service.name,
     startAt: booked,
     displayTime: fmt.format(new Date(booked)),
     timezone: env.BOOKING_TIMEZONE,
-    durationMinutes: variation.durationMinutes,
-    amountPaid: { amount: variation.amount, currency: variation.currency },
+    durationMinutes: variation!.durationMinutes,
+    amountDueAtVisit: { amount: variation!.amount, currency: variation!.currency },
   };
-  return Response.json(confirmation, { status: 201 });
+  try {
+    await completeOperation(
+      runtime.OPERATIONS_DB,
+      "booking",
+      input.operationId,
+      fingerprint,
+      ownerToken,
+      confirmation
+    );
+  } catch (error) {
+    console.error("Booking confirmation persistence failed", {
+      operationId: input.operationId,
+      error: error instanceof Error ? error.name : "unknown",
+    });
+    return jsonError(
+      "BOOKING_STATUS_UNKNOWN",
+      "Your appointment may have been created, but confirmation was interrupted. Please check your email or call the studio before trying again.",
+      503
+    );
+  }
+  return Response.json(confirmation, {
+    status: 201,
+    headers: { "Cache-Control": "no-store" },
+  });
 };

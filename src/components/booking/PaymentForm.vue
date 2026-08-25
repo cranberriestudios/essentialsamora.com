@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from "vue";
 import type { PublicSquareConfig } from "../../lib/contracts/booking";
+import { business } from "../../data/business";
 
 interface SquareCard {
   attach: (selector: string) => Promise<void>;
@@ -59,7 +60,7 @@ onMounted(async () => {
     ready.value = true;
   } catch {
     failed.value = true;
-    emit("error", "Secure card fields could not load. Please refresh or call us to book.");
+    emit("error", "Secure card fields could not load. Please refresh or call us to order.");
   }
 });
 
@@ -87,18 +88,19 @@ defineExpose({ tokenize });
 <template>
   <div>
     <p class="mb-3 text-sm text-amora-ink-soft">
-      Secure payment: {{ props.amountLabel }} charged when your booking is confirmed. Card details
+      Secure payment: {{ props.amountLabel }} charged when your order is placed. Card details
       are encrypted by Square and never touch our servers.
     </p>
     <div
       id="amora-card-container"
       ref="cardEl"
-      class="min-h-24 rounded-[var(--radius-card)] border border-amora-line bg-white p-3"
+      class="min-h-24 rounded-[var(--radius-card)] border border-amora-ink-soft/70 bg-white p-3"
+      role="group"
       aria-label="Card payment details"
     >
-      <p v-if="!ready && !failed" class="text-sm text-amora-ink-soft m-0 p-2">Loading secure card fields…</p>
-      <p v-if="failed" class="text-sm text-red-700 m-0 p-2" role="alert">
-        Card form failed to load. Please refresh the page or call (352) 234-6177.
+      <p v-if="!ready && !failed" class="text-sm text-amora-ink-soft m-0 p-2" role="status">Loading secure card fields…</p>
+      <p v-if="failed" class="text-sm text-red-700 m-0 p-2">
+        Card form failed to load. Please refresh the page or call <a :href="`tel:${business.phoneHref}`" class="font-semibold underline">{{ business.phone }}</a>.
       </p>
     </div>
   </div>

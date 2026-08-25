@@ -6,19 +6,21 @@ import { products } from "../../data/products";
 export const prerender = true;
 
 const product = products.find((p) => p.slug === "bengal-butter")!;
+const socialImage = `${product.image}-1280w.jpg`;
 const jsonld = {
   "@context": "https://schema.org",
   "@type": "Product",
   name: product.name,
   description: product.description.join(" "),
   url: "https://www.essentialsamora.com/shop/bengal-butter/",
+  image: `https://www.essentialsamora.com${socialImage}`,
   brand: { "@type": "Brand", name: "Essentials Amora" },
   offers: {
     "@type": "Offer",
     priceCurrency: "USD",
-    price: "25.00",
+    price: product.price.toFixed(2),
     url: "https://www.essentialsamora.com/shop/bengal-butter/",
-    availability: "https://schema.org/InStock",
+    availability: "https://schema.org/LimitedAvailability",
   },
 };
 ---
@@ -29,6 +31,10 @@ const jsonld = {
   nav="shop"
   jsonld={jsonld}
   ogType="product"
+  socialImage={socialImage}
+  socialImageAlt={`${product.name} by Essentials Amora`}
+  socialImageWidth={579}
+  socialImageHeight={648}
 >
   <ProductPage product={product} />
 </BaseLayout>

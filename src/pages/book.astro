@@ -21,18 +21,18 @@ const flowServices = services.map((s) => ({
 
 <BaseLayout
   title="Book a Massage | Essentials Amora | Gainesville, FL"
-  description="Book a massage online with Essentials Amora in Gainesville, FL. Real-time availability, secure Square payment, instant confirmation."
+  description="Book a massage online with Essentials Amora in Gainesville, FL. See real-time Square availability, receive instant confirmation, and pay in person."
   nav="book"
 >
   <section class="mx-auto max-w-3xl px-5 py-10 sm:py-14">
     <div class="mb-8 grid items-center gap-5 sm:grid-cols-[210px_minmax(0,1fr)] sm:gap-9">
       <SolunaLogo class="mx-auto max-w-48 sm:max-w-none" loading="eager" />
       <div>
-        <h1 class="font-display text-4xl sm:text-5xl m-0 mb-3">Book your session</h1>
-        <p class="text-lg text-amora-ink-soft m-0">
-          Choose a service, see real availability, and confirm in a couple of minutes. Prefer to talk?
-          Call{" "}<a class="text-amora-terra-deep font-semibold" href={`tel:${business.phoneHref}`}>{business.phone}</a>.
-        </p>
+        <h1 class="font-display text-4xl sm:text-5xl m-0 mb-3">
+          Book your session <span class="text-2xl text-amora-teal sm:text-3xl" aria-hidden="true">♥</span>
+        </h1>
+        <p class="text-lg text-amora-ink-soft m-0">Choose a service, see real availability, and confirm in a couple of minutes.</p>
+        <p class="mt-3 text-amora-ink-soft">Prefer to talk? Call <a class="text-amora-terra-deep font-semibold" href={`tel:${business.phoneHref}`}>{business.phone}</a>.</p>
       </div>
     </div>
     <BookingFlow client:load services={flowServices} preselect={preselect} />

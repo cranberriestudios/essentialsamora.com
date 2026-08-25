@@ -2,9 +2,9 @@
 
 Custom-owned website for **Essentials Amora** (Soluna Touch Therapy), a massage
 therapy studio in Gainesville, FL — migrated off Wix onto Cloudflare with
-**Square as the headless transactional backend** (bookings, customers,
-payments). Square is infrastructure, not the frontend: booking and payment UI
-are native to this site.
+**Square as the headless transactional backend** (appointments, catalog,
+customers, orders, and payments). Square is infrastructure, not the frontend:
+booking and product-checkout UI are native to this site.
 
 ## Stack
 
@@ -15,7 +15,8 @@ are native to this site.
 | Language       | TypeScript (strict, `noUncheckedIndexedAccess`)                   |
 | CSS            | Tailwind CSS 4 + `@theme` design tokens (`src/styles/global.css`) |
 | Validation     | Zod (browser ↔ Worker contracts in `src/lib/contracts/`)          |
-| Payments       | Square Web Payments SDK (loaded only on the booking payment step) |
+| Appointments   | Square Bookings OAuth; payment collected in person                |
+| Store payments | Square Web Payments SDK loaded only during product checkout       |
 | Backend APIs   | Square Bookings / Customers / Catalog / Payments                  |
 | Hosting        | Cloudflare Workers (static assets + Worker SSR for API routes)    |
 | Tests          | Vitest (unit) · Playwright (e2e)                                  |
@@ -33,13 +34,20 @@ npm run test:e2e   # playwright (BASE_URL env to target)
 npm run check      # astro check + tsc
 ```
 
+Apply D1 migrations before deploying code that depends on a new migration:
+
+```sh
+npx wrangler d1 migrations apply essentialsamora-operations --remote
+```
+
 ## Environments & secrets
 
 `wrangler.jsonc` holds **non-secret** public config. Secrets go through
-`wrangler secret put SQUARE_ACCESS_TOKEN` (and same for webhook key / OAuth
-material). All names are in `.env.example`. Server code fails *closed*: any
-missing Square value makes booking endpoints answer 503 ("not yet available")
-— the marketing site stays fully functional.
+`wrangler secret put SQUARE_ACCESS_TOKEN` (and the same for the webhook key and
+OAuth application secret). Booking OAuth tokens live in the bound Cloudflare
+KV namespace. All names are in `.env.example`. Server code fails *closed*: any
+missing Square value makes transactional endpoints return a customer-safe 503;
+the marketing site stays fully functional.
 
 ## Live
 
@@ -50,3 +58,11 @@ missing Square value makes booking endpoints answer 503 ("not yet available")
 
 See `docs/ARCHITECTURE.md`, `docs/SQUARE-ACCESS.md`, `docs/MIGRATION.md`,
 `docs/TESTING.md`.
+
+## Repository flow
+
+GitLab is the development source of truth. Push `main` and release tags to
+GitLab; its CI runs type, lint, unit, and production-build checks before
+mirroring canonical refs to the private GitHub repository. Do not push ordinary
+development changes directly to GitHub. See `AGENTS.md` for the repository
+rules and `docs/MIGRATION.md` for the remaining DNS cutover work.

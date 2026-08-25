@@ -1,33 +1,91 @@
 # Testing
 
-## Layers
+## Automated checks
 
-1. **Unit (Vitest)** — `tests/unit/`: Zod contract validation, fail-closed env,
-   square-map behavior. `npm test`
-2. **E2E (Playwright)** — `tests/e2e/`: static surface smoke + booking flow.
-   `BASE_URL=https://essentialsamora.royal-mode-6adb.workers.dev npm run test:e2e`
-3. **Square Sandbox acceptance** — manual/Playwright against sandbox env.
-4. **Production smoke** — owner-authorized, after real config.
+Run the complete release gate from the repository root:
 
-## Sandbox acceptance checklist (before production)
+```sh
+npm run check
+npm run lint -- --quiet
+npm test
+npm run build
+npm run test:e2e
+git diff --check
+```
 
-- [ ] Availability returns only genuinely available times
-- [ ] Service duration maps to correct Square variation
-- [ ] Price comes from Catalog, not the browser
-- [ ] Happy path: one appointment created, dashboard shows it
-- [ ] Duplicate submission (`dblclick`, refresh/back, retry) → one booking, one charge
-- [ ] Failed payment → no booking
-- [ ] Failed booking after authorization → payment voided (verify in dashboard)
-- [ ] Stale slot (take the slot in dashboard first) → clean 409 UX
-- [ ] Confirmation shows correct date/time/timezone (America/New_York)
-- [ ] Customer Directory gains/updates the customer (no duplicates on repeat book)
-- [ ] Mobile viewport end-to-end
+- `npm run check`: Astro diagnostics and strict TypeScript.
+- `npm run lint -- --quiet`: ESLint errors without the existing style-warning
+  baseline.
+- `npm test`: Vitest contracts, Square maps, environment failure modes, and
+  store safety logic.
+- `npm run build`: production Astro/Cloudflare bundle plus redirect/header
+  parsing.
+- `npm run test:e2e`: 66 desktop/mobile Playwright checks against
+  `https://essentialsamora.royal-mode-6adb.workers.dev` by default. Set
+  `BASE_URL` to test another deployed environment.
 
-## Production smoke test (owner-authorized)
+The E2E suite touches production-backed availability but does not complete a
+booking or charge. Do not casually add tests that mutate production Square.
 
-1. Production app id / location id / team member id verified against dashboard.
-2. Controlled real booking + real card; verify appointment, customer, payment.
-3. Void/refund the test; confirm confirmations/reminders deliver.
-4. Verify redirects + custom 404 on the live domain.
-5. `curl` the deployed bundle/pages and confirm no Square token leaks anywhere
-   (client bundle, HTML, source maps).
+GitLab CI runs check, quiet lint, unit tests, and the production build before
+the GitHub mirror job. Playwright remains a local/release gate because it tests
+the deployed Worker rather than the checkout being built in CI.
+
+## Verified production acceptance
+
+Completed on 2026-08-25:
+
+- Square Appointments Free reports booking enabled.
+- All six configured service variations return live availability.
+- The site created one accepted appointment with the expected service, time,
+  duration, amount due at visit, customer, and Erika assignment.
+- The test appointment was canceled and temporary customer records were
+  removed.
+- Invalid phone and email responses stop before appointment creation and return
+  field-specific customer messages.
+- Booking status, OAuth refresh, stale-slot rejection, and Worker-first API
+  routing were verified in production.
+
+## Manual booking regression checklist
+
+Use production mutations only with owner authorization:
+
+1. Confirm `/api/booking/status` returns `{"enabled":true}`.
+2. Confirm each service duration maps to the intended Square variation.
+3. Confirm only Square-provided times are displayed.
+4. Submit one controlled appointment and verify staff, service, time, duration,
+   price, and customer in Square Dashboard.
+5. Repeat the identical operation ID and request; verify one appointment and a
+   replayed confirmation.
+6. Submit matching requests concurrently; verify only one caller acquires the
+   operation lease and only one Square mutation sequence runs.
+7. Change a request while retaining a pending operation ID; verify a safe
+   conflict instead of another appointment.
+8. Take a displayed slot in Square first; verify `SLOT_UNAVAILABLE` and refreshed
+   times without losing customer details.
+9. Cancel the controlled appointment and remove temporary customer data.
+
+## Manual store-payment checklist
+
+A real checkout creates a real order and charge. Perform it only with explicit
+authorization and a valid payment method:
+
+1. Confirm prices, taxes, stock, and totals come from Square.
+2. Confirm duplicate product lines and unavailable inventory fail closed.
+3. Change a Square price after quoting; verify checkout refreshes the total and
+   returns to review rather than charging.
+4. Verify a completed payment creates one pickup order and one receipt.
+5. Simulate a lost response and retry the unchanged request; verify one payment.
+6. Verify an unknown payment outcome blocks edits and warns against blind retry.
+7. Refund the test transaction and cancel any abandoned test order.
+
+## Cutover checks
+
+After DNS moves from Wix:
+
+1. Crawl all canonical pages and legacy redirects on the custom domain.
+2. Verify the apex redirects to `https://www.essentialsamora.com`.
+3. Confirm `/api/*` returns JSON rather than static 404 HTML.
+4. Run mobile and desktop Lighthouse audits and archive only intentional
+   release evidence outside the repository.
+5. Inspect built HTML/client assets for secret values before final sign-off.

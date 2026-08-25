@@ -20,7 +20,7 @@ const routes = [
   "/terms/",
   "/privacy/",
   "/shipping-returns/",
-  "/qrcodes/",
+  "/brandkit/",
 ];
 
 test.describe("site surface", () => {
@@ -71,7 +71,7 @@ test.describe("site surface", () => {
 
   test("cart works from previews, cards, and product pages", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("button", { name: "Preview Solar Flare" }).click();
+    await page.locator('[data-product-card="solar-flare"] [data-preview-open="product-preview-solar-flare"]').first().click();
 
     const dialog = page.getByRole("dialog", { name: "Solar Flare" });
     await expect(dialog).toBeVisible();
@@ -112,26 +112,26 @@ test.describe("site surface", () => {
     await expect(sig.locator(".font-extrabold")).toHaveText("cranberrie");
     await expect(sig.locator(".font-extralight")).toHaveText("studios");
     await expect(footer.getByText(`© ${new Date().getFullYear()}. All rights reserved.`)).toBeVisible();
-    await expect(footer.getByText(/Essentials Amora.*All rights reserved/i)).toHaveCount(0);
+    await expect(footer.locator("p, small, span").filter({ hasText: /Essentials Amora.*All rights reserved/i })).toHaveCount(0);
   });
 
   test("SEO and utility-page metadata are explicit", async ({ page }) => {
     await page.goto("/");
-    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", "https://www.essentialsamora.com/assets/img/share/essentials-amora.jpg");
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", "https://www.essentialsamora.com/assets/img/share/essentials-amora-home-v2.jpg");
     await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute("content", "summary_large_image");
 
-    await page.goto("/qrcodes/");
+    await page.goto("/brandkit/#qrcodes");
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex,follow");
   });
 
   test("QR library exposes verified raw and print graphics", async ({ page }) => {
-    await page.goto("/qrcodes/");
-    await expect(page.getByRole("heading", { name: "Printable QR graphics" })).toBeVisible();
-    await expect(page.locator('img[alt^="Print-ready QR code"]')).toHaveCount(4);
+    await page.goto("/brandkit/#qrcodes");
+    await expect(page.getByRole("heading", { name: "Ready for the wall or counter" })).toBeVisible();
+    await expect(page.locator('img[alt^="Print-ready QR wall card"]')).toHaveCount(6);
 
-    for (const slug of ["booking", "google-review", "directions", "website"]) {
+    for (const slug of ["booking", "google-review", "directions", "website", "essentials-facebook", "soluna-facebook"]) {
       await expect(page.locator(`a[href="/qrcodes/print/qrcode_print-${slug}.png"]`).first()).toBeVisible();
-      await expect(page.locator(`a[href="/qrcodes/raw/qrcode_${slug}.png"]`)).toBeVisible();
+      await expect(page.locator(`a[href="/qrcodes/raw/qrcode_${slug}.png"]`).first()).toBeVisible();
     }
   });
 
@@ -140,7 +140,7 @@ test.describe("site surface", () => {
     await expect(page.locator("h1 > span")).toHaveText(["Luminous Glow", "(Red Light Therapy)"]);
 
     await page.goto("/massage/");
-    await page.getByRole("button", { name: "Preview Luminous Glow (Red Light Therapy)" }).click();
+    await page.locator('[data-service-card="luminous-glow-red-light-therapy"] [data-preview-open="service-preview-luminous-glow-red-light-therapy"]').first().click();
     await expect(page.getByRole("dialog", { name: "Luminous Glow (Red Light Therapy)" }).locator("h2 > span")).toHaveText([
       "Luminous Glow",
       "(Red Light Therapy)",
@@ -158,15 +158,65 @@ test.describe("site surface", () => {
     await expect(page.getByRole("link", { name: /Open Soluna Touch Therapy address/i })).toHaveAttribute("href", /query_place_id=ChIJZWVdeSGl6IgRp5PbarHYKtE/);
 
     const footer = page.locator("footer");
-    await expect(footer.getByRole("link", { name: "Leave a Google review" })).toHaveAttribute("href", /placeid=ChIJZWVdeSGl6IgRp5PbarHYKtE/);
+    await expect(footer.getByRole("link", { name: "Leave a review" })).toHaveAttribute("href", /placeid=ChIJZWVdeSGl6IgRp5PbarHYKtE/);
   });
 });
 
 test.describe("booking flow shell", () => {
   test("book page mounts, service preselect works via query param", async ({ page }) => {
+    await page.route("**/api/booking/status", (route) => route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ enabled: true }),
+    }));
     await page.goto("/book/?service=deep-dive");
-    await expect(page.getByRole("heading", { name: /pick a date & time/i })).toBeVisible({
+    await expect(page.getByRole("heading", { name: /your details/i })).toBeVisible({
       timeout: 15_000,
     });
+  });
+
+  test("booking fails closed or revalidates the exact Square slot", async ({ request }) => {
+    const statusResponse = await request.get("/api/booking/status");
+    const bookingStatus = (await statusResponse.json()) as { enabled?: boolean };
+    const dateFormatter = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "America/New_York",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    });
+    let startAt: string | undefined;
+
+    for (let offset = 1; offset <= 7 && !startAt; offset += 1) {
+      const date = dateFormatter.format(new Date(Date.now() + offset * 24 * 60 * 60_000));
+      const availability = await request.post("/api/booking/availability", {
+        data: { serviceKey: "herbal-throw:60", date },
+      });
+      if (!bookingStatus.enabled) {
+        expect(availability.status()).toBe(503);
+        await expect(availability.json()).resolves.toMatchObject({ error: { code: "BOOKING_NOT_ENABLED" } });
+        return;
+      }
+      if (!availability.ok()) continue;
+      const body = (await availability.json()) as { slots?: { startAt?: string }[] };
+      startAt = body.slots?.[0]?.startAt;
+    }
+
+    expect(startAt).toBeTruthy();
+    const response = await request.post("/api/booking/create", {
+      data: {
+        operationId: crypto.randomUUID(),
+        serviceKey: "herbal-throw:60",
+        startAt: new Date(new Date(startAt!).getTime() + 60_000).toISOString(),
+        customer: {
+          givenName: "Nonmutating",
+          familyName: "Verification",
+          email: "nonmutating@example.com",
+          phone: "3525550100",
+        },
+      },
+    });
+
+    expect(response.status()).toBe(409);
+    await expect(response.json()).resolves.toMatchObject({ error: { code: "SLOT_UNAVAILABLE" } });
   });
 });

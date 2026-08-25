@@ -3,14 +3,15 @@ import { squareBaseUrl, type SquareEnv, requireToken } from "./env";
 /** Minimal typed REST client for Square. No SDK — the Worker speaks HTTP. */
 
 export interface SquareErrorBody {
-  errors?: { code?: string; detail?: string; category?: string }[];
+  errors?: { code?: string; detail?: string; category?: string; field?: string }[];
 }
 
 export class SquareApiError extends Error {
   constructor(
     public readonly status: number,
     public readonly codes: string[],
-    detail: string
+    detail: string,
+    public readonly fields: string[] = []
   ) {
     super(detail);
     this.name = "SquareApiError";
@@ -22,14 +23,17 @@ interface SquareFetchOptions {
   path: string;
   method?: string;
   body?: unknown;
+  accessToken?: string;
 }
 
-export async function squareFetch<T>({ env, path, method = "GET", body }: SquareFetchOptions): Promise<T> {
-  const token = requireToken(env);
+export async function squareFetch<T>({ env, path, method = "GET", body, accessToken }: SquareFetchOptions): Promise<T> {
+  const token = accessToken ?? requireToken(env);
   let res: Response;
+  let text: string;
   try {
     res = await fetch(`${squareBaseUrl(env)}${path}`, {
       method,
+      signal: AbortSignal.timeout(30_000),
       headers: {
         Authorization: `Bearer ${token}`,
         "Content-Type": "application/json",
@@ -37,11 +41,11 @@ export async function squareFetch<T>({ env, path, method = "GET", body }: Square
       },
       body: body === undefined ? undefined : JSON.stringify(body),
     });
-  } catch (err) {
+    text = await res.text();
+  } catch {
     throw new SquareApiError(0, ["NETWORK"], "Square API network failure");
   }
 
-  const text = await res.text();
   let json: unknown = {};
   try {
     json = text ? JSON.parse(text) : {};
@@ -52,7 +56,9 @@ export async function squareFetch<T>({ env, path, method = "GET", body }: Square
   if (!res.ok) {
     const errors = (json as SquareErrorBody)?.errors ?? [];
     const codes = errors.map((e) => e.code ?? "UNKNOWN");
-    throw new SquareApiError(res.status, codes, `Square API ${res.status}`);
+    const fields = errors.map((error) => error.field).filter((field): field is string => Boolean(field));
+    const detail = errors.map((error) => error.detail).filter(Boolean).join("; ");
+    throw new SquareApiError(res.status, codes, detail || `Square API ${res.status}`, fields);
   }
   return json as T;
 }
@@ -73,25 +79,44 @@ export async function searchAvailability(args: {
   startAtRange: { startAt: string; endAt: string };
 }): Promise<AvailabilitySearchResult> {
   const { env, serviceVariationId, startAtRange } = args;
-  return squareFetch<AvailabilitySearchResult>({
+  const result = await squareFetch<{
+    availabilities?: {
+      start_at?: string;
+      location_id?: string;
+      appointment_segments?: { duration_minutes?: number; team_member_id?: string }[];
+    }[];
+  }>({
     env,
     path: "/v2/bookings/availability/search",
     method: "POST",
     body: {
       query: {
         filter: {
-          startAtRange,
-          locationId: env.SQUARE_LOCATION_ID,
-          segmentFilters: [
+          start_at_range: {
+            start_at: startAtRange.startAt,
+            end_at: startAtRange.endAt,
+          },
+          location_id: env.SQUARE_LOCATION_ID,
+          segment_filters: [
             {
-              serviceVariationId,
-              teamMemberIdFilter: { any: [env.SQUARE_TEAM_MEMBER_ID] },
+              service_variation_id: serviceVariationId,
+              team_member_id_filter: { any: [env.SQUARE_TEAM_MEMBER_ID] },
             },
           ],
         },
       },
     },
   });
+  return {
+    availabilities: result.availabilities?.map((availability) => ({
+      startAt: availability.start_at,
+      locationId: availability.location_id,
+      appointmentSegments: availability.appointment_segments?.map((segment) => ({
+        durationMinutes: segment.duration_minutes,
+        teamMemberId: segment.team_member_id,
+      })),
+    })),
+  };
 }
 
 export interface CreateBookingResult {
@@ -99,34 +124,55 @@ export interface CreateBookingResult {
   errors?: unknown;
 }
 
+interface BusinessBookingProfileResult {
+  business_booking_profile?: {
+    booking_enabled?: boolean;
+    support_seller_level_writes?: boolean;
+  };
+}
+
+export async function getBusinessBookingStatus(env: SquareEnv): Promise<{
+  bookingEnabled: boolean;
+  sellerWritesEnabled: boolean;
+}> {
+  const result = await squareFetch<BusinessBookingProfileResult>({
+    env,
+    path: "/v2/bookings/business-booking-profile",
+  });
+  return {
+    bookingEnabled: result.business_booking_profile?.booking_enabled === true,
+    sellerWritesEnabled: result.business_booking_profile?.support_seller_level_writes === true,
+  };
+}
+
 export async function createBooking(args: {
   env: SquareEnv;
   idempotencyKey: string;
   customerId: string;
   startAt: string;
-  durationMinutes: number;
   serviceVariationId: string;
   serviceVariationVersion: number;
+  accessToken: string;
   note?: string;
 }): Promise<CreateBookingResult> {
-  const { env, idempotencyKey, customerId, startAt, durationMinutes, serviceVariationId, serviceVariationVersion, note } = args;
+  const { env, idempotencyKey, customerId, startAt, serviceVariationId, serviceVariationVersion, accessToken, note } = args;
   return squareFetch<CreateBookingResult>({
     env,
     path: "/v2/bookings",
     method: "POST",
+    accessToken,
     body: {
-      idempotencyKey,
+      idempotency_key: idempotencyKey,
       booking: {
-        locationId: env.SQUARE_LOCATION_ID,
-        customerId,
-        startAt,
-        customerNote: note,
-        appointmentSegments: [
+        location_id: env.SQUARE_LOCATION_ID,
+        customer_id: customerId,
+        start_at: startAt,
+        customer_note: note,
+        appointment_segments: [
           {
-            durationMinutes,
-            serviceVariationId,
-            serviceVariationVersion,
-            teamMemberId: env.SQUARE_TEAM_MEMBER_ID,
+            service_variation_id: serviceVariationId,
+            service_variation_version: serviceVariationVersion,
+            team_member_id: env.SQUARE_TEAM_MEMBER_ID,
           },
         ],
       },
@@ -148,7 +194,7 @@ export async function findCustomerByEmail(env: SquareEnv, email: string): Promis
     body: {
       query: {
         filter: {
-          emailAddress: { exact: email },
+          email_address: { exact: email },
         },
       },
       limit: 1,
@@ -170,11 +216,11 @@ export async function createCustomer(
     path: "/v2/customers",
     method: "POST",
     body: {
-      idempotencyKey: input.idempotencyKey,
-      givenName: input.givenName,
-      familyName: input.familyName,
-      emailAddress: input.email,
-      phoneNumber: input.phone,
+      idempotency_key: input.idempotencyKey,
+      given_name: input.givenName,
+      family_name: input.familyName,
+      email_address: input.email,
+      phone_number: input.phone,
     },
   });
   if (!res.customer?.id) throw new SquareApiError(500, ["CUSTOMER_CREATE"], "customer id missing");
@@ -187,9 +233,9 @@ export interface CatalogVariation {
   object?: {
     id?: string;
     version?: number;
-    itemVariationData?: {
-      priceMoney?: { amount?: number; currency?: string };
-      serviceDuration?: number;
+    item_variation_data?: {
+      price_money?: { amount?: number; currency?: string };
+      service_duration?: number;
     };
   };
 }
@@ -205,12 +251,12 @@ export async function getServiceVariation(env: SquareEnv, variationId: string): 
     env,
     path: `/v2/catalog/object/${encodeURIComponent(variationId)}`,
   });
-  const data = res.object?.itemVariationData;
+  const data = res.object?.item_variation_data;
   const version = res.object?.version;
-  const amount = data?.priceMoney?.amount;
-  const currency = data?.priceMoney?.currency ?? "USD";
+  const amount = data?.price_money?.amount;
+  const currency = data?.price_money?.currency ?? "USD";
   // Square stores durations in milliseconds
-  const durationMinutes = data?.serviceDuration ? Math.round(data.serviceDuration / 60000) : NaN;
+  const durationMinutes = data?.service_duration ? Math.round(data.service_duration / 60000) : NaN;
   if (!version || amount === undefined || !Number.isFinite(durationMinutes)) {
     throw new SquareApiError(500, ["CATALOG_INCOMPLETE"], "catalog variation incomplete");
   }
@@ -238,11 +284,11 @@ export async function authorizePayment(args: {
     path: "/v2/payments",
     method: "POST",
     body: {
-      idempotencyKey,
-      sourceId: sourceToken,
-      customerId,
-      locationId: env.SQUARE_LOCATION_ID,
-      amountMoney: { amount, currency },
+      idempotency_key: idempotencyKey,
+      source_id: sourceToken,
+      customer_id: customerId,
+      location_id: env.SQUARE_LOCATION_ID,
+      amount_money: { amount, currency },
       autocomplete: false,
       note,
     },

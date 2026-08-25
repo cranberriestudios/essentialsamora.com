@@ -27,20 +27,33 @@ export interface AvailabilityResponse {
   slots: AvailabilitySlot[];
 }
 
+function isPlausiblePhone(value: string): boolean {
+  const digits = value.replace(/\D/g, "");
+  if (digits.length === 10) return /^[2-9]\d{2}[2-9]\d{6}$/.test(digits);
+  if (digits.length === 11 && digits.startsWith("1")) {
+    return /^1[2-9]\d{2}[2-9]\d{6}$/.test(digits);
+  }
+  return digits.length >= 7 && digits.length <= 15;
+}
+
 export const customerSchema = z.object({
   givenName: z.string().trim().min(1, "First name is required").max(60),
   familyName: z.string().trim().min(1, "Last name is required").max(60),
   email: z.string().trim().email("Valid email is required").max(254),
-  phone: z.string().trim().min(7, "Phone number is required").max(32),
+  phone: z
+    .string()
+    .trim()
+    .min(7, "Phone number is required")
+    .max(32)
+    .refine(isPlausiblePhone, "Please enter a valid phone number"),
 });
 export type CustomerInput = z.infer<typeof customerSchema>;
 
 export const createBookingRequestSchema = z.object({
+  operationId: z.string().uuid(),
   serviceKey: serviceKeySchema,
   startAt: z.string().datetime({ offset: true }),
   customer: customerSchema,
-  /** Single-use payment token from the Square Web Payments SDK */
-  sourceToken: z.string().min(1),
   note: z.string().trim().max(500).optional(),
 });
 export type CreateBookingRequest = z.infer<typeof createBookingRequestSchema>;
@@ -52,13 +65,14 @@ export interface BookingConfirmation {
   displayTime: string;
   timezone: string;
   durationMinutes: number;
-  amountPaid: { amount: number; currency: string };
+  amountDueAtVisit: { amount: number; currency: string };
 }
 
 export const apiErrorCodes = [
   "VALIDATION",
   "SERVICE_NOT_CONFIGURED",
   "SLOT_UNAVAILABLE",
+  "BOOKING_STATUS_UNKNOWN",
   "PAYMENT_DECLINED",
   "PAYMENT_FAILED",
   "BOOKING_FAILED",
@@ -68,7 +82,7 @@ export const apiErrorCodes = [
 export type ApiErrorCode = (typeof apiErrorCodes)[number];
 
 export interface ApiError {
-  error: { code: ApiErrorCode; message: string };
+  error: { code: ApiErrorCode; message: string; field?: keyof CustomerInput };
 }
 
 /** Public, non-secret Square client configuration for the Web Payments SDK. */

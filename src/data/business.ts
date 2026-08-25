@@ -3,7 +3,7 @@ export const business = {
   name: "Essentials Amora",
   practice: "Soluna Touch Therapy",
   tagline: "The pulse of the sun, the whisper of the moon",
-  phone: "(352) 234-6177",
+  phone: "+1 (352) 234-6177",
   phoneHref: "+13522346177",
   email: "ESSENTIALSAMORA@gmail.com",
   address: {
@@ -39,9 +39,11 @@ export const business = {
 } as const;
 
 /** Add verified profile/review URLs here; empty values render as coming soon. */
-export const externalLinks: Record<"instagram" | "facebook" | "googleReview", string> = {
+export const externalLinks: Record<"instagram" | "solunaInstagram" | "facebook" | "solunaFacebook" | "googleReview", string> = {
   instagram: "",
-  facebook: "",
+  solunaInstagram: "",
+  facebook: "https://www.facebook.com/essentialsamora",
+  solunaFacebook: "https://www.facebook.com/people/Soluna-Touch-Therapy/61587869194630/",
   googleReview: `https://search.google.com/local/writereview?placeid=${business.google.placeId}`,
 };
 

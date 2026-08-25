@@ -1,9 +1,30 @@
 stages:
+  - verify
   - mirror
+
+verify:
+  stage: verify
+  image: node:22-bookworm-slim
+  cache:
+    key:
+      files:
+        - package-lock.json
+    paths:
+      - .npm/
+  variables:
+    npm_config_cache: "$CI_PROJECT_DIR/.npm"
+  before_script:
+    - npm ci --prefer-offline
+  script:
+    - npm run check
+    - npm run lint -- --quiet
+    - npm test
+    - npm run build
 
 # GitHub Mirror (cranberriestudios/essentialsamora.com)
 mirror:github:
   stage: mirror
+  needs: ["verify"]
   image:
     name: alpine/git:latest
     entrypoint: [""]

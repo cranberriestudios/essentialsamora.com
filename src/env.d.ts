@@ -5,6 +5,8 @@ interface Env {
   SQUARE_ENVIRONMENT: string;
   SQUARE_API_VERSION: string;
   SQUARE_APPLICATION_ID: string;
+  SQUARE_APPLICATION_SECRET?: string;
+  SQUARE_MERCHANT_ID: string;
   SQUARE_LOCATION_ID: string;
   SQUARE_TEAM_MEMBER_ID: string;
   SQUARE_ACCESS_TOKEN?: string;
@@ -12,6 +14,7 @@ interface Env {
   SQUARE_WEBHOOK_URL?: string;
   PUBLIC_SITE_URL: string;
   BOOKING_TIMEZONE: string;
+  SQUARE_BOOKING_OAUTH: KVNamespace;
 }
 
 type Runtime = import("@astrojs/cloudflare").Runtime<Env>;

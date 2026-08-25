@@ -27,8 +27,9 @@ describe("booking contracts", () => {
     ).toBe(false);
   });
 
-  it("create booking requires a payment token and valid customer", () => {
+  it("create booking requires an operation id and valid customer", () => {
     const ok = createBookingRequestSchema.safeParse({
+      operationId: "9e781594-7e56-4ce0-930e-6df371fb0138",
       serviceKey: "deep-dive:120",
       startAt: "2026-09-01T14:00:00.000-04:00",
       customer: {
@@ -37,11 +38,10 @@ describe("booking contracts", () => {
         email: "j@example.com",
         phone: "3525550100",
       },
-      sourceToken: "cnon:token",
     });
     expect(ok.success).toBe(true);
 
-    const noToken = createBookingRequestSchema.safeParse({
+    const noOperationId = createBookingRequestSchema.safeParse({
       serviceKey: "deep-dive:120",
       startAt: "2026-09-01T14:00:00.000-04:00",
       customer: {
@@ -50,11 +50,11 @@ describe("booking contracts", () => {
         email: "j@example.com",
         phone: "3525550100",
       },
-      sourceToken: "",
     });
-    expect(noToken.success).toBe(false);
+    expect(noOperationId.success).toBe(false);
 
     const badEmail = createBookingRequestSchema.safeParse({
+      operationId: "9e781594-7e56-4ce0-930e-6df371fb0138",
       serviceKey: "deep-dive:120",
       startAt: "2026-09-01T14:00:00.000-04:00",
       customer: {
@@ -63,13 +63,26 @@ describe("booking contracts", () => {
         email: "not-an-email",
         phone: "3525550100",
       },
-      sourceToken: "x",
     });
     expect(badEmail.success).toBe(false);
+
+    const badPhone = createBookingRequestSchema.safeParse({
+      operationId: "9e781594-7e56-4ce0-930e-6df371fb0138",
+      serviceKey: "deep-dive:120",
+      startAt: "2026-09-01T14:00:00.000-04:00",
+      customer: {
+        givenName: "Joseph",
+        familyName: "Gettings",
+        email: "j@example.com",
+        phone: "1231231234",
+      },
+    });
+    expect(badPhone.success).toBe(false);
   });
 
   it("never accepts a browser-supplied amount", () => {
     const parsed = createBookingRequestSchema.parse({
+      operationId: "9e781594-7e56-4ce0-930e-6df371fb0138",
       serviceKey: "deep-dive:120",
       startAt: "2026-09-01T14:00:00.000-04:00",
       customer: {
@@ -78,7 +91,6 @@ describe("booking contracts", () => {
         email: "a@b.co",
         phone: "3525550100",
       },
-      sourceToken: "x",
       amount: 1, // must not survive the schema
     } as Record<string, unknown>);
     expect("amount" in parsed).toBe(false);

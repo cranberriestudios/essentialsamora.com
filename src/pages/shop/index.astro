@@ -1,9 +1,9 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import ProductCard from "../../components/site/ProductCard.astro";
-import ResponsiveImage from "../../components/site/ResponsiveImage.astro";
+import SocialIcon from "../../components/site/SocialIcon.astro";
 import { products } from "../../data/products";
-import { business } from "../../data/business";
+import { business, externalLinks } from "../../data/business";
 
 export const prerender = true;
 
@@ -29,15 +29,21 @@ const jsonld = {
   <section class="border-b border-amora-pink bg-[linear-gradient(110deg,#ffe8f4_0%,#fff3f8_58%,#faf6ef_100%)]">
     <div class="mx-auto max-w-6xl px-5 py-12 sm:py-16">
       <div class="mb-10 grid items-center gap-6 sm:grid-cols-[240px_minmax(0,1fr)] sm:gap-10">
-        <ResponsiveImage
-          src="/assets/img/brand/logo-dreamcatcher"
+        <img
+          src="/assets/brand/essentials-amora-mark.png"
           alt="Essentials Amora dreamcatcher logo"
-          class="mx-auto h-auto w-full max-w-56 mix-blend-multiply sm:max-w-none"
-          sizes="(min-width: 640px) 240px, 224px"
+          class="mx-auto h-52 w-full max-w-56 object-contain drop-shadow-[0_12px_20px_rgba(92,53,97,0.12)] sm:h-60 sm:max-w-none"
+          width="512"
+          height="512"
           loading="eager"
         />
         <div>
-          <p class="mb-2 text-xs font-semibold uppercase tracking-[0.22em] text-amora-leaf">Essentials Amora</p>
+          <div class="mb-2 flex flex-wrap items-center justify-between gap-3">
+            <p class="m-0 text-xs font-semibold uppercase tracking-[0.22em] text-amora-leaf">Essentials Amora</p>
+            <a href={externalLinks.facebook} target="_blank" rel="noreferrer" class="inline-flex items-center gap-1.5 text-sm font-semibold text-amora-leaf underline decoration-amora-line underline-offset-4 hover:text-amora-teal">
+              <SocialIcon network="facebook" /> Facebook
+            </a>
+          </div>
           <h1 class="font-display text-4xl sm:text-5xl m-0 mb-3">Handcrafted body care</h1>
           <p class="max-w-2xl text-lg text-amora-ink-soft m-0">
             Made in small batches from essential oils and nature's finest. Available at the studio at
@@ -46,7 +52,7 @@ const jsonld = {
         </div>
       </div>
       <div class="grid auto-rows-fr items-stretch gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {products.map((p) => <ProductCard product={p} />)}
+        {products.map((p) => <ProductCard product={p} headingLevel="h2" />)}
       </div>
     </div>
   </section>

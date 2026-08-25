@@ -1,11 +1,7 @@
 ---
 import { business, externalLinks, mapsDirectionsUrl } from "../../data/business";
+import SocialIcon from "./SocialIcon.astro";
 
-const connectLinks = [
-  { label: "Instagram", href: externalLinks.instagram },
-  { label: "Facebook", href: externalLinks.facebook },
-  { label: "Leave a Google review", href: externalLinks.googleReview },
-];
 const year = new Date().getFullYear();
 ---
 
@@ -18,14 +14,13 @@ const year = new Date().getFullYear();
           href={mapsDirectionsUrl}
           target="_blank"
           rel="noreferrer"
-          class="group inline-block rounded-lg text-[#eee7ef] no-underline hover:text-white"
-          aria-label="Get directions to Soluna Touch Therapy in Google Maps"
+          class="group flex flex-col items-start gap-1 rounded-lg text-[#eee7ef] no-underline hover:text-white lg:gap-4"
         >
-          {business.locationLine}<br />
-          <span class="underline decoration-[#7b657f] underline-offset-4 group-hover:decoration-amora-pink">{business.address.street}<br />
-          {business.address.city}, {business.address.region} {business.address.postalCode}</span>
-          <span class="mt-2 flex w-fit items-center gap-1.5 text-sm font-semibold text-amora-pink underline decoration-[#7b657f] underline-offset-4 group-hover:decoration-white">
-            Get directions <span aria-hidden="true">↗</span>
+          <span class="font-display text-lg text-white">{business.practice}</span>
+          <span class="text-sm text-[#c4b4c5]">{business.locationLine}</span>
+          <span class="font-semibold text-amora-pink underline decoration-[#7b657f] underline-offset-4 group-hover:decoration-white">
+            <span class="block">{business.address.street}</span>
+            <span class="block">{business.address.city}, {business.address.region} {business.address.postalCode}</span>
           </span>
         </a>
       </address>
@@ -34,7 +29,7 @@ const year = new Date().getFullYear();
       <h2 id="footer-contact" class="text-xs font-semibold tracking-[0.2em] uppercase text-amora-lavender mb-3">Contact</h2>
       <p class="leading-7">
         <a class="text-[#eee7ef] hover:text-amora-pink" href={`tel:${business.phoneHref}`}>{business.phone}</a><br />
-        <a class="text-[#eee7ef] underline decoration-[#7b657f] underline-offset-4 hover:text-amora-pink" href={`mailto:${business.email}`}>Email the studio</a>
+          <span class="mr-1 text-[#76c8ca]" aria-hidden="true">♥</span><a class="text-[#eee7ef] underline decoration-[#7b657f] underline-offset-4 hover:text-amora-pink" href={`mailto:${business.email}`}>Email the studio</a>
       </p>
       <p class="mt-3 border-l-2 border-amora-teal/80 pl-3 text-sm leading-6 text-[#c4b4c5]">
         <span class="font-semibold text-[#eee7ef]">{business.practitionerFullName}</span><br />
@@ -45,47 +40,50 @@ const year = new Date().getFullYear();
     <section aria-labelledby="footer-explore">
       <h2 id="footer-explore" class="text-xs font-semibold tracking-[0.2em] uppercase text-amora-lavender mb-3">Explore</h2>
       <nav aria-label="Footer">
-        <ul class="space-y-1.5">
-          <li><a class="text-[#eee7ef] hover:text-amora-pink" href="/shop/">Shop body care</a></li>
-          <li><a class="text-[#eee7ef] hover:text-amora-pink" href="/massage/">Soluna massage</a></li>
-          <li><a class="text-[#eee7ef] hover:text-amora-pink" href="/book/">Book an appointment</a></li>
-          <li><a class="text-[#eee7ef] hover:text-amora-pink" href="/about/">About Erika</a></li>
-          <li><a class="text-[#eee7ef] hover:text-amora-pink" href="/contact/">Contact</a></li>
+        <ul class="-mt-1 divide-y divide-[#403443]">
+          <li><a class="group flex items-center justify-between gap-3 py-2 font-display text-lg font-semibold text-[#eee7ef] hover:text-amora-pink lg:py-1.5" href="/shop/"><span>Shop body care</span><span class="font-body text-base text-[#76c8ca] transition-transform group-hover:translate-x-0.5" aria-hidden="true">→</span></a></li>
+          <li><a class="group flex items-center justify-between gap-3 py-2 font-display text-lg font-semibold text-[#eee7ef] hover:text-amora-pink lg:py-1.5" href="/massage/"><span>Soluna massage</span><span class="font-body text-base text-[#76c8ca] transition-transform group-hover:translate-x-0.5" aria-hidden="true">→</span></a></li>
+          <li><a class="group flex items-center justify-between gap-3 py-2 font-display text-lg font-semibold text-[#eee7ef] hover:text-amora-pink lg:py-1.5" href="/book/"><span>Book an appointment</span><span class="font-body text-base text-[#76c8ca] transition-transform group-hover:translate-x-0.5" aria-hidden="true">→</span></a></li>
+          <li><a class="group flex items-center justify-between gap-3 py-2 font-display text-lg font-semibold text-[#eee7ef] hover:text-amora-pink lg:py-1.5" href="/about/"><span>About Erika</span><span class="font-body text-base text-[#76c8ca] transition-transform group-hover:translate-x-0.5" aria-hidden="true">→</span></a></li>
         </ul>
       </nav>
     </section>
     <section aria-labelledby="footer-connect">
       <h2 id="footer-connect" class="text-xs font-semibold tracking-[0.2em] uppercase text-amora-lavender mb-3">Connect</h2>
-      <ul class="space-y-1.5">
-        {connectLinks.map((link) => (
-          <li>
-            {link.href ? (
-              <a class="text-[#eee7ef] hover:text-amora-pink" href={link.href} target="_blank" rel="noreferrer">{link.label}</a>
-            ) : (
-              <span class="flex items-center justify-between gap-3 text-[#8e7c90]" aria-disabled="true">
-                <span>{link.label}</span>
-                <span class="rounded-full border border-[#55465a] px-2 py-0.5 text-[0.65rem] uppercase tracking-wider">Soon</span>
-              </span>
-            )}
-          </li>
-        ))}
+      <ul class="space-y-2 lg:space-y-1">
+        <li><a class="inline-flex items-center gap-2 text-[#eee7ef] hover:text-amora-pink" href={externalLinks.facebook} target="_blank" rel="noreferrer"><SocialIcon network="facebook" /> Essentials Amora</a></li>
+        <li><a class="inline-flex items-center gap-2 text-[#eee7ef] hover:text-amora-pink" href={externalLinks.solunaFacebook} target="_blank" rel="noreferrer"><SocialIcon network="facebook" /> Soluna Touch Therapy</a></li>
+        <li>
+          {externalLinks.instagram ? (
+            <a class="inline-flex items-center gap-1.5 text-[#eee7ef] hover:text-amora-pink" href={externalLinks.instagram} target="_blank" rel="noreferrer"><SocialIcon network="instagram" /> Essentials Amora</a>
+          ) : (
+            <span class="flex items-center justify-between gap-3 text-[#8e7c90]" aria-disabled="true"><span class="inline-flex items-center gap-1.5"><SocialIcon network="instagram" /> Essentials Amora</span><span class="rounded-full border border-[#55465a] px-2 py-0.5 text-[0.65rem] uppercase tracking-wider">Soon</span></span>
+          )}
+        </li>
+        <li>
+          {externalLinks.solunaInstagram ? (
+            <a class="inline-flex items-center gap-1.5 text-[#eee7ef] hover:text-amora-pink" href={externalLinks.solunaInstagram} target="_blank" rel="noreferrer"><SocialIcon network="instagram" /> Soluna Touch Therapy</a>
+          ) : (
+            <span class="flex items-center justify-between gap-3 text-[#8e7c90]" aria-disabled="true"><span class="inline-flex items-center gap-1.5"><SocialIcon network="instagram" /> Soluna Touch Therapy</span><span class="rounded-full border border-[#55465a] px-2 py-0.5 text-[0.65rem] uppercase tracking-wider">Soon</span></span>
+          )}
+        </li>
+        <li><a class="inline-flex items-center gap-2 text-[#eee7ef] hover:text-amora-pink" href={externalLinks.googleReview} target="_blank" rel="noreferrer"><SocialIcon network="google" /> Leave a review</a></li>
       </ul>
-      <p class="mt-3 text-xs leading-5 text-[#8e7c90]">Verified social links will appear here when available.</p>
     </section>
   </div>
   <div class="border-t border-[#403443]">
     <div class="mx-auto flex max-w-6xl flex-col items-center gap-4 px-5 py-5 text-center text-sm sm:flex-row sm:justify-between sm:text-left">
-      <nav class="sm:order-2" aria-label="Legal">
-        <ul class="m-0 flex list-none flex-wrap justify-center gap-x-3 gap-y-1 p-0 text-xs sm:justify-end">
-          <li><a class="text-[#c4b4c5] hover:text-amora-pink" href="/terms/">Terms</a></li>
-          <li aria-hidden="true" class="text-[#655369]">|</li>
-          <li><a class="text-[#c4b4c5] hover:text-amora-pink" href="/privacy/">Privacy</a></li>
-          <li aria-hidden="true" class="text-[#655369]">|</li>
-          <li><a class="text-[#c4b4c5] hover:text-amora-pink" href="/policies/">Booking Policies</a></li>
-          <li aria-hidden="true" class="text-[#655369]">|</li>
-          <li><a class="text-[#c4b4c5] hover:text-amora-pink" href="/shipping-returns/">Shipping &amp; Returns</a></li>
-          <li aria-hidden="true" class="text-[#655369]">|</li>
-          <li><a class="text-[#c4b4c5] hover:text-amora-pink" href="/contact/">Contact</a></li>
+      <nav class="w-full min-w-0 sm:order-2 sm:w-auto" aria-label="Legal">
+        <ul class="m-0 flex list-none flex-wrap items-center justify-center gap-x-3 gap-y-2 p-0 text-xs sm:justify-end">
+          <li><a class="whitespace-nowrap text-[#c4b4c5] hover:text-amora-pink" href="/terms/">Terms</a></li>
+          <li aria-hidden="true" class="hidden text-[#655369] sm:block">|</li>
+          <li><a class="whitespace-nowrap text-[#c4b4c5] hover:text-amora-pink" href="/privacy/">Privacy</a></li>
+          <li aria-hidden="true" class="hidden text-[#655369] sm:block">|</li>
+          <li><a class="whitespace-nowrap text-[#c4b4c5] hover:text-amora-pink" href="/policies/">Booking Policies</a></li>
+          <li aria-hidden="true" class="hidden text-[#655369] sm:block">|</li>
+          <li><a class="whitespace-nowrap text-[#c4b4c5] hover:text-amora-pink" href="/shipping-returns/">Shipping &amp; Returns</a></li>
+          <li aria-hidden="true" class="hidden text-[#655369] sm:block">|</li>
+          <li><a class="whitespace-nowrap text-[#c4b4c5] hover:text-amora-pink" href="/contact/"><span class="mr-1 text-[#76c8ca]" aria-hidden="true">♥</span>Contact</a></li>
         </ul>
       </nav>
       <p class="m-0 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1 text-xs text-[#c4b4c5] sm:order-1 sm:justify-start">

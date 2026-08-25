@@ -11,6 +11,7 @@ export const prerender = true;
   nav="contact"
 >
   <section class="mx-auto max-w-3xl px-5 py-12 sm:py-16">
+    <p class="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.22em] text-amora-leaf"><span class="text-amora-teal" aria-hidden="true">♥</span>Get in touch</p>
     <h1 class="font-display text-4xl sm:text-5xl m-0 mb-3">Contact</h1>
     <p class="text-lg text-amora-ink-soft m-0 mb-10">
       Questions about a session or a product? Reach out, or book online in two minutes.
@@ -30,7 +31,7 @@ export const prerender = true;
       <section class="rounded-[var(--radius-card)] border border-amora-line bg-amora-card p-6 sm:col-span-2" aria-labelledby="c-visit">
         <div class="grid items-stretch gap-6 md:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
           <div class="flex flex-col justify-center">
-            <h2 id="c-visit" class="font-display text-2xl m-0 mb-3">Visit the studio</h2>
+            <h2 id="c-visit" class="flex items-center gap-2 font-display text-2xl m-0 mb-3"><span class="text-base text-amora-teal" aria-hidden="true">♥</span>Visit the studio</h2>
             <address class="not-italic m-0 leading-7">
               <a
                 href={mapsUrl}
@@ -39,8 +40,8 @@ export const prerender = true;
                 class="group inline-block rounded-lg text-amora-ink no-underline"
                 aria-label="Open Soluna Touch Therapy address in Google Maps"
               >
-                {business.practice}<br />
-                {business.locationLine}<br />
+                <span class="font-semibold">{business.practice}</span><br />
+                <span class="text-sm text-amora-ink-soft">{business.locationLine}</span><br />
                 <span class="underline decoration-amora-line underline-offset-4 group-hover:decoration-amora-terra">{business.address.street}<br />
                 {business.address.city}, {business.address.region} {business.address.postalCode}</span>
               </a>

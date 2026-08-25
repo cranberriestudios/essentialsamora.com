@@ -7,7 +7,7 @@ export const prerender = true;
 
 <BaseLayout
   title="Booking Policies | Essentials Amora | Gainesville, FL"
-  description="Booking, cancellation, rescheduling, deposit and no-show policies for Essentials Amora massage appointments in Gainesville, FL."
+  description="Booking, payment, cancellation, and rescheduling policies for Essentials Amora massage appointments in Gainesville, FL."
   nav="contact"
 >
   <section class="mx-auto max-w-3xl px-5 py-12 sm:py-16">
@@ -26,16 +26,16 @@ export const prerender = true;
           <li>Appointments may be booked up to one month in advance.</li>
           <li>Availability shown online comes live from our appointment system. The time you select is the time you get.</li>
           <li>All session times are shown in Eastern Time ({business.bookingTimezone}).</li>
-          <li>First visit? Promo code{" "}<strong class="text-amora-terra-deep">{business.promoCode}</strong>{" "}gives {business.promoNote}.</li>
+          <li class="flex items-start gap-2 italic"><span class="mt-0.5 text-xs font-bold text-amora-teal" aria-hidden="true">♥</span><span>First visit? Promo code{" "}<code class="rounded bg-amora-ink px-2 py-0.5 font-mono text-[0.82em] font-bold not-italic tracking-wider text-amora-cream">{business.promoCode}</code>{" "}gives {business.promoNote}.</span></li>
         </ul>
       </section>
 
       <section aria-labelledby="p-payment">
-        <h2 id="p-payment" class="font-display text-2xl m-0 mb-3">Payment &amp; deposits</h2>
+        <h2 id="p-payment" class="font-display text-2xl m-0 mb-3">Payment</h2>
         <ul class="list-disc pl-5 space-y-2 text-amora-ink-soft">
-          <li>Sessions booked online are prepaid securely at booking.</li>
-          <li>Your card is authorized first and only charged once your appointment is confirmed. If the time disappears, the hold is released.</li>
-          <li>Card details are encrypted by Square and never touch our servers.</li>
+          <li>Sessions booked online are paid for in person at the studio.</li>
+          <li>No card details or appointment deposit are collected through the online booking form.</li>
+          <li class="italic">Mention promo code <code class="rounded bg-amora-ink px-2 py-0.5 font-mono text-[0.82em] font-bold not-italic tracking-wider text-amora-cream">{business.promoCode}</code> at your first visit so Erika can apply {business.promoNote}.</li>
         </ul>
       </section>
 
@@ -43,8 +43,7 @@ export const prerender = true;
         <h2 id="p-cancel" class="font-display text-2xl m-0 mb-3">Cancellations &amp; rescheduling</h2>
         <ul class="list-disc pl-5 space-y-2 text-amora-ink-soft">
           <li>A minimum of 24 hours' notice is required to cancel or reschedule.</li>
-          <li>Cancellations made with less than 24 hours' notice forfeit the deposit.</li>
-          <li>Same-day cancellations and no-shows are non-refundable.</li>
+          <li>For changes within 24 hours of your appointment, contact Erika directly.</li>
           <li>Rescheduling is free when requested more than 24 hours in advance.</li>
         </ul>
       </section>

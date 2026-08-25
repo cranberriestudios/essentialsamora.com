@@ -9,7 +9,7 @@ import "@fontsource/inter/800.css";
 import "../styles/global.css";
 import Header from "../components/site/Header.astro";
 import Footer from "../components/site/Footer.astro";
-import { business, mapsUrl } from "../data/business";
+import { business, externalLinks, mapsUrl } from "../data/business";
 
 interface Props {
   title: string;
@@ -19,6 +19,8 @@ interface Props {
   ogType?: string;
   socialImage?: string;
   socialImageAlt?: string;
+  socialImageWidth?: number;
+  socialImageHeight?: number;
   noindex?: boolean;
 }
 
@@ -28,8 +30,10 @@ const {
   nav = "home",
   jsonld,
   ogType = "website",
-  socialImage = "/assets/img/share/essentials-amora.jpg",
-  socialImageAlt = "Essentials Amora botanical body care and Soluna Touch Therapy in Gainesville, Florida",
+  socialImage = "/assets/img/share/essentials-amora-home-v2.jpg",
+  socialImageAlt = "Essentials Amora homepage featuring Erika and the handcrafted body care collection",
+  socialImageWidth = 1200,
+  socialImageHeight = 630,
   noindex = false,
 } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
@@ -58,7 +62,9 @@ const brand = {
   slogan: business.tagline,
   url: "https://www.essentialsamora.com/",
   logo: "https://www.essentialsamora.com/assets/img/brand/logo-dreamcatcher-1280w.jpg",
+  image: "https://www.essentialsamora.com/assets/img/share/essentials-amora-home-v2.jpg",
   founder: { "@id": "https://www.essentialsamora.com/#erika" },
+  sameAs: [externalLinks.facebook],
 };
 
 const localBusiness = {
@@ -69,7 +75,7 @@ const localBusiness = {
   alternateName: `${business.name} - ${business.practice}`,
   slogan: business.tagline,
   url: "https://www.essentialsamora.com/",
-  image: "https://www.essentialsamora.com/assets/img/services/treatment-room-1280w.jpg",
+  image: "https://www.essentialsamora.com/assets/img/share/essentials-amora-home-v2.jpg",
   telephone: business.phone,
   email: business.email,
   priceRange: "$$",
@@ -81,7 +87,7 @@ const localBusiness = {
   parentOrganization: { "@id": "https://www.essentialsamora.com/#organization" },
   founder: { "@id": "https://www.essentialsamora.com/#erika" },
   hasMap: mapsUrl,
-  sameAs: [mapsUrl],
+  sameAs: [mapsUrl, externalLinks.solunaFacebook],
   geo: {
     "@type": "GeoCoordinates",
     latitude: business.google.latitude,
@@ -119,8 +125,8 @@ const schemas = [brand, localBusiness, practitioner, ...(Array.isArray(jsonld) ?
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={socialImageUrl} />
     <meta property="og:image:secure_url" content={socialImageUrl} />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
+    <meta property="og:image:width" content={String(socialImageWidth)} />
+    <meta property="og:image:height" content={String(socialImageHeight)} />
     <meta property="og:image:alt" content={socialImageAlt} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />

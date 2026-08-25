@@ -1,7 +1,8 @@
 import type { APIRoute } from "astro";
 import { availabilityRequestSchema, type AvailabilityResponse } from "../../../lib/contracts/booking";
-import { readEnv } from "../../../lib/server/env";
-import { searchAvailability, SquareApiError } from "../../../lib/server/square";
+import { ConfigurationError, readEnv } from "../../../lib/server/env";
+import { getBusinessBookingStatus, searchAvailability, SquareApiError } from "../../../lib/server/square";
+import { hasBookingAuthorization } from "../../../lib/server/square-oauth";
 import {
   resolveVariationId,
   ServiceNotConfiguredError,
@@ -21,10 +22,11 @@ function jsonError(code: string, message: string, status: number) {
  */
 export const POST: APIRoute = async ({ request }) => {
   const { env: workerEnv } = await import("cloudflare:workers");
+  const runtime = workerEnv as unknown as Env;
 
   let env;
   try {
-    env = readEnv(workerEnv as unknown as Record<string, unknown>);
+    env = readEnv(runtime as unknown as Record<string, unknown>);
   } catch {
     return jsonError("CONFIGURATION", "Online booking is temporarily unavailable.", 503);
   }
@@ -60,6 +62,13 @@ export const POST: APIRoute = async ({ request }) => {
   nextDay.setDate(nextDay.getDate() + 1);
 
   try {
+    const bookingStatus = await getBusinessBookingStatus(env);
+    if (!bookingStatus.bookingEnabled) {
+      return jsonError("BOOKING_NOT_ENABLED", "Online booking is temporarily unavailable.", 503);
+    }
+    if (!(await hasBookingAuthorization(env, runtime.SQUARE_BOOKING_OAUTH))) {
+      return jsonError("BOOKING_NOT_ENABLED", "Online booking is temporarily unavailable.", 503);
+    }
     const result = await searchAvailability({
       env,
       serviceVariationId: variationId,
@@ -92,6 +101,9 @@ export const POST: APIRoute = async ({ request }) => {
     };
     return Response.json(response);
   } catch (err) {
+    if (err instanceof ConfigurationError) {
+      return jsonError("BOOKING_NOT_ENABLED", "Online booking is temporarily unavailable.", 503);
+    }
     if (err instanceof SquareApiError) {
       return jsonError("SQUARE_UNAVAILABLE", "Could not check availability. Please try again.", 502);
     }

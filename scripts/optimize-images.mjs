@@ -43,7 +43,8 @@ let total = 0;
 for (const file of files) {
   const rel = relative(ORIGINALS, file);
   const dirRel = join(rel, "..");
-  const stem = basename(file, extname(file));
+  const sourceStem = basename(file, extname(file));
+  const stem = rel.replaceAll("\\", "/") === "products/bengal-butter.jpg" ? "bengal-butter-v2" : sourceStem;
   const outDir = join(OUT, dirRel);
   mkdirSync(outDir, { recursive: true });
 
@@ -81,6 +82,38 @@ async function transparentLogo(size) {
   return sharp(rgb).joinChannel(alpha).png().toBuffer();
 }
 
+async function transparentRaster(source, width) {
+  const resized = sharp(source).resize({ width, withoutEnlargement: true });
+  const rgb = await resized.clone().removeAlpha().png().toBuffer();
+  const alpha = await resized.clone().greyscale().threshold(250).negate().blur(0.3).png().toBuffer();
+  return sharp(rgb)
+    .joinChannel(alpha)
+    .trim({ background: { r: 0, g: 0, b: 0, alpha: 0 }, threshold: 4 })
+    .png()
+    .toBuffer();
+}
+
+const publicBrandDir = join(ROOT, "public", "assets", "brand");
+mkdirSync(publicBrandDir, { recursive: true });
+await sharp(await transparentLogo(512)).png().toFile(join(publicBrandDir, "essentials-amora-mark.png"));
+const solunaSource = join(ORIGINALS, "brand", "soluna-touch-therapy-logo.jpg");
+await sharp(await transparentRaster(solunaSource, 900))
+  .png()
+  .toFile(join(publicBrandDir, "soluna-touch-therapy-logo.png"));
+const solunaMarkSource = await sharp(solunaSource)
+  .extract({ left: 70, top: 160, width: 810, height: 727 })
+  .png()
+  .toBuffer();
+const solunaMarkCorners = Buffer.from(`
+  <svg width="640" height="574" xmlns="http://www.w3.org/2000/svg">
+    <path d="M0 0h150L85 92 0 116Z M514 0h126v116l-83-24Z" fill="white"/>
+  </svg>
+`);
+await sharp(await transparentRaster(solunaMarkSource, 640))
+  .composite([{ input: solunaMarkCorners, blend: "dest-out" }])
+  .png()
+  .toFile(join(publicBrandDir, "soluna-mark-v2.png"));
+
 const heartSvg = Buffer.from(`
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
     <path d="M16 28.2 4.7 17.5C-1.4 11.7 2.7 3.8 9.3 3.8c3.1 0 5.4 1.8 6.7 4 1.3-2.2 3.6-4 6.7-4 6.6 0 10.7 7.9 4.6 13.7L16 28.2Z" fill="#18a9b8" stroke="#174f55" stroke-width="1.5" stroke-linejoin="round"/>
@@ -91,30 +124,9 @@ await sharp(heartSvg).resize(180, 180).png().toFile(join(ROOT, "public", "apple-
 
 const shareDir = join(OUT, "share");
 mkdirSync(shareDir, { recursive: true });
-const shareOverlay = Buffer.from(`
-  <svg width="1200" height="630" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-      <linearGradient id="shade" x1="0" x2="1">
-        <stop offset="0" stop-color="#241712" stop-opacity="0.94"/>
-        <stop offset="0.62" stop-color="#241712" stop-opacity="0.55"/>
-        <stop offset="1" stop-color="#241712" stop-opacity="0.18"/>
-      </linearGradient>
-    </defs>
-    <rect width="1200" height="630" fill="url(#shade)"/>
-    <text x="78" y="230" fill="#f7f0e8" font-family="Georgia, serif" font-size="76" font-weight="600">Essentials Amora</text>
-    <text x="82" y="304" fill="#e8a13c" font-family="Arial, sans-serif" font-size="30" font-weight="700" letter-spacing="2">BOTANICAL BODY CARE &amp; MASSAGE</text>
-    <text x="82" y="365" fill="#e8ddd2" font-family="Arial, sans-serif" font-size="28">Gainesville, Florida</text>
-    <rect x="82" y="407" width="128" height="5" rx="2.5" fill="#b0562f"/>
-  </svg>
-`);
-const shareLogo = await transparentLogo(150);
-await sharp(join(ORIGINALS, "services", "treatment-room.png"))
+await sharp(join(ROOT, "media", "social", "homepage-share.png"))
   .resize(1200, 630, { fit: "cover", position: "centre" })
-  .composite([
-    { input: shareOverlay, top: 0, left: 0 },
-    { input: shareLogo, top: 420, left: 970 },
-  ])
   .jpeg({ quality: 88, mozjpeg: true })
-  .toFile(join(shareDir, "essentials-amora.jpg"));
+  .toFile(join(shareDir, "essentials-amora-home-v2.jpg"));
 
-console.log("Generated favicon, Apple touch icon, and 1200x630 social preview.");
+console.log("Generated transparent and cropped brand marks, favicon, Apple touch icon, and 1200x630 social preview.");

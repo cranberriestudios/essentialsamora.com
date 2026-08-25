@@ -11,6 +11,8 @@
     "check": "astro check && tsc --noEmit",
     "images": "node scripts/optimize-images.mjs",
     "qrcodes": "node scripts/generate-qrcodes.mjs",
+    "media-manifest": "node scripts/generate-media-manifest.mjs",
+    "assets": "npm run images && npm run qrcodes && npm run media-manifest",
     "test": "vitest run",
     "test:e2e": "playwright test",
     "lint": "eslint .",
@@ -32,11 +34,13 @@
     "zod": "^4.4.3"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.62.1",
     "@types/node": "^26.2.0",
     "eslint": "^10.9.0",
     "eslint-plugin-astro": "^1.7.0",
     "eslint-plugin-vue": "^10.10.0",
+    "globals": "^17.11.0",
     "jsqr": "^1.4.0",
     "prettier": "^3.9.6",
     "prettier-plugin-astro": "^0.14.1",
@@ -44,6 +48,7 @@
     "qrcode": "^1.5.4",
     "sharp": "^0.35.3",
     "typescript": "^6.0.3",
+    "typescript-eslint": "^8.68.0",
     "vitest": "^4.1.11",
     "wrangler": "^4.125.0"
   }

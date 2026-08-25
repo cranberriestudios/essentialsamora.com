@@ -13,7 +13,6 @@ describe("square service map", () => {
         "deep-dive:120",
         "deep-tissue-swedish-massage:120",
         "deep-tissue-swedish-massage:60",
-        "deep-tissue-swedish-massage:90",
         "fragrant-flow-aromatherapy:60",
         "herbal-throw:60",
         "luminous-glow-red-light-therapy:60",
@@ -21,11 +20,9 @@ describe("square service map", () => {
     );
   });
 
-  it("fails closed before Square IDs are populated", () => {
-    // Until the Square inventory step fills real IDs, booking must refuse
-    // rather than fabricate a catalog reference.
-    if (!isConfiguredKey("herbal-throw:60")) {
-      expect(() => resolveVariationId("herbal-throw:60")).toThrow(ServiceNotConfiguredError);
-    }
+  it("rejects unknown service keys", () => {
+    const unknown = "unknown-service:60" as never;
+    expect(isConfiguredKey(unknown)).toBe(false);
+    expect(() => resolveVariationId(unknown)).toThrow(ServiceNotConfiguredError);
   });
 });
