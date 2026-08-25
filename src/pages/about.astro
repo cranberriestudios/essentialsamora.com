@@ -1,7 +1,7 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import CtaBand from "../components/site/CtaBand.astro";
 import ResponsiveImage from "../components/site/ResponsiveImage.astro";
+import SolunaLogo from "../components/site/SolunaLogo.astro";
 import { business } from "../data/business";
 
 export const prerender = true;
@@ -12,21 +12,33 @@ export const prerender = true;
   description="Meet Erika, licensed massage therapist (FL LMT MA106822) and creator of Essentials Amora — hands-on healing and handcrafted botanical body care in Gainesville, FL."
   nav="about"
 >
-  <section class="mx-auto max-w-5xl px-5 py-12 sm:py-16">
-    <div class="grid items-start gap-10 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-      <figure class="m-0">
+  <section class="border-b border-amora-pink bg-[linear-gradient(135deg,#fff3f8_0%,#faf6ef_48%,#f2e7f3_100%)]">
+    <div class="mx-auto grid max-w-6xl items-center gap-9 px-5 py-12 md:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] sm:py-16 lg:gap-14">
+      <div>
+        <p class="mb-3 text-xs font-semibold uppercase tracking-[0.24em] text-amora-leaf">The maker behind both practices</p>
+        <h1 class="font-display text-5xl sm:text-6xl m-0 mb-5 leading-none">Meet Erika</h1>
+        <p class="m-0 max-w-xl text-xl leading-relaxed text-amora-ink-soft">
+          Botanical body care and restorative touch, shaped by curiosity, craft, and a belief that
+          feeling cared for should be part of everyday life.
+        </p>
+        <div class="mt-7 flex flex-wrap gap-3">
+          <a href="/shop/" class="rounded-full bg-amora-terra px-6 py-3 font-semibold text-white no-underline transition-colors hover:bg-amora-terra-deep">Explore body care</a>
+          <a href="/book/" class="rounded-full border border-amora-terra px-6 py-3 font-semibold text-amora-terra-deep no-underline transition-colors hover:bg-amora-terra hover:text-white">Book with Erika</a>
+        </div>
+      </div>
+      <figure class="m-0 md:order-last">
         <ResponsiveImage
           src="/assets/img/erika/erika-portrait"
           alt="Erika, owner and creator of Essentials Amora, holding a fresh blossom in a sunlit grove"
-          class="w-full rounded-[var(--radius-card)] border border-amora-line object-cover aspect-[4/5] shadow-md"
-          sizes="(min-width: 768px) 40vw, 100vw"
+          class="mx-auto w-full max-w-lg rounded-[var(--radius-card)] border border-amora-lavender/40 object-cover aspect-[4/5] shadow-md"
+          sizes="(min-width: 768px) 45vw, 100vw"
           loading="eager"
           fetchpriority="high"
         />
-        <figcaption class="mt-3 flex items-center gap-2 text-sm text-amora-ink-soft">
+        <figcaption class="mt-3 flex items-center justify-center gap-2 text-sm text-amora-ink-soft md:justify-start">
           <img
             src="/assets/img/brand/logo-dreamcatcher-1280w.jpg"
-            alt="Essentials Amora dreamcatcher logo"
+            alt=""
             class="h-8 w-8 rounded-full border border-amora-line object-cover"
             loading="lazy"
             decoding="async"
@@ -34,10 +46,26 @@ export const prerender = true;
           <span>“Popping up since {business.since}”</span>
         </figcaption>
       </figure>
+    </div>
+  </section>
 
-      <div>
-        <h1 class="font-display text-4xl sm:text-5xl m-0 mb-6">About Erika</h1>
-        <div class="space-y-5 text-lg text-amora-ink-soft leading-relaxed">
+  <section class="mx-auto max-w-6xl px-5 py-12 sm:py-16" aria-label="Erika's story">
+    <div class="grid gap-6 lg:grid-cols-2">
+      <article class="rounded-[var(--radius-card)] border border-amora-pink bg-[#fff3f8] p-6 shadow-sm sm:p-8">
+        <div class="mb-5 flex items-center gap-4">
+          <img
+            src="/assets/img/brand/logo-dreamcatcher-1280w.jpg"
+            alt="Essentials Amora dreamcatcher logo"
+            class="h-auto w-20 shrink-0 object-contain mix-blend-multiply"
+            loading="lazy"
+            decoding="async"
+          />
+          <div>
+            <p class="m-0 text-xs font-semibold uppercase tracking-[0.2em] text-amora-leaf">Essentials Amora</p>
+            <h2 class="font-display text-3xl m-0">Where it began</h2>
+          </div>
+        </div>
+        <div class="text-lg leading-relaxed text-amora-ink-soft">
           <p>
             From the childhood wonder of mixing backyard “medicines and food” to discovering that such
             magic is truly possible, Essentials Amora was born. Rooted in aromatherapy training and a
@@ -45,15 +73,31 @@ export const prerender = true;
             Traveling, trading, and sharing knowledge became not just a practice, but a way of life —
             and may it remain simply so, for all.
           </p>
-          <p>
+        </div>
+      </article>
+
+      <article class="rounded-[var(--radius-card)] border border-amora-lavender/50 bg-[#f6edf7] p-6 shadow-sm sm:p-8">
+        <div class="mb-5 flex items-center gap-4">
+          <SolunaLogo class="max-w-32" />
+          <div>
+            <p class="m-0 text-xs font-semibold uppercase tracking-[0.2em] text-[#785e7b]">Soluna Touch Therapy</p>
+            <h2 class="font-display text-3xl m-0">Care in practice</h2>
+          </div>
+        </div>
+        <div class="text-lg leading-relaxed text-amora-ink-soft">
+          <p class="m-0">
             Today, {business.practitioner} offers hands-on healing in Gainesville, FL — deep Swedish
             tissue massage with trigger point (knot-releasing) therapy and polarity techniques, using
             her own handcrafted products made from essential oils and nature's finest. Designed to
             melt stress, ease pain, and elevate your energy.
           </p>
         </div>
+      </article>
+    </div>
 
-        <dl class="mt-10 grid grid-cols-[10rem_1fr] gap-y-3 text-sm border-t border-amora-line pt-8">
+    <div class="mt-8 rounded-[var(--radius-card)] border border-amora-line bg-amora-card p-6 shadow-sm sm:p-8">
+      <p class="m-0 mb-5 text-xs font-semibold uppercase tracking-[0.2em] text-amora-teal">Practice details</p>
+      <dl class="m-0 grid gap-x-8 gap-y-4 text-sm sm:grid-cols-[9rem_1fr_7rem_1fr]">
           <dt class="font-semibold text-amora-ink">Practitioner</dt>
           <dd class="m-0">{business.practitionerFullName} — {business.licenseTitle}</dd>
           <dt class="font-semibold text-amora-ink">Practice</dt>
@@ -64,9 +108,7 @@ export const prerender = true;
           <dd class="m-0">{business.locationLine}, {business.address.street}, {business.address.city}, {business.address.region}</dd>
           <dt class="font-semibold text-amora-ink">Since</dt>
           <dd class="m-0">Popping up since {business.since}</dd>
-        </dl>
-      </div>
+      </dl>
     </div>
   </section>
-  <CtaBand heading="Come experience it" />
 </BaseLayout>

@@ -102,7 +102,7 @@ onBeforeUnmount(() => {
   <button
     type="button"
     :disabled="disabled"
-    class="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-amora-terra px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-amora-terra-deep disabled:cursor-not-allowed disabled:bg-amora-line disabled:text-amora-ink-soft"
+    class="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-amora-terra px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-amora-terra-deep disabled:cursor-not-allowed disabled:bg-amora-teal/15 disabled:text-amora-leaf disabled:ring-1 disabled:ring-inset disabled:ring-amora-teal/35"
     :class="compact ? 'px-4 py-2' : ''"
     @click.stop="add"
   >

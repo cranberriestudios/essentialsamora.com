@@ -2,7 +2,6 @@
 import type { Service } from "../../data/services";
 import { business } from "../../data/business";
 import PolicyBlock from "./PolicyBlock.astro";
-import CtaBand from "./CtaBand.astro";
 import ResponsiveImage from "./ResponsiveImage.astro";
 
 interface Props {
@@ -60,5 +59,4 @@ const { service } = Astro.props;
     <PolicyBlock />
   </div>
 
-  <CtaBand heading={`Book ${service.shortName}`} body="Pick your date and time — real availability, confirmed instantly." />
 </article>

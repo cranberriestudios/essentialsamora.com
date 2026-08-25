@@ -2,7 +2,6 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import ServiceCard from "../components/site/ServiceCard.astro";
 import ProductCard from "../components/site/ProductCard.astro";
-import CtaBand from "../components/site/CtaBand.astro";
 import ResponsiveImage from "../components/site/ResponsiveImage.astro";
 import SolunaLogo from "../components/site/SolunaLogo.astro";
 import { services } from "../data/services";
@@ -20,7 +19,7 @@ export const prerender = true;
   <section class="border-b border-amora-line bg-gradient-to-br from-amora-cream via-amora-cream to-amora-cream-deep">
     <div class="mx-auto grid max-w-6xl items-center gap-8 px-5 py-9 sm:gap-10 sm:py-16 lg:grid-cols-2 lg:py-20">
       <div class="text-center lg:text-left">
-        <p class="mb-3 text-xs font-semibold tracking-[0.28em] uppercase text-amora-terra-deep">
+        <p class="mb-3 text-xs font-semibold tracking-[0.28em] uppercase text-amora-leaf">
           Meet the maker · Gainesville, Florida
         </p>
         <h1 class="m-0 mb-4 font-display text-4xl leading-[0.9] min-[380px]:text-5xl sm:mb-5 sm:text-6xl">
@@ -48,52 +47,48 @@ export const prerender = true;
     </div>
   </section>
 
-  <figure class="relative m-0 h-44 overflow-hidden border-b border-amora-line sm:h-56 lg:h-72">
-    <ResponsiveImage
-      src="/assets/img/services/studio-panorama"
-      alt="A wide view of the plant-filled Soluna Touch Therapy studio"
-      class="h-full w-full object-cover object-center"
-      sizes="100vw"
-    />
-    <figcaption class="absolute right-4 bottom-3 rounded-full bg-amora-ink/80 px-3 py-1.5 text-xs font-semibold tracking-wide text-white backdrop-blur-sm sm:right-6 sm:bottom-5">
-      Inside the Soluna studio
-    </figcaption>
-  </figure>
-
-  <section class="mx-auto max-w-6xl px-5 py-11 sm:py-14" aria-labelledby="shop-h">
-    <div class="mb-8 max-w-2xl">
-      <p class="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.22em] text-amora-terra-deep"><span class="text-[#18a9b8]" aria-hidden="true">♥</span>The original Essentials Amora collection</p>
-      <h2 id="shop-h" class="font-display text-3xl sm:text-4xl m-0 mb-2">Handcrafted body care</h2>
-      <p class="text-amora-ink-soft m-0">
-        Small-batch butters and oils made with essential oils and nature's finest, created to bring
-        everyday ritual and relief home.
-      </p>
+  <section class="border-y border-amora-pink bg-[linear-gradient(110deg,#ffe8f4_0%,#fff3f8_58%,#faf6ef_100%)]" aria-labelledby="shop-h">
+    <div class="mx-auto max-w-6xl px-5 py-11 sm:py-14">
+      <div class="mb-8 max-w-2xl">
+        <p class="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.22em] text-amora-leaf"><span class="text-amora-teal" aria-hidden="true">♥</span>The original Essentials Amora collection</p>
+        <h2 id="shop-h" class="font-display text-3xl sm:text-4xl m-0 mb-2">Handcrafted body care</h2>
+        <p class="text-amora-ink-soft m-0">
+          Small-batch butters and oils made with essential oils and nature's finest, created to bring
+          everyday ritual and relief home.
+        </p>
+      </div>
+      <div class="grid auto-rows-fr items-stretch gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {products.map((p) => <ProductCard product={p} />)}
+      </div>
+      <p class="mt-7"><a href="/shop/" class="font-semibold text-amora-terra-deep underline decoration-amora-line underline-offset-4 hover:decoration-amora-terra">Explore the full body-care collection</a></p>
     </div>
-    <div class="grid auto-rows-fr items-stretch gap-5 sm:grid-cols-2 lg:grid-cols-3">
-      {products.map((p) => <ProductCard product={p} />)}
-    </div>
-    <p class="mt-7"><a href="/shop/" class="font-semibold text-amora-terra-deep underline decoration-amora-line underline-offset-4 hover:decoration-amora-terra">Explore the full body-care collection</a></p>
   </section>
 
-  <section class="border-y border-amora-line bg-amora-cream-deep" aria-labelledby="soluna-intro-h">
-    <div class="mx-auto grid max-w-6xl items-center gap-8 px-5 py-11 sm:py-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
-      <ResponsiveImage
-        src="/assets/img/services/treatment-room"
-        alt="The Soluna Touch Therapy treatment room with houseplants, a glowing salt lamp, and a massage table"
-        class="w-full aspect-[4/3] rounded-[var(--radius-card)] border border-amora-line object-cover shadow-md"
-        sizes="(min-width: 1024px) 50vw, 100vw"
-      />
-      <div>
-        <SolunaLogo class="mb-4 max-w-44" />
-        <p class="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.22em] text-amora-terra-deep"><span class="text-[#18a9b8]" aria-hidden="true">♥</span>From body care to hands-on care</p>
-        <h2 id="soluna-intro-h" class="font-display text-3xl sm:text-4xl m-0 mb-4">Soluna Touch Therapy</h2>
-        <p class="m-0 leading-relaxed text-amora-ink-soft">
-          {business.tagline}. Erika brings the botanicals and intention behind Essentials Amora into
-          tailored massage sessions that balance therapeutic work with restorative calm.
-        </p>
-        <div class="mt-6 flex gap-3 flex-wrap">
-          <a href="/book/" class="rounded-full bg-amora-terra px-6 py-2.5 font-semibold text-white no-underline hover:bg-amora-terra-deep transition-colors">Book with Erika</a>
-          <a href="/massage/" class="rounded-full border border-amora-terra px-6 py-2.5 font-semibold text-amora-terra-deep no-underline hover:bg-amora-terra hover:text-white transition-colors">Explore massage</a>
+  <section class="border-b border-amora-lavender/50 bg-[linear-gradient(110deg,#faf6ef_0%,#f2e7f3_100%)]" aria-labelledby="soluna-intro-h">
+    <div class="mx-auto max-w-6xl px-5 py-11 sm:py-14">
+      <div class="grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-12">
+        <div class="relative mb-14 lg:mb-0">
+          <ResponsiveImage
+            src="/assets/img/services/treatment-room"
+            alt="The Soluna Touch Therapy treatment room with houseplants, a glowing salt lamp, and a massage table"
+            class="w-full aspect-[4/3] rounded-[var(--radius-card)] border border-amora-lavender/40 object-cover shadow-md"
+            sizes="(min-width: 1024px) 50vw, 100vw"
+          />
+          <div class="absolute -bottom-14 left-1/2 w-44 -translate-x-1/2 rounded-[2rem] border border-amora-lavender/50 bg-[#fff8fc]/95 p-2 shadow-lg lg:right-6 lg:left-auto lg:translate-x-0">
+            <SolunaLogo />
+          </div>
+        </div>
+        <div class="text-center lg:text-left">
+          <p class="mb-2 flex items-center justify-center gap-2 text-xs font-semibold uppercase tracking-[0.22em] text-[#785e7b] lg:justify-start"><span class="text-amora-teal" aria-hidden="true">♥</span>From body care to hands-on care</p>
+          <h2 id="soluna-intro-h" class="font-display text-3xl sm:text-4xl m-0 mb-4">Restorative care, shaped around you</h2>
+          <p class="m-0 leading-relaxed text-amora-ink-soft">
+            {business.tagline}. Erika brings the botanicals and intention behind Essentials Amora into
+            tailored massage sessions that balance therapeutic work with restorative calm.
+          </p>
+          <div class="mt-6 flex flex-wrap justify-center gap-3 lg:justify-start">
+            <a href="/book/" class="rounded-full bg-amora-terra px-6 py-2.5 font-semibold text-white no-underline hover:bg-amora-terra-deep transition-colors">Book with Erika</a>
+            <a href="/massage/" class="rounded-full border border-amora-terra px-6 py-2.5 font-semibold text-amora-terra-deep no-underline hover:bg-amora-terra hover:text-white transition-colors">Explore massage</a>
+          </div>
         </div>
       </div>
     </div>
@@ -113,5 +108,4 @@ export const prerender = true;
     </div>
   </section>
 
-  <CtaBand />
 </BaseLayout>

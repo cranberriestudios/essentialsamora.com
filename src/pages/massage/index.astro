@@ -1,7 +1,6 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import ServiceCard from "../../components/site/ServiceCard.astro";
-import CtaBand from "../../components/site/CtaBand.astro";
 import SolunaLogo from "../../components/site/SolunaLogo.astro";
 import { services } from "../../data/services";
 import { business } from "../../data/business";
@@ -11,7 +10,7 @@ export const prerender = true;
 const jsonld = {
   "@context": "https://schema.org",
   "@type": "ItemList",
-  name: "Massage services at Essentials Amora",
+  name: "Soluna Touch Therapy massage services",
   itemListElement: services.map((s, i) => ({
     "@type": "ListItem",
     position: i + 1,
@@ -22,15 +21,16 @@ const jsonld = {
 ---
 
 <BaseLayout
-  title="Massage Services in Gainesville, FL | Essentials Amora"
-  description="Deep tissue & Swedish massage, aromatherapy, red light therapy, CBD infusion and a 2-hour restorative session — massage therapy in Gainesville, FL."
+  title="Soluna Touch Therapy Massage | Gainesville, FL"
+  description="Explore Soluna Touch Therapy massage with Erika in Gainesville, FL: deep tissue, Swedish massage, aromatherapy, red light therapy and restorative care."
   nav="massage"
   jsonld={jsonld}
 >
   <section class="mx-auto max-w-6xl px-5 py-12 sm:py-16">
-    <div class="mb-10 grid items-center gap-6 sm:grid-cols-[190px_minmax(0,1fr)] sm:gap-9">
-      <SolunaLogo class="mx-auto max-w-48 sm:max-w-none" loading="eager" />
+    <div class="mb-10 grid items-center gap-6 sm:grid-cols-[240px_minmax(0,1fr)] sm:gap-10">
+      <SolunaLogo class="mx-auto max-w-56 sm:max-w-none" loading="eager" />
       <div>
+        <p class="mb-2 text-xs font-semibold uppercase tracking-[0.22em] text-[#785e7b]">Soluna Touch Therapy</p>
         <h1 class="font-display text-4xl sm:text-5xl m-0 mb-3">Massage &amp; touch therapy</h1>
         <p class="max-w-2xl text-lg text-amora-ink-soft m-0">
           Every session is tailored to your needs. Sessions take place {business.locationNote},{" "}
@@ -43,5 +43,4 @@ const jsonld = {
       {services.map((s) => <ServiceCard service={s} />)}
     </div>
   </section>
-  <CtaBand />
 </BaseLayout>

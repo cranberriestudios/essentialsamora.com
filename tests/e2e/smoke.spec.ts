@@ -56,7 +56,7 @@ test.describe("site surface", () => {
     await page.goto("/");
     const headings = await page.locator("main h1, main h2").allTextContents();
     expect(headings.indexOf("Handcrafted body care")).toBeGreaterThan(headings.indexOf("Made by hand. Rooted in care."));
-    expect(headings.indexOf("Soluna Touch Therapy")).toBeGreaterThan(headings.indexOf("Handcrafted body care"));
+    expect(headings.indexOf("Restorative care, shaped around you")).toBeGreaterThan(headings.indexOf("Handcrafted body care"));
   });
 
   test("product cards expose one details control", async ({ page }) => {

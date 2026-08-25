@@ -1,7 +1,7 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import ProductCard from "../../components/site/ProductCard.astro";
-import CtaBand from "../../components/site/CtaBand.astro";
+import ResponsiveImage from "../../components/site/ResponsiveImage.astro";
 import { products } from "../../data/products";
 import { business } from "../../data/business";
 
@@ -26,15 +26,28 @@ const jsonld = {
   nav="shop"
   jsonld={jsonld}
 >
-  <section class="mx-auto max-w-6xl px-5 py-12 sm:py-16">
-    <h1 class="font-display text-4xl sm:text-5xl m-0 mb-3">Handcrafted body care</h1>
-    <p class="max-w-2xl text-lg text-amora-ink-soft m-0 mb-10">
-      Made in small batches from essential oils and nature's finest. Available at the studio —
-      {business.address.street}, Gainesville — and by arrangement.
-    </p>
-    <div class="grid auto-rows-fr items-stretch gap-5 sm:grid-cols-2 lg:grid-cols-3">
-      {products.map((p) => <ProductCard product={p} />)}
+  <section class="border-b border-amora-pink bg-[linear-gradient(110deg,#ffe8f4_0%,#fff3f8_58%,#faf6ef_100%)]">
+    <div class="mx-auto max-w-6xl px-5 py-12 sm:py-16">
+      <div class="mb-10 grid items-center gap-6 sm:grid-cols-[240px_minmax(0,1fr)] sm:gap-10">
+        <ResponsiveImage
+          src="/assets/img/brand/logo-dreamcatcher"
+          alt="Essentials Amora dreamcatcher logo"
+          class="mx-auto h-auto w-full max-w-56 mix-blend-multiply sm:max-w-none"
+          sizes="(min-width: 640px) 240px, 224px"
+          loading="eager"
+        />
+        <div>
+          <p class="mb-2 text-xs font-semibold uppercase tracking-[0.22em] text-amora-leaf">Essentials Amora</p>
+          <h1 class="font-display text-4xl sm:text-5xl m-0 mb-3">Handcrafted body care</h1>
+          <p class="max-w-2xl text-lg text-amora-ink-soft m-0">
+            Made in small batches from essential oils and nature's finest. Available at the studio —
+            {business.address.street}, Gainesville — and by arrangement.
+          </p>
+        </div>
+      </div>
+      <div class="grid auto-rows-fr items-stretch gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {products.map((p) => <ProductCard product={p} />)}
+      </div>
     </div>
   </section>
-  <CtaBand heading="Pair your product with a session" body="Many of these blends appear in our studio treatments. Book a session and take the feeling home." />
 </BaseLayout>

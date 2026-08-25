@@ -9,91 +9,91 @@ const connectLinks = [
 const year = new Date().getFullYear();
 ---
 
-<footer class="bg-[#241712] text-[#e8ddd2]">
+<footer class="bg-[#27202b] text-[#eee7ef]">
   <div class="mx-auto grid max-w-6xl grid-cols-1 gap-x-6 gap-y-10 px-5 py-10 min-[380px]:grid-cols-2 sm:py-12 lg:grid-cols-4">
     <section aria-labelledby="footer-visit">
-      <h2 id="footer-visit" class="text-xs font-semibold tracking-[0.2em] uppercase text-amora-sun mb-3">Visit</h2>
+      <h2 id="footer-visit" class="text-xs font-semibold tracking-[0.2em] uppercase text-amora-lavender mb-3">Visit</h2>
       <address class="not-italic leading-7">
         <a
           href={mapsDirectionsUrl}
           target="_blank"
           rel="noreferrer"
-          class="group inline-block rounded-lg text-[#e8ddd2] no-underline hover:text-white"
+          class="group inline-block rounded-lg text-[#eee7ef] no-underline hover:text-white"
           aria-label="Get directions to Soluna Touch Therapy in Google Maps"
         >
           {business.locationLine}<br />
-          <span class="underline decoration-[#806555] underline-offset-4 group-hover:decoration-amora-sun">{business.address.street}<br />
+          <span class="underline decoration-[#7b657f] underline-offset-4 group-hover:decoration-amora-pink">{business.address.street}<br />
           {business.address.city}, {business.address.region} {business.address.postalCode}</span>
-          <span class="mt-2 flex w-fit items-center gap-1.5 text-sm font-semibold text-amora-sun underline decoration-[#806555] underline-offset-4 group-hover:decoration-amora-sun">
+          <span class="mt-2 flex w-fit items-center gap-1.5 text-sm font-semibold text-amora-pink underline decoration-[#7b657f] underline-offset-4 group-hover:decoration-white">
             Get directions <span aria-hidden="true">↗</span>
           </span>
         </a>
       </address>
     </section>
     <section aria-labelledby="footer-contact">
-      <h2 id="footer-contact" class="text-xs font-semibold tracking-[0.2em] uppercase text-amora-sun mb-3">Contact</h2>
+      <h2 id="footer-contact" class="text-xs font-semibold tracking-[0.2em] uppercase text-amora-lavender mb-3">Contact</h2>
       <p class="leading-7">
-        <a class="text-[#e8ddd2] hover:text-amora-sun" href={`tel:${business.phoneHref}`}>{business.phone}</a><br />
-        <a class="text-[#e8ddd2] underline decoration-[#806555] underline-offset-4 hover:text-amora-sun" href={`mailto:${business.email}`}>Email the studio</a>
+        <a class="text-[#eee7ef] hover:text-amora-pink" href={`tel:${business.phoneHref}`}>{business.phone}</a><br />
+        <a class="text-[#eee7ef] underline decoration-[#7b657f] underline-offset-4 hover:text-amora-pink" href={`mailto:${business.email}`}>Email the studio</a>
       </p>
-      <p class="mt-3 border-l-2 border-amora-sun/70 pl-3 text-sm leading-6 text-[#b9a395]">
-        <span class="font-semibold text-[#e8ddd2]">{business.practitionerFullName}</span><br />
+      <p class="mt-3 border-l-2 border-amora-teal/80 pl-3 text-sm leading-6 text-[#c4b4c5]">
+        <span class="font-semibold text-[#eee7ef]">{business.practitionerFullName}</span><br />
         Licensed Massage Therapist<br />
         <span class="text-xs uppercase tracking-[0.12em]">FL License {business.licenseNumber}</span>
       </p>
     </section>
     <section aria-labelledby="footer-explore">
-      <h2 id="footer-explore" class="text-xs font-semibold tracking-[0.2em] uppercase text-amora-sun mb-3">Explore</h2>
+      <h2 id="footer-explore" class="text-xs font-semibold tracking-[0.2em] uppercase text-amora-lavender mb-3">Explore</h2>
       <nav aria-label="Footer">
         <ul class="space-y-1.5">
-          <li><a class="text-[#e8ddd2] hover:text-amora-sun" href="/shop/">Shop body care</a></li>
-          <li><a class="text-[#e8ddd2] hover:text-amora-sun" href="/massage/">Soluna massage</a></li>
-          <li><a class="text-[#e8ddd2] hover:text-amora-sun" href="/book/">Book an appointment</a></li>
-          <li><a class="text-[#e8ddd2] hover:text-amora-sun" href="/about/">About Erika</a></li>
-          <li><a class="text-[#e8ddd2] hover:text-amora-sun" href="/contact/">Contact</a></li>
+          <li><a class="text-[#eee7ef] hover:text-amora-pink" href="/shop/">Shop body care</a></li>
+          <li><a class="text-[#eee7ef] hover:text-amora-pink" href="/massage/">Soluna massage</a></li>
+          <li><a class="text-[#eee7ef] hover:text-amora-pink" href="/book/">Book an appointment</a></li>
+          <li><a class="text-[#eee7ef] hover:text-amora-pink" href="/about/">About Erika</a></li>
+          <li><a class="text-[#eee7ef] hover:text-amora-pink" href="/contact/">Contact</a></li>
         </ul>
       </nav>
     </section>
     <section aria-labelledby="footer-connect">
-      <h2 id="footer-connect" class="text-xs font-semibold tracking-[0.2em] uppercase text-amora-sun mb-3">Connect</h2>
+      <h2 id="footer-connect" class="text-xs font-semibold tracking-[0.2em] uppercase text-amora-lavender mb-3">Connect</h2>
       <ul class="space-y-1.5">
         {connectLinks.map((link) => (
           <li>
             {link.href ? (
-              <a class="text-[#e8ddd2] hover:text-amora-sun" href={link.href} target="_blank" rel="noreferrer">{link.label}</a>
+              <a class="text-[#eee7ef] hover:text-amora-pink" href={link.href} target="_blank" rel="noreferrer">{link.label}</a>
             ) : (
-              <span class="flex items-center justify-between gap-3 text-[#8f796c]" aria-disabled="true">
+              <span class="flex items-center justify-between gap-3 text-[#8e7c90]" aria-disabled="true">
                 <span>{link.label}</span>
-                <span class="rounded-full border border-[#4a372f] px-2 py-0.5 text-[0.65rem] uppercase tracking-wider">Soon</span>
+                <span class="rounded-full border border-[#55465a] px-2 py-0.5 text-[0.65rem] uppercase tracking-wider">Soon</span>
               </span>
             )}
           </li>
         ))}
       </ul>
-      <p class="mt-3 text-xs leading-5 text-[#8f796c]">Verified social links will appear here when available.</p>
+      <p class="mt-3 text-xs leading-5 text-[#8e7c90]">Verified social links will appear here when available.</p>
     </section>
   </div>
-  <div class="border-t border-[#3a2a23]">
+  <div class="border-t border-[#403443]">
     <div class="mx-auto flex max-w-6xl flex-col items-center gap-4 px-5 py-5 text-center text-sm sm:flex-row sm:justify-between sm:text-left">
       <nav class="sm:order-2" aria-label="Legal">
         <ul class="m-0 flex list-none flex-wrap justify-center gap-x-3 gap-y-1 p-0 text-xs sm:justify-end">
-          <li><a class="text-[#b9a395] hover:text-amora-sun" href="/terms/">Terms</a></li>
-          <li aria-hidden="true" class="text-[#5c4a41]">|</li>
-          <li><a class="text-[#b9a395] hover:text-amora-sun" href="/privacy/">Privacy</a></li>
-          <li aria-hidden="true" class="text-[#5c4a41]">|</li>
-          <li><a class="text-[#b9a395] hover:text-amora-sun" href="/policies/">Booking Policies</a></li>
-          <li aria-hidden="true" class="text-[#5c4a41]">|</li>
-          <li><a class="text-[#b9a395] hover:text-amora-sun" href="/shipping-returns/">Shipping &amp; Returns</a></li>
-          <li aria-hidden="true" class="text-[#5c4a41]">|</li>
-          <li><a class="text-[#b9a395] hover:text-amora-sun" href="/contact/">Contact</a></li>
+          <li><a class="text-[#c4b4c5] hover:text-amora-pink" href="/terms/">Terms</a></li>
+          <li aria-hidden="true" class="text-[#655369]">|</li>
+          <li><a class="text-[#c4b4c5] hover:text-amora-pink" href="/privacy/">Privacy</a></li>
+          <li aria-hidden="true" class="text-[#655369]">|</li>
+          <li><a class="text-[#c4b4c5] hover:text-amora-pink" href="/policies/">Booking Policies</a></li>
+          <li aria-hidden="true" class="text-[#655369]">|</li>
+          <li><a class="text-[#c4b4c5] hover:text-amora-pink" href="/shipping-returns/">Shipping &amp; Returns</a></li>
+          <li aria-hidden="true" class="text-[#655369]">|</li>
+          <li><a class="text-[#c4b4c5] hover:text-amora-pink" href="/contact/">Contact</a></li>
         </ul>
       </nav>
-      <p class="m-0 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1 text-xs text-[#b9a395] sm:order-1 sm:justify-start">
+      <p class="m-0 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1 text-xs text-[#c4b4c5] sm:order-1 sm:justify-start">
         <a
           href="https://cranberriestudios.com"
           target="_blank"
           rel="noreferrer"
-          class="inline-flex items-center gap-1.5 text-[#b9a395] no-underline transition-colors hover:text-[#e8ddd2]"
+          class="inline-flex items-center gap-1.5 text-[#c4b4c5] no-underline transition-colors hover:text-[#eee7ef]"
         >
           <img src="/assets/brand/cranberrie-icon.png" alt="" width="12" height="12" class="h-3 w-3" aria-hidden="true" />
           <span class="inline-flex items-baseline lowercase"><span class="font-extrabold">cranberrie</span><span class="font-extralight">studios</span></span>
