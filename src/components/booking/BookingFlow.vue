@@ -89,7 +89,7 @@ async function loadSlots() {
       body: JSON.stringify({ serviceKey: serviceKey.value, date: date.value }),
     });
     if (res.status === 503) {
-      error.value = `Online booking isn't open just yet — please call ${business.phone} and we'll get you scheduled.`;
+      error.value = `Online booking isn't open just yet. Please call ${business.phone} and we'll get you scheduled.`;
       return;
     }
     if (!res.ok) {
@@ -100,7 +100,7 @@ async function loadSlots() {
     const data = (await res.json()) as AvailabilityResponse;
     slots.value = data.slots;
     if (data.slots.length === 0) {
-      notice.value = "No openings on that day — try another date.";
+      notice.value = "No openings on that day. Try another date.";
     } else {
       notice.value = "";
     }
@@ -257,7 +257,7 @@ function submitPayment() {
     <section v-else-if="step === 'time'" aria-labelledby="step-time-h">
       <h2 id="step-time-h" class="font-display text-2xl mt-0 mb-1">Pick a date &amp; time</h2>
       <p class="m-0 mb-4 text-sm text-amora-ink-soft">
-        {{ service?.name }} · {{ duration }} min — times shown in Eastern Time.
+        {{ service?.name }} · {{ duration }} min · Times shown in Eastern Time.
       </p>
       <div class="mb-4 max-w-xs">
         <label for="booking-date" class="mb-1 block text-sm font-semibold">Date</label>
@@ -372,7 +372,7 @@ function submitPayment() {
           :disabled="submitting"
           @click="submitPayment"
         >
-          {{ submitting ? "Confirming…" : `Pay & book — ${amountLabel}` }}
+          {{ submitting ? "Confirming…" : `Pay & book · ${amountLabel}` }}
         </button>
       </div>
     </section>
@@ -396,7 +396,7 @@ function submitPayment() {
         <dd class="m-0 font-mono text-xs">{{ confirmation.bookingId }}</dd>
       </dl>
       <p class="mt-6 text-sm text-amora-ink-soft">
-        24 hours' notice required to cancel or reschedule — see our
+        24 hours' notice required to cancel or reschedule. See our
         <a href="/policies/" class="text-amora-terra-deep font-semibold">booking policies</a>.
       </p>
     </section>

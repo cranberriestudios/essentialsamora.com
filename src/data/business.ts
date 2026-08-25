@@ -17,7 +17,7 @@ export const business = {
   locationNote: "inside Chance Chiropractic Center",
   /** Standalone display form (address blocks) */
   locationLine: "Inside Chance Chiropractic Center",
-  license: "FL LMT — MA106822",
+  license: "FL LMT | MA106822",
   licenseTitle: "Florida Licensed Massage Therapist",
   licenseNumber: "MA106822",
   practitioner: "Erika",

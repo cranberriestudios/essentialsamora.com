@@ -27,7 +27,7 @@ const { product } = Astro.props;
           {product.extraImages.map((stem) => (
             <ResponsiveImage
               src={stem}
-              alt={`${product.name} — additional view`}
+              alt={`${product.name}, additional view`}
               class="w-full aspect-square object-cover rounded-[var(--radius-card)] border border-amora-line"
               sizes="25vw"
             />

@@ -34,9 +34,14 @@ const jsonld = {
         <h1 class="font-display text-4xl sm:text-5xl m-0 mb-3">Massage &amp; touch therapy</h1>
         <p class="max-w-2xl text-lg text-amora-ink-soft m-0">
           Every session is tailored to your needs. Sessions take place {business.locationNote},{" "}
-          {business.address.street}, Gainesville. First visit? Code{" "}
-          <strong class="text-amora-terra-deep">{business.promoCode}</strong>{" "}takes {business.promoNote}.
+          {business.address.street}, Gainesville.
         </p>
+        <ul class="mt-4 list-none p-0 text-amora-ink-soft">
+          <li class="flex items-start gap-2">
+            <span class="mt-0.5 font-bold text-amora-teal" aria-hidden="true">•</span>
+            <span>First visit? Code <strong class="text-amora-terra-deep">{business.promoCode}</strong> takes {business.promoNote} where applicable.</span>
+          </li>
+        </ul>
       </div>
     </div>
     <div class="grid auto-rows-fr items-stretch gap-5 sm:grid-cols-2 lg:grid-cols-3">

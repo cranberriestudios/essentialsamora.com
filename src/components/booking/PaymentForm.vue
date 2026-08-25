@@ -87,7 +87,7 @@ defineExpose({ tokenize });
 <template>
   <div>
     <p class="mb-3 text-sm text-amora-ink-soft">
-      Secure payment — {{ props.amountLabel }} charged when your booking is confirmed. Card details
+      Secure payment: {{ props.amountLabel }} charged when your booking is confirmed. Card details
       are encrypted by Square and never touch our servers.
     </p>
     <div

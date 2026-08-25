@@ -8,6 +8,7 @@ interface Props {
   service: Service;
 }
 const { service } = Astro.props;
+const serviceNameParts = service.name.match(/^(.*?)\s+(\(.+\))$/);
 ---
 
 <article>
@@ -21,7 +22,9 @@ const { service } = Astro.props;
             <li aria-current="page" class="text-amora-ink font-medium">{service.shortName}</li>
           </ol>
         </nav>
-        <h1 class="font-display text-4xl sm:text-5xl m-0 mb-3">{service.name}</h1>
+        <h1 class="font-display text-4xl sm:text-5xl m-0 mb-3">
+          {serviceNameParts ? <><span class="block">{serviceNameParts[1]}</span><span class="block">{serviceNameParts[2]}</span></> : service.name}
+        </h1>
         <p class="text-lg text-amora-ink-soft m-0 mb-5">{service.tagline}</p>
         <div class="flex gap-2 flex-wrap mb-6">
           <span class="rounded-full bg-amora-cream-deep px-3.5 py-1 text-sm font-semibold text-amora-terra-deep">{service.priceLabel}</span>

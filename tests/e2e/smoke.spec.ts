@@ -124,6 +124,29 @@ test.describe("site surface", () => {
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex,follow");
   });
 
+  test("QR library exposes verified raw and print graphics", async ({ page }) => {
+    await page.goto("/qrcodes/");
+    await expect(page.getByRole("heading", { name: "Printable QR graphics" })).toBeVisible();
+    await expect(page.locator('img[alt^="Print-ready QR code"]')).toHaveCount(4);
+
+    for (const slug of ["booking", "google-review", "directions", "website"]) {
+      await expect(page.locator(`a[href="/qrcodes/print/qrcode_print-${slug}.png"]`).first()).toBeVisible();
+      await expect(page.locator(`a[href="/qrcodes/raw/qrcode_${slug}.png"]`)).toBeVisible();
+    }
+  });
+
+  test("parenthetical service qualifiers start on a new line", async ({ page }) => {
+    await page.goto("/massage/luminous-glow-red-light-therapy/");
+    await expect(page.locator("h1 > span")).toHaveText(["Luminous Glow", "(Red Light Therapy)"]);
+
+    await page.goto("/massage/");
+    await page.getByRole("button", { name: "Preview Luminous Glow (Red Light Therapy)" }).click();
+    await expect(page.getByRole("dialog", { name: "Luminous Glow (Red Light Therapy)" }).locator("h2 > span")).toHaveText([
+      "Luminous Glow",
+      "(Red Light Therapy)",
+    ]);
+  });
+
   test("contact exposes a map and direct directions links", async ({ page }) => {
     await page.goto("/contact/");
     await expect(page.getByTitle(/Map showing the Essentials Amora studio/i)).toBeVisible();

@@ -1,0 +1,30 @@
+[
+  {
+    "slug": "booking",
+    "label": "Book a session",
+    "eyebrow": "Soluna Touch Therapy",
+    "note": "Choose a service and request an available appointment.",
+    "target": "https://www.essentialsamora.com/book/"
+  },
+  {
+    "slug": "google-review",
+    "label": "Leave a Google review",
+    "eyebrow": "Share your experience",
+    "note": "Opens the verified Soluna Touch Therapy Google review form.",
+    "target": "https://search.google.com/local/writereview?placeid=ChIJZWVdeSGl6IgRp5PbarHYKtE"
+  },
+  {
+    "slug": "directions",
+    "label": "Get directions",
+    "eyebrow": "Visit the studio",
+    "note": "Navigates to the verified studio location inside Chance Chiropractic Center.",
+    "target": "https://www.google.com/maps/dir/?api=1&destination=29.6623828%2C-82.3383752&destination_place_id=ChIJZWVdeSGl6IgRp5PbarHYKtE"
+  },
+  {
+    "slug": "website",
+    "label": "Visit Essentials Amora",
+    "eyebrow": "Body care and massage",
+    "note": "Opens the Essentials Amora website.",
+    "target": "https://www.essentialsamora.com/"
+  }
+]

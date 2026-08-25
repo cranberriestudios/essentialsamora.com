@@ -31,7 +31,7 @@ export const products: Product[] = [
     size: "4 oz",
     tagline: "Ignite your inner radiance",
     description: [
-      "A warming blend of sunflower oil, arnica, shea, coconut, and castor oil — crafted to soothe muscles and brighten skin with golden vitality.",
+      "A warming blend of sunflower oil, arnica, shea, coconut, and castor oil, crafted to soothe muscles and brighten skin with golden vitality.",
       "Infused with solar energy and intention for confidence, warmth, and creative flow.",
       "Massage onto damp skin after bathing for a luminous, sun-kissed glow.",
     ],

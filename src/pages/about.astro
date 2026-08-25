@@ -8,8 +8,8 @@ export const prerender = true;
 ---
 
 <BaseLayout
-  title="About Erika | Essentials Amora — Gainesville, FL"
-  description="Meet Erika, licensed massage therapist (FL LMT MA106822) and creator of Essentials Amora — hands-on healing and handcrafted botanical body care in Gainesville, FL."
+  title="About Erika | Essentials Amora | Gainesville, FL"
+  description="Meet Erika, licensed massage therapist (FL LMT MA106822) and creator of Essentials Amora. Discover hands-on healing and handcrafted botanical body care in Gainesville, FL."
   nav="about"
 >
   <section class="border-b border-amora-pink bg-[linear-gradient(135deg,#fff3f8_0%,#faf6ef_48%,#f2e7f3_100%)]">
@@ -70,7 +70,7 @@ export const prerender = true;
             From the childhood wonder of mixing backyard “medicines and food” to discovering that such
             magic is truly possible, Essentials Amora was born. Rooted in aromatherapy training and a
             love for herbal wisdom, the journey began in 2011 with recipes that continue to evolve.
-            Traveling, trading, and sharing knowledge became not just a practice, but a way of life —
+            Traveling, trading, and sharing knowledge became not just a practice, but a way of life.
             and may it remain simply so, for all.
           </p>
         </div>
@@ -86,7 +86,7 @@ export const prerender = true;
         </div>
         <div class="text-lg leading-relaxed text-amora-ink-soft">
           <p class="m-0">
-            Today, {business.practitioner} offers hands-on healing in Gainesville, FL — deep Swedish
+            Today, {business.practitioner} offers hands-on healing in Gainesville, FL through deep Swedish
             tissue massage with trigger point (knot-releasing) therapy and polarity techniques, using
             her own handcrafted products made from essential oils and nature's finest. Designed to
             melt stress, ease pain, and elevate your energy.
@@ -99,9 +99,9 @@ export const prerender = true;
       <p class="m-0 mb-5 text-xs font-semibold uppercase tracking-[0.2em] text-amora-teal">Practice details</p>
       <dl class="m-0 grid gap-x-8 gap-y-4 text-sm sm:grid-cols-[9rem_1fr_7rem_1fr]">
           <dt class="font-semibold text-amora-ink">Practitioner</dt>
-          <dd class="m-0">{business.practitionerFullName} — {business.licenseTitle}</dd>
+          <dd class="m-0">{business.practitionerFullName}, {business.licenseTitle}</dd>
           <dt class="font-semibold text-amora-ink">Practice</dt>
-          <dd class="m-0">{business.practice} — {business.tagline}</dd>
+          <dd class="m-0">{business.practice}: {business.tagline}</dd>
           <dt class="font-semibold text-amora-ink">License</dt>
           <dd class="m-0">{business.license}</dd>
           <dt class="font-semibold text-amora-ink">Studio</dt>

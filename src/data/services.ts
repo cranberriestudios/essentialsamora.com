@@ -26,12 +26,12 @@ export const services: Service[] = [
     shortName: "Deep Tissue & Swedish",
     tagline: "Relax, restore, and release tension with a massage tailored to your needs.",
     description:
-      "The perfect blend of relaxation and therapeutic care. Deep tissue and Swedish techniques ease muscle tension, reduce stress and improve circulation — combining trigger point release with soothing polarity work, customized to your comfort level and focus areas. Available in 60, 90 or 120 minutes, with optional add-ons like red light therapy or a CBD infusion for deeper relaxation and recovery.",
+      "The perfect blend of relaxation and therapeutic care. Deep tissue and Swedish techniques ease muscle tension, reduce stress and improve circulation while combining trigger point release with soothing polarity work, customized to your comfort level and focus areas. Available in 60, 90 or 120 minutes, with optional add-ons like red light therapy or a CBD infusion for deeper relaxation and recovery.",
     durations: [60, 90, 120],
     priceLabel: "From $75",
     priceFrom: 75,
     image: "/assets/img/services/treatment-room",
-    imageAlt: "The Essentials Amora treatment room — houseplants, salt lamp glow, and a massage table",
+    imageAlt: "The Essentials Amora treatment room with houseplants, salt lamp glow, and a massage table",
   },
   {
     slug: "herbal-throw",
@@ -39,7 +39,7 @@ export const services: Service[] = [
     shortName: "Herbal Throw",
     tagline: "Soothing infusion for aching muscles.",
     description:
-      "Liquid sunshine for tired muscles — an infusion of CBD or arnica paired with nourishing oils to calm inflammation, soften soreness, and extend your comfort long after the session ends.",
+      "Liquid sunshine for tired muscles. An infusion of CBD or arnica is paired with nourishing oils to calm inflammation, soften soreness, and extend your comfort long after the session ends.",
     durations: [60],
     priceLabel: "$100 · 1 hr",
     priceFrom: 100,
@@ -65,7 +65,7 @@ export const services: Service[] = [
     shortName: "Fragrant Flow",
     tagline: "Essential oils of your choice to ease, relax and restore.",
     description:
-      "A tailored bouquet of one to three essential oils entwined with your massage oil — breathing life into your senses, grounding the spirit, and carrying your body deeper into rest and renewal.",
+      "A tailored bouquet of one to three essential oils entwined with your massage oil breathes life into your senses, grounds the spirit, and carries your body deeper into rest and renewal.",
     durations: [60],
     priceLabel: "$85 · 1 hr",
     priceFrom: 85,
@@ -74,16 +74,16 @@ export const services: Service[] = [
   },
   {
     slug: "deep-dive",
-    name: "Deep Dive — 2-Hour Restorative",
+    name: "Deep Dive: 2-Hour Restorative",
     shortName: "Deep Dive",
     tagline: "Two full hours of unhurried, restorative care.",
     description:
-      "The most complete session we offer: two full hours that combine deep tissue and Swedish work, trigger point release and polarity techniques into one continuous restorative treatment. Time enough for the body to fully let go — unhurried head-to-toe attention with space for every focus area.",
+      "The most complete session we offer: two full hours that combine deep tissue and Swedish work, trigger point release and polarity techniques into one continuous restorative treatment. There is time for the body to fully let go, with unhurried head-to-toe attention and space for every focus area.",
     durations: [120],
     priceLabel: "$140 · 2 hr",
     priceFrom: 140,
     image: "/assets/img/brand/soluna-touch-therapy",
-    imageAlt: "The Soluna Touch Therapy studio — warm lamplight, plants, and framed credentials",
+    imageAlt: "The Soluna Touch Therapy studio with warm lamplight, plants, and framed credentials",
   },
 ];
 

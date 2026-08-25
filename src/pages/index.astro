@@ -97,11 +97,13 @@ export const prerender = true;
   <section class="mx-auto max-w-6xl px-5 py-11 sm:py-14" aria-labelledby="services-h">
     <div class="mb-8 max-w-2xl">
       <h2 id="services-h" class="font-display text-3xl sm:text-4xl m-0 mb-2">Massage that meets you where you are</h2>
-      <p class="text-amora-ink-soft m-0">
-        Every Soluna session is tailored to your comfort level and focus areas. First visit? Use code
-        <code class="mx-1 rounded-md bg-amora-ink px-2 py-0.5 text-white">{business.promoCode}</code>
-        when booking for {business.promoNote}.
-      </p>
+      <p class="m-0 text-amora-ink-soft">Every Soluna session is tailored to your comfort level and focus areas.</p>
+      <ul class="mt-3 list-none p-0 text-sm text-amora-ink-soft">
+        <li class="flex items-start gap-2">
+          <span class="mt-0.5 font-bold text-amora-teal" aria-hidden="true">•</span>
+          <span>First visit? Code <code class="mx-1 rounded-md bg-amora-ink px-2 py-0.5 text-white">{business.promoCode}</code> takes {business.promoNote} where applicable.</span>
+        </li>
+      </ul>
     </div>
     <div class="grid auto-rows-fr items-stretch gap-5 sm:grid-cols-2 lg:grid-cols-3">
       {services.map((s) => <ServiceCard service={s} />)}
