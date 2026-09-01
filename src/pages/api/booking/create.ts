@@ -7,11 +7,17 @@ import {
 } from "../../../lib/contracts/booking";
 import { readEnv, ConfigurationError } from "../../../lib/server/env";
 import {
+  authorizePayment,
+  cancelBooking,
+  cancelPayment,
+  completePayment,
   createBooking,
   createCustomer,
   findCustomerByEmail,
   getBusinessBookingStatus,
+  getPayment,
   getServiceVariation,
+  hasCustomerBookings,
   searchAvailability,
   SquareApiError,
 } from "../../../lib/server/square";
@@ -21,19 +27,42 @@ import {
   claimOperation,
   completeOperation,
   deletePendingOperation,
+  enforceBookingRateLimit,
   getOperation,
   OperationClaimContentionError,
   OperationLeaseLostError,
   operationFingerprint,
   renewOperationLease,
+  releaseOperationLease,
+  saveOperationState,
 } from "../../../lib/server/operations";
 import {
   resolveVariationId,
   ServiceNotConfiguredError,
   type ServiceKey,
 } from "../../../data/square-map";
+import { isPreferredBookingStart } from "../../../lib/booking-slots";
 
 export const prerender = false;
+
+const FIRST_VISIT_DISCOUNT = 1500;
+
+interface BookingPaymentState {
+  customerId?: string;
+  firstVisitEligible?: boolean;
+  paymentId?: string;
+  bookingId?: string;
+  bookingVersion?: number;
+  paymentCompleted?: boolean;
+  amount?: number;
+  currency?: string;
+  discountAmount?: number;
+  variationVersion?: number;
+  sourceTokenFingerprint?: string;
+  compensating?: boolean;
+  bookingCanceled?: boolean;
+  paymentAttempt?: number;
+}
 
 function jsonError(
   code: ApiErrorCode,
@@ -87,7 +116,9 @@ export const POST: APIRoute = async ({ request }) => {
   const service = serviceBySlug(slug);
   if (!service) return jsonError("VALIDATION", "Unknown service.", 400);
 
-  const fingerprint = await operationFingerprint(input);
+  // A Square card nonce is transient. Excluding it lets a pending operation
+  // reconcile with a newly tokenized card without changing the booking intent.
+  const fingerprint = await operationFingerprint({ ...input, sourceToken: undefined });
   const existingOperation = await getOperation<BookingConfirmation>(
     runtime.OPERATIONS_DB,
     "booking",
@@ -107,6 +138,13 @@ export const POST: APIRoute = async ({ request }) => {
     });
   }
   const replayingPendingOperation = existingOperation?.status === "pending";
+
+  if (!existingOperation && !(await enforceBookingRateLimit(runtime.OPERATIONS_DB, {
+    ip: request.headers.get("CF-Connecting-IP") ?? "unknown",
+    email: input.customer.email,
+  }))) {
+    return jsonError("RATE_LIMITED", "Too many booking attempts were submitted. Please wait an hour or call the studio.", 429);
+  }
 
   let variationId: string;
   try {
@@ -138,6 +176,9 @@ export const POST: APIRoute = async ({ request }) => {
     let slotStillOpen: boolean;
     try {
       const start = new Date(input.startAt);
+      if (!isPreferredBookingStart(input.startAt, env.BOOKING_TIMEZONE)) {
+        return jsonError("SLOT_UNAVAILABLE", "Please choose one of the displayed appointment times.", 409);
+      }
       const halfDayMs = 12 * 60 * 60_000;
       const window = await searchAvailability({
         env,
@@ -209,16 +250,38 @@ export const POST: APIRoute = async ({ request }) => {
   }
   const ownerToken = claim.ownerToken;
 
-  let bookingId: string | undefined;
+  const state = (claim.operation.privateState ?? {}) as BookingPaymentState;
+  let bookingId = state.bookingId;
+  let paymentId = state.paymentId;
   let variation;
   let stage = "catalog lookup";
+  let totalAmount: number;
+  let discountAmount: number;
   try {
     // 2. Authoritative price/duration/version from Square Catalog.
     variation = await getServiceVariation(env, variationId);
 
+    if (state.compensating && bookingId && state.bookingVersion) {
+      stage = "booking compensation";
+      await cancelBooking(env, bookingId, state.bookingVersion, bookingAccessToken, `${input.operationId}:cancel`);
+      state.bookingCanceled = true;
+      await saveOperationState(runtime.OPERATIONS_DB, "booking", input.operationId, fingerprint, ownerToken, state);
+      await deletePendingOperation(runtime.OPERATIONS_DB, "booking", input.operationId, fingerprint, ownerToken);
+      return jsonError("BOOKING_FAILED", "The card was not charged, so the appointment was released. Please choose an available time and try again.", 409);
+    }
+
     // 3. Customer: find by email or create (server-side; no enumeration surface).
     stage = "customer search";
-    let customerId = await findCustomerByEmail(env, input.customer.email);
+    let customerId = state.customerId;
+    if (!customerId) {
+      customerId = await findCustomerByEmail(env, input.customer.email);
+      if (state.firstVisitEligible === undefined) {
+        state.firstVisitEligible = customerId
+          ? !(await hasCustomerBookings(env, customerId, bookingAccessToken))
+          : true;
+        await saveOperationState(runtime.OPERATIONS_DB, "booking", input.operationId, fingerprint, ownerToken, state);
+      }
+    }
     if (!customerId) {
       stage = "customer creation";
       await renewOperationLease(
@@ -234,27 +297,114 @@ export const POST: APIRoute = async ({ request }) => {
       });
     }
 
-    // 4. Create the booking. Payment is collected in person.
-    stage = "booking creation";
-    await renewOperationLease(
-      runtime.OPERATIONS_DB,
-      "booking",
-      input.operationId,
-      fingerprint,
-      ownerToken
-    );
-    const booking = await createBooking({
-      env,
-      idempotencyKey: `${input.operationId}:booking`,
-      customerId,
-      startAt: input.startAt,
-      serviceVariationId: variationId,
-      serviceVariationVersion: variation.variationVersion,
-      accessToken: bookingAccessToken,
-      note: input.note,
-    });
-    bookingId = booking.booking?.id;
-    if (!bookingId) throw new SquareApiError(500, ["BOOKING"], "booking id missing");
+    state.customerId = customerId;
+    await saveOperationState(runtime.OPERATIONS_DB, "booking", input.operationId, fingerprint, ownerToken, state);
+
+    if (state.amount === undefined || !state.currency || state.discountAmount === undefined || !state.variationVersion) {
+      discountAmount = input.promoCode === "FIRST1" && state.firstVisitEligible
+        ? Math.min(FIRST_VISIT_DISCOUNT, variation.amount)
+        : 0;
+      totalAmount = variation.amount - discountAmount;
+      state.amount = totalAmount;
+      state.currency = variation.currency;
+      state.discountAmount = discountAmount;
+      state.variationVersion = variation.variationVersion;
+      await saveOperationState(runtime.OPERATIONS_DB, "booking", input.operationId, fingerprint, ownerToken, state);
+    } else {
+      totalAmount = state.amount;
+      discountAmount = state.discountAmount;
+    }
+
+    if (input.paymentMethod === "PAY_NOW" && (
+      input.expectedTotal?.amount !== totalAmount || input.expectedTotal.currency !== state.currency
+    )) {
+      await deletePendingOperation(runtime.OPERATIONS_DB, "booking", input.operationId, fingerprint, ownerToken);
+      const promoRejected = input.promoCode === "FIRST1" && discountAmount === 0;
+      return jsonError(
+        promoRejected ? "PROMO_NOT_ELIGIBLE" : "QUOTE_CHANGED",
+        promoRejected
+          ? "FIRST1 is for customers without a prior appointment. The current service price is shown before payment."
+          : "The appointment total changed before payment. Review the updated total and try again.",
+        409
+      );
+    }
+
+    if (input.paymentMethod === "PAY_NOW" && !paymentId) {
+      if (!input.sourceToken) {
+        await deletePendingOperation(runtime.OPERATIONS_DB, "booking", input.operationId, fingerprint, ownerToken);
+        return jsonError("VALIDATION", "Please enter your card details to pay now.", 400);
+      }
+      const sourceTokenFingerprint = await operationFingerprint(input.sourceToken);
+      if (state.sourceTokenFingerprint && state.sourceTokenFingerprint !== sourceTokenFingerprint) {
+        return jsonError("PAYMENT_STATUS_UNKNOWN", "A previous card authorization is still unresolved. Do not enter another card or start another booking; please contact the studio.", 503);
+      }
+      state.sourceTokenFingerprint = sourceTokenFingerprint;
+      await saveOperationState(runtime.OPERATIONS_DB, "booking", input.operationId, fingerprint, ownerToken, state);
+      stage = "payment authorization";
+      const payment = await authorizePayment({
+        env,
+        idempotencyKey: `${input.operationId}:pay:${state.paymentAttempt ?? 0}`,
+        sourceToken: input.sourceToken,
+        customerId,
+        amount: totalAmount,
+        currency: state.currency,
+        note: `${service.name} appointment${discountAmount ? " - FIRST1" : ""}`,
+      });
+      paymentId = payment.id;
+      state.paymentId = paymentId;
+      await saveOperationState(runtime.OPERATIONS_DB, "booking", input.operationId, fingerprint, ownerToken, state);
+      if (payment.status === "PENDING") {
+        throw new SquareApiError(503, ["PAYMENT_STATUS_UNKNOWN"], "payment is pending");
+      }
+    } else if (input.paymentMethod === "PAY_NOW" && paymentId) {
+      stage = "payment reconciliation";
+      const paymentStatus = await getPayment(env, paymentId);
+      if (paymentStatus === "PENDING") {
+        throw new SquareApiError(503, ["PAYMENT_STATUS_UNKNOWN"], "payment is pending");
+      }
+      if (paymentStatus === "FAILED" || paymentStatus === "CANCELED") {
+        if (bookingId && state.bookingVersion) {
+          state.compensating = true;
+          await saveOperationState(runtime.OPERATIONS_DB, "booking", input.operationId, fingerprint, ownerToken, state);
+          stage = "booking compensation";
+          await cancelBooking(env, bookingId, state.bookingVersion, bookingAccessToken, `${input.operationId}:cancel`);
+          state.bookingCanceled = true;
+          await saveOperationState(runtime.OPERATIONS_DB, "booking", input.operationId, fingerprint, ownerToken, state);
+          await deletePendingOperation(runtime.OPERATIONS_DB, "booking", input.operationId, fingerprint, ownerToken);
+          return jsonError("BOOKING_FAILED", "The card was not charged, so the appointment was released. Please choose an available time and try again.", 409);
+        }
+        throw new SquareApiError(402, ["PAYMENT_TERMINAL"], "payment authorization failed");
+      }
+      state.paymentCompleted = paymentStatus === "COMPLETED";
+    }
+
+    if (!bookingId) {
+      stage = "booking creation";
+      await renewOperationLease(runtime.OPERATIONS_DB, "booking", input.operationId, fingerprint, ownerToken);
+      const booking = await createBooking({
+        env,
+        idempotencyKey: `${input.operationId}:booking`,
+        customerId,
+        startAt: input.startAt,
+        serviceVariationId: variationId,
+        serviceVariationVersion: state.variationVersion!,
+        accessToken: bookingAccessToken,
+        note: [input.note, discountAmount ? "Promo FIRST1 applied online." : ""].filter(Boolean).join("\n") || undefined,
+      });
+      bookingId = booking.booking?.id;
+      const bookingVersion = booking.booking?.version;
+      if (!bookingId || !bookingVersion) throw new SquareApiError(500, ["BOOKING"], "booking id or version missing");
+      state.bookingId = bookingId;
+      state.bookingVersion = bookingVersion;
+      await saveOperationState(runtime.OPERATIONS_DB, "booking", input.operationId, fingerprint, ownerToken, state);
+    }
+
+    if (input.paymentMethod === "PAY_NOW" && paymentId && !state.paymentCompleted) {
+      stage = "payment completion";
+      await completePayment(env, paymentId);
+      state.paymentCompleted = true;
+      await saveOperationState(runtime.OPERATIONS_DB, "booking", input.operationId, fingerprint, ownerToken, state);
+    }
 
   } catch (err) {
     if (err instanceof OperationLeaseLostError) {
@@ -273,14 +423,56 @@ export const POST: APIRoute = async ({ request }) => {
         serviceKey: input.serviceKey,
       });
       const outcomeUnknown =
-        (stage === "customer creation" || stage === "booking creation") &&
+        ["customer creation", "payment authorization", "payment reconciliation", "booking creation", "payment completion"].includes(stage) &&
         (err.status === 0 || err.status === 429 || err.status >= 500);
-      if (outcomeUnknown) {
+      if (stage === "payment completion" && bookingId && state.bookingVersion && paymentId && !outcomeUnknown) {
+        try {
+          const paymentStatus = await getPayment(env, paymentId);
+          if (paymentStatus === "FAILED" || paymentStatus === "CANCELED") {
+            state.compensating = true;
+            await saveOperationState(runtime.OPERATIONS_DB, "booking", input.operationId, fingerprint, ownerToken, state);
+            stage = "booking compensation";
+            await cancelBooking(env, bookingId, state.bookingVersion, bookingAccessToken, `${input.operationId}:cancel`);
+            state.bookingCanceled = true;
+            await saveOperationState(runtime.OPERATIONS_DB, "booking", input.operationId, fingerprint, ownerToken, state);
+            await deletePendingOperation(runtime.OPERATIONS_DB, "booking", input.operationId, fingerprint, ownerToken);
+            return jsonError("BOOKING_FAILED", "The card was not charged, so the appointment was released. Please choose an available time and try again.", 409);
+          }
+        } catch {
+          // A failed status check or compensation is itself uncertain. Keep the
+          // durable operation so the same payment and booking can reconcile.
+        }
+        return jsonError("PAYMENT_STATUS_UNKNOWN", "Square is still confirming this appointment payment. Do not submit another booking or payment; please contact the studio if it does not resolve shortly.", 503);
+      }
+      if (outcomeUnknown || stage === "booking compensation") {
         return jsonError(
-          "BOOKING_STATUS_UNKNOWN",
-          "Square did not confirm the booking result. Please wait a moment and retry once with the same details, or check your email before calling the studio.",
+          stage.startsWith("payment") ? "PAYMENT_STATUS_UNKNOWN" : "BOOKING_STATUS_UNKNOWN",
+          "Square is still confirming this appointment or payment. Do not start another booking. Wait a moment, then retry once with the same details or check your email.",
           503
         );
+      }
+
+      if (stage === "payment authorization" && err.status > 0 && err.status < 500) {
+        delete state.sourceTokenFingerprint;
+        state.paymentAttempt = (state.paymentAttempt ?? 0) + 1;
+        if (state.paymentAttempt >= 3) {
+          await deletePendingOperation(runtime.OPERATIONS_DB, "booking", input.operationId, fingerprint, ownerToken);
+          return jsonError("PAYMENT_DECLINED", "Your card was not charged. Please wait before trying another card or contact the studio.", 402);
+        }
+        await saveOperationState(runtime.OPERATIONS_DB, "booking", input.operationId, fingerprint, ownerToken, state);
+        await releaseOperationLease(runtime.OPERATIONS_DB, "booking", input.operationId, fingerprint, ownerToken);
+        return jsonError("PAYMENT_FAILED", "Your card was not charged. Check your card details and try again, or contact the studio.", 402);
+      }
+
+      if (stage === "booking creation" && paymentId) {
+        try {
+          await cancelPayment(env, paymentId);
+        } catch {
+          return jsonError("PAYMENT_STATUS_UNKNOWN", "The card authorization could not be reconciled. Do not retry or submit another payment; please contact the studio.", 503);
+        }
+      }
+      if (stage === "payment reconciliation" && bookingId) {
+        return jsonError("PAYMENT_STATUS_UNKNOWN", "The appointment exists, but payment needs review. Do not submit another booking or payment; please contact the studio.", 503);
       }
       await deletePendingOperation(
         runtime.OPERATIONS_DB,
@@ -312,6 +504,13 @@ export const POST: APIRoute = async ({ request }) => {
           "SQUARE_UNAVAILABLE",
           "We couldn't save your contact details with Square. No appointment was created. Please wait a moment and try again.",
           502
+        );
+      }
+      if (stage.startsWith("payment")) {
+        return jsonError(
+          err.codes.includes("PAYMENT_TERMINAL") ? "PAYMENT_DECLINED" : "PAYMENT_FAILED",
+          "Your card was not charged. Check your card details and try again, or contact the studio.",
+          402
         );
       }
       if (err.status === 401 || err.status === 403) {
@@ -353,7 +552,12 @@ export const POST: APIRoute = async ({ request }) => {
     displayTime: fmt.format(new Date(booked)),
     timezone: env.BOOKING_TIMEZONE,
     durationMinutes: variation!.durationMinutes,
-    amountDueAtVisit: { amount: variation!.amount, currency: variation!.currency },
+    paymentMethod: input.paymentMethod,
+    total: { amount: totalAmount, currency: state.currency! },
+    ...(input.paymentMethod === "PAY_NOW"
+      ? { amountPaid: { amount: totalAmount, currency: state.currency! }, paymentId }
+      : { amountDueAtVisit: { amount: totalAmount, currency: state.currency! } }),
+    ...(discountAmount ? { discount: { amount: discountAmount, code: "FIRST1" } } : {}),
   };
   try {
     await completeOperation(

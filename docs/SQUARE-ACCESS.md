@@ -127,7 +127,8 @@ Verified in the production Square Dashboard on 2026-08-25:
   $49/month/location. Keep the default SMS rather than starting a paid trial.
 - The accepted-appointment email and reminder email include warm, concise
   Soluna Touch Therapy branding, appointment date/time, studio address,
-  pay-at-visit guidance, and the business contact number.
+  pay-at-visit guidance, and the business contact number. This copy must be
+  revised before optional appointment prepayment is enabled in production.
 - Erika's team profile has both email and SMS booking notifications enabled.
   Both settings persisted after a dashboard reload.
 - Erika is bookable for all six configured service variations and appointments

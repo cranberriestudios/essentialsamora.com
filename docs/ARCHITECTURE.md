@@ -71,19 +71,25 @@ it; booking creation refreshes the token when necessary.
 
 ## Booking orchestration
 
-Appointments are paid in person. `/api/booking/create` performs these steps:
+Appointments support optional full prepayment while retaining pay-at-visit.
+`/api/booking/create` performs these steps:
 
 1. Validate the browser request with the shared Zod contract.
 2. Resolve the configured Square service variation.
 3. Check Square's business booking status and obtain the OAuth token.
 4. Re-search the exact selected time because displayed availability is not a
    reservation.
-5. Atomically acquire a pending operation lease before any customer or booking
+5. Rate-limit new operations using hashed hourly IP and email buckets.
+6. Atomically acquire a pending operation lease before any customer or booking
    mutation.
-6. Resolve authoritative price, duration, currency, and catalog version.
-7. Find the customer by email or create one idempotently.
-8. Create the appointment with the persisted operation ID.
-9. Persist and return the sanitized confirmation.
+7. Resolve authoritative price, duration, currency, and catalog version.
+8. Find the customer by email or create one idempotently.
+9. For Pay Now, authorize the catalog-derived total without capturing it and
+   persist the payment ID in private operation state.
+10. Create the appointment with the persisted operation ID and persist its ID
+   and version.
+11. For Pay Now, capture the authorization after the booking exists.
+12. Persist and return the sanitized confirmation.
 
 Pending retries with the same request fingerprint bypass step 4. Only the D1
 lease owner may replay the same Square idempotency keys; concurrent callers wait
@@ -92,7 +98,11 @@ response after Square created an appointment: the occupied slot does not block
 reconciliation, and a completed D1 result can be returned directly. Completion
 and definitive-failure cleanup are fenced by fingerprint and owner token. A
 changed request cannot reuse a pending operation ID. Completed records expire
-after 48 hours.
+after 48 hours. Private saga state lets an expired lease reconcile the same
+authorization and booking without retaining card tokens or creating duplicate
+payments. Definitive booking failures void an authorization. Any unresolved
+capture after booking fails closed for manual review rather than risking a
+second charge or canceling an appointment whose payment state is uncertain.
 
 ## Store checkout orchestration
 

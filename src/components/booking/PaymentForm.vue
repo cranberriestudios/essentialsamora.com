@@ -17,7 +17,9 @@ declare global {
   }
 }
 
-const props = defineProps<{ amountLabel: string }>();
+const props = withDefaults(defineProps<{ amountLabel: string; purpose?: "order" | "appointment" }>(), {
+  purpose: "order",
+});
 const emit = defineEmits<{
   tokenized: [token: string];
   error: [message: string];
@@ -60,7 +62,7 @@ onMounted(async () => {
     ready.value = true;
   } catch {
     failed.value = true;
-    emit("error", "Secure card fields could not load. Please refresh or call us to order.");
+    emit("error", `Secure card fields could not load. Please refresh or call us to book or order.`);
   }
 });
 
@@ -88,7 +90,7 @@ defineExpose({ tokenize });
 <template>
   <div>
     <p class="mb-3 text-sm text-amora-ink-soft">
-      Secure payment: {{ props.amountLabel }} charged when your order is placed. Card details
+      Secure payment: {{ props.amountLabel }} charged when your {{ props.purpose }} is confirmed. Card details
       are encrypted by Square and never touch our servers.
     </p>
     <div

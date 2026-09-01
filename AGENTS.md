@@ -58,12 +58,15 @@ LegalAssumption drafting notice; `◆` marks decisions awaiting Erika's confirma
 ## Architecture rules (contract with the brief)
 
 - Square is infra, not UI. Booking/payment never bounce to a Square-hosted URL.
-- `/api/booking/create` is pay-at-visit and its order is load-bearing: validate
-  → authorize OAuth → recheck availability → resolve catalog/customer → book.
+- `/api/booking/create` supports pay-at-visit and optional full prepayment. Its
+  order is load-bearing: validate → authorize OAuth → recheck availability →
+  resolve catalog/customer → authorize payment when selected → book → capture.
 - Pending booking operations in D1 must bypass the stale-slot check and replay
   the same Square idempotency keys; never rotate an operation ID after an
   unknown outcome. Only the caller holding the operation lease may mutate
   Square, complete the record, or delete a definitive failure.
+- New booking operations are rate-limited by hashed IP and email identities;
+  retries of an existing idempotent operation must not consume another attempt.
 - Payment amounts come from Square Catalog server-side. The browser never
   supplies prices, durations, location IDs, or catalog versions.
 - Availability only comes from Square `availability/search`; never fabricate slots
@@ -73,8 +76,8 @@ LegalAssumption drafting notice; `◆` marks decisions awaiting Erika's confirma
   unknown or unconfigured mappings.
 - CBD transactions are enabled only while the recorded Square CBD approval
   remains valid (see `docs/SQUARE-ACCESS.md`).
-- Square Web Payments SDK loads only during product checkout. Appointment
-  payment is collected in person.
+- Square Web Payments SDK loads only during product checkout or when the client
+  explicitly chooses Pay Now for an appointment.
 - Keep marketing pages static (`export const prerender = true`); new SSR needs a
   reason.
 - Re-run `npx wrangler types` if bindings change.

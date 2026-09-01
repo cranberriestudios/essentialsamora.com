@@ -15,8 +15,8 @@ booking and product-checkout UI are native to this site.
 | Language       | TypeScript (strict, `noUncheckedIndexedAccess`)                   |
 | CSS            | Tailwind CSS 4 + `@theme` design tokens (`src/styles/global.css`) |
 | Validation     | Zod (browser ↔ Worker contracts in `src/lib/contracts/`)          |
-| Appointments   | Square Bookings OAuth; payment collected in person                |
-| Store payments | Square Web Payments SDK loaded only during product checkout       |
+| Appointments   | Square Bookings OAuth; optional online payment or pay at visit     |
+| Payments       | Square Web Payments SDK loaded only when online payment is chosen  |
 | Backend APIs   | Square Bookings / Customers / Catalog / Payments                  |
 | Hosting        | Cloudflare Workers (static assets + Worker SSR for API routes)    |
 | Tests          | Vitest (unit) · Playwright (e2e)                                  |

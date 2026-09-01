@@ -1,8 +1,148 @@
 {
   "version": 1,
-  "syncedAt": null,
-  "services": {},
-  "products": {},
-  "serviceVariations": {},
-  "productVariations": {}
+  "syncedAt": "2026-09-01T16:41:39.126Z",
+  "services": {
+    "deep-tissue-swedish-massage": {
+      "slug": "deep-tissue-swedish-massage",
+      "name": "Deep Tissue / Swedish Massage",
+      "shortName": "Deep Tissue / Swedish Massage",
+      "tagline": "A tailored blend of deep tissue and Swedish techniques with trigger point release and polarity work to ease tension, reduce stress, and improve circulation.",
+      "description": "A tailored blend of deep tissue and Swedish techniques with trigger point release and polarity work to ease tension, reduce stress, and improve circulation.",
+      "durations": [
+        60,
+        120
+      ],
+      "priceLabel": "From $75",
+      "priceFrom": 75,
+      "image": "https://items-images-production.s3.us-west-2.amazonaws.com/files/914e23c2549be3ab51d0be87d797ed580130056a/original.png",
+      "imageAlt": "Soluna Touch Therapy treatment room"
+    },
+    "luminous-glow-red-light-therapy": {
+      "slug": "luminous-glow-red-light-therapy",
+      "name": "Luminous Glow (Red Light Therapy)",
+      "shortName": "Luminous Glow (Red Light Therapy)",
+      "tagline": "A one-hour massage with rotating red light therapy for warmth, renewal, and radiant circulation.",
+      "description": "A one-hour massage with rotating red light therapy for warmth, renewal, and radiant circulation.",
+      "durations": [
+        60
+      ],
+      "priceLabel": "$90 · 1 hr",
+      "priceFrom": 90,
+      "image": "https://items-images-production.s3.us-west-2.amazonaws.com/files/d8ca4224eebf7e08013ff55dae2c1813167e1388/original.jpeg",
+      "imageAlt": "Luminous Glow red light therapy"
+    },
+    "fragrant-flow-aromatherapy": {
+      "slug": "fragrant-flow-aromatherapy",
+      "name": "Fragrant Flow (Aromatherapy)",
+      "shortName": "Fragrant Flow (Aromatherapy)",
+      "tagline": "A one-hour aromatherapy massage with one to three essential oils chosen and blended into the massage oil.",
+      "description": "A one-hour aromatherapy massage with one to three essential oils chosen and blended into the massage oil.",
+      "durations": [
+        60
+      ],
+      "priceLabel": "$85 · 1 hr",
+      "priceFrom": 85,
+      "image": "https://items-images-production.s3.us-west-2.amazonaws.com/files/ea42fe721a4c3b5f4bdcb99c791a21c8f946a53b/original.png",
+      "imageAlt": "Fragrant Flow aromatherapy oils"
+    },
+    "deep-dive": {
+      "slug": "deep-dive",
+      "name": "Deep Dive: 2-Hour Restorative",
+      "shortName": "Deep Dive: 2-Hour Restorative",
+      "tagline": "Two full hours of restorative deep tissue and Swedish massage with trigger point release, polarity work, and unhurried head-to-toe attention.",
+      "description": "Two full hours of restorative deep tissue and Swedish massage with trigger point release, polarity work, and unhurried head-to-toe attention.",
+      "durations": [
+        120
+      ],
+      "priceLabel": "$140 · 2 hr",
+      "priceFrom": 140,
+      "image": "https://items-images-production.s3.us-west-2.amazonaws.com/files/510d5b455fe0bddce229803ccf8d72914d73ba1c/original.jpeg",
+      "imageAlt": "Soluna Touch Therapy studio"
+    },
+    "herbal-throw": {
+      "slug": "herbal-throw",
+      "name": "Herbal Throw (CBD or Arnica Infusion)",
+      "shortName": "Herbal Throw (CBD or Arnica Infusion)",
+      "tagline": "A one-hour CBD or arnica infusion massage with nourishing oils to calm inflammation and soften soreness.",
+      "description": "A one-hour CBD or arnica infusion massage with nourishing oils to calm inflammation and soften soreness.",
+      "durations": [
+        60
+      ],
+      "priceLabel": "$100 · 1 hr",
+      "priceFrom": 100,
+      "image": "https://items-images-production.s3.us-west-2.amazonaws.com/files/dc4dad42fe6235332ef9aa098512a4eb927e2a30/original.jpeg",
+      "imageAlt": "Herbal infusion oils and botanicals"
+    }
+  },
+  "products": {
+    "de-blest-body-butter": {
+      "slug": "de-blest-body-butter",
+      "name": "De'Blest Body Butter",
+      "price": 60,
+      "tagline": "500mg CBD per oz, infused to help ease aches and pains.",
+      "description": [
+        "500mg CBD per oz, infused to help ease aches and pains."
+      ],
+      "cbd": true,
+      "image": "https://items-images-production.s3.us-west-2.amazonaws.com/files/e2f5e6879aea2d18c4af37be3a97da07bf2a02a4/original.png",
+      "imageAlt": "De'Blest Body Butter jar",
+      "extraImages": [
+        "/assets/img/products/de-blest-body-butter-alt"
+      ]
+    },
+    "solar-flare": {
+      "slug": "solar-flare",
+      "name": "Solar Flare",
+      "price": 35,
+      "size": "4 oz",
+      "tagline": "A warming 4 oz body oil with sunflower oil, arnica, shea, coconut, and castor oil.",
+      "description": [
+        "A warming 4 oz body oil with sunflower oil, arnica, shea, coconut, and castor oil."
+      ],
+      "cbd": false,
+      "image": "https://items-images-production.s3.us-west-2.amazonaws.com/files/57b015975b571f1d72f78bd045a8aa96e7b1990c/original.jpeg",
+      "imageAlt": "Solar Flare 4 oz body oil bottle",
+      "extraImages": [
+        "/assets/img/products/solar-flare-alt1",
+        "/assets/img/products/solar-flare-alt2"
+      ]
+    },
+    "bengal-butter": {
+      "slug": "bengal-butter",
+      "name": "Bengal Butter",
+      "price": 25,
+      "tagline": "A golden turmeric and essential oil body butter crafted for joints, muscles, and sinuses.",
+      "description": [
+        "A golden turmeric and essential oil body butter crafted for joints, muscles, and sinuses."
+      ],
+      "cbd": false,
+      "image": "https://items-images-production.s3.us-west-2.amazonaws.com/files/575f29b95d82b4a943f7d21146b88c41f1696a61/original.jpeg",
+      "imageAlt": "Bengal Butter jar"
+    }
+  },
+  "serviceVariations": {
+    "deep-tissue-swedish-massage:60": {
+      "variationId": "Y2MPNYB7O5XEKWGJQW3DGZIK"
+    },
+    "deep-tissue-swedish-massage:120": {
+      "variationId": "SQYFVZOK2SNOCS6NQZC56YS7"
+    },
+    "luminous-glow-red-light-therapy:60": {
+      "variationId": "OHFTC3ETDW443EOAPXHJKJ5W"
+    },
+    "fragrant-flow-aromatherapy:60": {
+      "variationId": "IFM3JVK5MHXLN7JTB72H2744"
+    },
+    "deep-dive:120": {
+      "variationId": "X2376IX3GWBFR5JWYMUNK2VM"
+    },
+    "herbal-throw:60": {
+      "variationId": "WAIWMX3RL3GOMLMMMR2VCLY2"
+    }
+  },
+  "productVariations": {
+    "de-blest-body-butter": "7MR4E2NEXRK3GTLKOWVVC2MI",
+    "solar-flare": "V5TBZLQEYGBE2FT3DVYAVICK",
+    "bengal-butter": "2RUCFJUSULYYYVCA5QM674IW"
+  }
 }

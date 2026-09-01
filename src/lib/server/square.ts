@@ -120,7 +120,7 @@ export async function searchAvailability(args: {
 }
 
 export interface CreateBookingResult {
-  booking?: { id?: string; status?: string; startAt?: string };
+  booking?: { id?: string; version?: number; status?: string; startAt?: string };
   errors?: unknown;
 }
 
@@ -178,6 +178,23 @@ export async function createBooking(args: {
       },
     },
   });
+}
+
+export async function hasCustomerBookings(env: SquareEnv, customerId: string, accessToken: string): Promise<boolean> {
+  let cursor: string | undefined;
+  do {
+    const query = new URLSearchParams({ customer_id: customerId, limit: "100" });
+    if (cursor) query.set("cursor", cursor);
+    const result = await squareFetch<{
+      bookings?: { status?: string }[];
+      cursor?: string;
+    }>({ env, path: `/v2/bookings?${query}`, accessToken });
+    if ((result.bookings ?? []).some((booking) =>
+      booking.status !== "DECLINED" && !booking.status?.startsWith("CANCELLED")
+    )) return true;
+    cursor = result.cursor;
+  } while (cursor);
+  return false;
 }
 
 /* ------------------------------ customers ----------------------------- */
@@ -269,6 +286,8 @@ interface PaymentResult {
   payment?: { id?: string; status?: string };
 }
 
+export type PaymentStatus = "APPROVED" | "COMPLETED" | "CANCELED" | "FAILED" | "PENDING";
+
 export async function authorizePayment(args: {
   env: SquareEnv;
   idempotencyKey: string;
@@ -277,7 +296,7 @@ export async function authorizePayment(args: {
   amount: number;
   currency: string;
   note: string;
-}): Promise<string> {
+}): Promise<{ id: string; status: PaymentStatus }> {
   const { env, idempotencyKey, sourceToken, customerId, amount, currency, note } = args;
   const res = await squareFetch<PaymentResult>({
     env,
@@ -293,14 +312,35 @@ export async function authorizePayment(args: {
       note,
     },
   });
-  if (!res.payment?.id) throw new SquareApiError(500, ["PAYMENT"], "payment id missing");
-  return res.payment.id;
+  if (!res.payment?.id || !res.payment.status || !["APPROVED", "PENDING"].includes(res.payment.status)) {
+    throw new SquareApiError(402, ["PAYMENT_FAILED"], "payment authorization failed");
+  }
+  return { id: res.payment.id, status: res.payment.status as "APPROVED" | "PENDING" };
+}
+
+export async function getPayment(env: SquareEnv, paymentId: string): Promise<PaymentStatus> {
+  const res = await squareFetch<PaymentResult>({ env, path: `/v2/payments/${encodeURIComponent(paymentId)}` });
+  if (!res.payment?.status) throw new SquareApiError(500, ["PAYMENT"], "payment status missing");
+  return res.payment.status as PaymentStatus;
 }
 
 export async function completePayment(env: SquareEnv, paymentId: string): Promise<void> {
-  await squareFetch({ env, path: `/v2/payments/${encodeURIComponent(paymentId)}/complete`, method: "POST" });
+  const res = await squareFetch<PaymentResult>({ env, path: `/v2/payments/${encodeURIComponent(paymentId)}/complete`, method: "POST" });
+  if (res.payment?.status !== "COMPLETED") {
+    throw new SquareApiError(500, ["PAYMENT_STATUS_UNKNOWN"], "payment completion not confirmed");
+  }
 }
 
 export async function cancelPayment(env: SquareEnv, paymentId: string): Promise<void> {
   await squareFetch({ env, path: `/v2/payments/${encodeURIComponent(paymentId)}/cancel`, method: "POST" });
+}
+
+export async function cancelBooking(env: SquareEnv, bookingId: string, version: number, accessToken: string, idempotencyKey: string): Promise<void> {
+  await squareFetch({
+    env,
+    path: `/v2/bookings/${encodeURIComponent(bookingId)}/cancel`,
+    method: "POST",
+    accessToken,
+    body: { idempotency_key: idempotencyKey, booking_version: version },
+  });
 }

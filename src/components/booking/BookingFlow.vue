@@ -2,6 +2,7 @@
 import { computed, nextTick, onMounted, ref } from "vue";
 import { customerSchema, type ApiError, type AvailabilityResponse, type BookingConfirmation, type CustomerInput } from "../../lib/contracts/booking";
 import { business } from "../../data/business";
+import PaymentForm from "./PaymentForm.vue";
 
 interface FlowService {
   slug: string;
@@ -17,12 +18,13 @@ const props = defineProps<{
   preselect?: string;
 }>();
 
-type Step = "service" | "time" | "details" | "done";
+type Step = "service" | "time" | "details" | "payment" | "done";
 
 const steps: { id: Step; label: string }[] = [
   { id: "service", label: "Service" },
   { id: "details", label: "Your details" },
   { id: "time", label: "Date & time" },
+  { id: "payment", label: "Payment" },
 ];
 
 const initial = props.services.find((s) => s.slug === props.preselect);
@@ -38,11 +40,17 @@ const submitting = ref(false);
 const error = ref<string>("");
 const notice = ref<string>("");
 const confirmation = ref<BookingConfirmation | null>(null);
+const paymentMethod = ref<"AT_VISIT" | "PAY_NOW">("AT_VISIT");
+const promoCode = ref("");
+const quote = ref<{ total: { amount: number; currency: string }; discount: { amount: number; code: string } | null } | null>(null);
+const loadingQuote = ref(false);
+const paymentForm = ref<{ tokenize: () => Promise<void> } | null>(null);
 const stepHeading = ref<HTMLElement | null>(null);
 const availabilityAnnouncement = ref("");
 const bookingStatus = ref<"checking" | "available" | "unavailable">("checking");
 let operationId = crypto.randomUUID();
 let pendingRequest = "";
+let pendingSourceToken = "";
 const pendingBookingKey = "amora:pending-booking";
 
 const customer = ref({ givenName: "", familyName: "", email: "", phone: "" });
@@ -61,7 +69,8 @@ const minDate = studioDate();
 const serviceKey = computed(() =>
   service.value && duration.value ? `${service.value.slug}:${duration.value}` : ""
 );
-const stepIndex = computed(() => steps.findIndex((s) => s.id === step.value));
+const visibleSteps = computed(() => steps.filter((s) => s.id !== "payment" || paymentMethod.value === "PAY_NOW"));
+const stepIndex = computed(() => visibleSteps.value.findIndex((s) => s.id === step.value));
 
 onMounted(async () => {
   try {
@@ -206,7 +215,36 @@ async function toTime() {
   await focusStep("time");
 }
 
-async function submitBooking() {
+async function continueFromTime() {
+  if (paymentMethod.value === "AT_VISIT") {
+    await submitBooking();
+    return;
+  }
+  loadingQuote.value = true;
+  error.value = "";
+  try {
+    const response = await fetch("/api/booking/quote", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ serviceKey: serviceKey.value, email: customer.value.email, promoCode: promoCode.value || undefined }),
+    });
+    const body = await response.json().catch(() => null) as
+      | { total?: { amount: number; currency: string }; discount?: { amount: number; code: string } | null; error?: { message?: string } }
+      | null;
+    if (!response.ok || !body?.total) {
+      error.value = body?.error?.message ?? "Could not confirm the current price. Please try again.";
+      return;
+    }
+    quote.value = { total: body.total, discount: body.discount ?? null };
+    await focusStep("payment");
+  } catch {
+    error.value = "Network problem while confirming the price. Please try again.";
+  } finally {
+    loadingQuote.value = false;
+  }
+}
+
+async function submitBooking(sourceToken?: string) {
   error.value = "";
   const parsed = customerSchema.safeParse(customer.value);
   if (!parsed.success) {
@@ -219,6 +257,9 @@ async function submitBooking() {
     startAt: selectedSlot.value,
     customer: customer.value,
     note: note.value || undefined,
+    paymentMethod: paymentMethod.value,
+    promoCode: promoCode.value || undefined,
+    expectedTotal: paymentMethod.value === "PAY_NOW" ? quote.value?.total : undefined,
   };
   const requestFingerprint = await fingerprintRequest(requestInput);
   if (pendingRequest && pendingRequest !== requestFingerprint) {
@@ -238,6 +279,7 @@ async function submitBooking() {
       body: JSON.stringify({
         operationId,
         ...requestInput,
+        sourceToken,
       }),
     });
     const body = (await res.json().catch(() => null)) as
@@ -245,8 +287,9 @@ async function submitBooking() {
       | null;
     if (!res.ok || !body || !("bookingId" in body)) {
       error.value = body?.error?.message ?? "Something went wrong. Please try again.";
-      const outcomeUnknown = body?.error?.code === "BOOKING_STATUS_UNKNOWN";
-      if (!outcomeUnknown) {
+      const preserveOperation = body?.error?.code === "BOOKING_STATUS_UNKNOWN" || body?.error?.code === "PAYMENT_STATUS_UNKNOWN" || body?.error?.code === "PAYMENT_FAILED";
+      if (body?.error?.code === "PAYMENT_FAILED") pendingSourceToken = "";
+      if (!preserveOperation) {
         // A definitive API response is safe to retry with a fresh idempotency key.
         operationId = crypto.randomUUID();
         pendingRequest = "";
@@ -258,11 +301,23 @@ async function submitBooking() {
         void loadSlots();
       } else if (body?.error?.code === "VALIDATION") {
         await focusCustomerField(body.error.field);
+      } else if (body?.error?.code === "BOOKING_FAILED") {
+        pendingSourceToken = "";
+        await focusStep("time");
+        void loadSlots();
+      } else if (body?.error?.code === "PROMO_NOT_ELIGIBLE") {
+        promoCode.value = "";
+        quote.value = null;
+        await continueFromTime();
+      } else if (body?.error?.code === "QUOTE_CHANGED") {
+        quote.value = null;
+        await continueFromTime();
       }
       return;
     }
     confirmation.value = body as BookingConfirmation;
     pendingRequest = "";
+    pendingSourceToken = "";
     sessionStorage.removeItem(pendingBookingKey);
     await focusStep("done");
     notice.value = "Your appointment is booked.";
@@ -271,6 +326,30 @@ async function submitBooking() {
   } finally {
     submitting.value = false;
   }
+}
+
+function submitPayment() {
+  error.value = "";
+  submitting.value = true;
+  if (pendingSourceToken) {
+    void submitBooking(pendingSourceToken);
+    return;
+  }
+  if (!paymentForm.value) {
+    paymentError("Secure card fields are not ready yet.");
+    return;
+  }
+  void paymentForm.value.tokenize().catch(() => paymentError("Please check your card details and try again."));
+}
+
+function paymentTokenized(token: string) {
+  pendingSourceToken = token;
+  void submitBooking(pendingSourceToken);
+}
+
+function paymentError(message: string) {
+  error.value = message;
+  submitting.value = false;
 }
 
 function changeDuration() {
@@ -296,7 +375,7 @@ function changeDuration() {
     <template v-else>
     <ol v-if="step !== 'done'" class="mb-8 flex list-none flex-wrap gap-x-6 gap-y-2 p-0" aria-label="Booking progress">
       <li
-        v-for="(s, i) in steps"
+        v-for="(s, i) in visibleSteps"
         :key="s.id"
         :aria-current="s.id === step ? 'step' : undefined"
         :class="[
@@ -416,9 +495,9 @@ function changeDuration() {
           type="button"
           class="rounded-full bg-amora-terra px-6 py-2.5 font-semibold text-white hover:bg-amora-terra-deep disabled:opacity-50"
           :disabled="!selectedSlot || submitting"
-          @click="submitBooking"
+          @click="continueFromTime"
         >
-          {{ submitting ? "Booking…" : "Book appointment" }}
+          {{ submitting || loadingQuote ? "Confirming…" : paymentMethod === "PAY_NOW" ? "Continue to payment" : "Book appointment" }}
         </button>
       </div>
     </section>
@@ -445,6 +524,26 @@ function changeDuration() {
             class="w-full rounded-lg border border-amora-ink-soft/70 bg-white px-3 py-2" />
           <p class="mt-1 text-xs text-amora-ink-soft">Confirmation and reminders go here.</p>
         </div>
+        <fieldset class="border-0 p-0">
+          <legend class="mb-2 text-sm font-semibold">When would you like to pay?</legend>
+          <div class="grid gap-2 sm:grid-cols-2">
+            <label :class="['cursor-pointer rounded-xl border p-3', paymentMethod === 'AT_VISIT' ? 'border-amora-terra bg-amora-cream-deep' : 'border-amora-ink-soft/70 bg-white']">
+              <input v-model="paymentMethod" type="radio" value="AT_VISIT" name="payment-method" />
+              <span class="ml-2 font-semibold">Pay at your visit</span>
+              <span class="mt-1 block pl-6 text-xs text-amora-ink-soft">Reserve now and pay Erika in person.</span>
+            </label>
+            <label :class="['cursor-pointer rounded-xl border p-3', paymentMethod === 'PAY_NOW' ? 'border-amora-terra bg-amora-cream-deep' : 'border-amora-ink-soft/70 bg-white']">
+              <input v-model="paymentMethod" type="radio" value="PAY_NOW" name="payment-method" />
+              <span class="ml-2 font-semibold">Pay now</span>
+              <span class="mt-1 block pl-6 text-xs text-amora-ink-soft">Pay securely online after choosing a time.</span>
+            </label>
+          </div>
+        </fieldset>
+        <div>
+          <label for="promo-code" class="mb-1 block text-sm font-semibold">Promo code <span class="font-normal text-amora-ink-soft">(optional)</span></label>
+          <input id="promo-code" v-model="promoCode" type="text" autocomplete="off" maxlength="32" class="w-full rounded-lg border border-amora-ink-soft/70 bg-white px-3 py-2 uppercase" />
+          <p class="mt-1 text-xs text-amora-ink-soft">New clients can use <code>FIRST1</code> for $15 off their first visit, including Pay Now.</p>
+        </div>
         <div>
           <label for="phone" class="mb-1 block text-sm font-semibold">Phone</label>
           <input id="phone" v-model="customer.phone" type="tel" autocomplete="tel" required
@@ -456,7 +555,7 @@ function changeDuration() {
             class="w-full rounded-lg border border-amora-ink-soft/70 bg-white px-3 py-2"></textarea>
         </div>
         <p class="m-0 rounded-xl bg-amora-cream-deep p-3 text-sm leading-relaxed text-amora-ink-soft">
-          <em>First visit? Mention <code class="rounded bg-amora-ink px-2 py-0.5 font-mono text-[0.82em] font-bold not-italic tracking-wider text-amora-cream">FIRST1</code> at your appointment for $15 off where eligible.</em> Payment is collected in person.
+          Choose Pay Now for secure online payment, or Pay at Your Visit for maximum flexibility.
         </p>
         <div class="mt-2 flex flex-wrap gap-3">
         <button type="button" class="rounded-full border border-amora-terra px-5 py-2.5 font-semibold text-amora-terra-deep" @click="focusStep('service')">
@@ -472,6 +571,28 @@ function changeDuration() {
       </form>
     </section>
 
+    <section v-else-if="step === 'payment'" aria-labelledby="step-payment-h">
+      <h2 id="step-payment-h" ref="stepHeading" tabindex="-1" class="font-display text-2xl mt-0 mb-2">Pay securely</h2>
+      <p v-if="quote" class="mb-4 text-amora-ink-soft">
+        Appointment total: <strong>${{ (quote.total.amount / 100).toFixed(2) }}</strong>
+        <span v-if="quote.discount"> after the ${{ (quote.discount.amount / 100).toFixed(2) }} {{ quote.discount.code }} discount</span>.
+      </p>
+      <PaymentForm
+        v-if="quote"
+        ref="paymentForm"
+        purpose="appointment"
+        :amount-label="`$${(quote.total.amount / 100).toFixed(2)}`"
+        @tokenized="paymentTokenized"
+        @error="paymentError"
+      />
+      <div class="mt-6 flex flex-wrap gap-3">
+        <button type="button" class="rounded-full border border-amora-terra px-5 py-2.5 font-semibold text-amora-terra-deep" :disabled="submitting" @click="focusStep('time')">Back</button>
+        <button type="button" class="rounded-full bg-amora-terra px-6 py-2.5 font-semibold text-white hover:bg-amora-terra-deep disabled:opacity-50" :disabled="submitting" @click="submitPayment">
+          {{ submitting ? "Confirming…" : "Pay & book appointment" }}
+        </button>
+      </div>
+    </section>
+
     <!-- Confirmation -->
     <section v-else aria-labelledby="step-done-h">
       <h2 id="step-done-h" ref="stepHeading" tabindex="-1" class="font-display text-3xl mt-0 mb-2">You're booked</h2>
@@ -485,12 +606,12 @@ function changeDuration() {
         <dd class="m-0">{{ confirmation.displayTime }}</dd>
         <dt class="font-semibold">Length</dt>
         <dd class="m-0">{{ confirmation.durationMinutes }} minutes</dd>
-        <dt class="font-semibold">Due at visit</dt>
-        <dd class="m-0">${{ (confirmation.amountDueAtVisit.amount / 100).toFixed(2) }}</dd>
+        <dt class="font-semibold">{{ confirmation.paymentMethod === "PAY_NOW" ? "Paid online" : "Due at visit" }}</dt>
+        <dd class="m-0">${{ (((confirmation.amountPaid ?? confirmation.amountDueAtVisit)?.amount ?? confirmation.total.amount) / 100).toFixed(2) }}</dd>
         <dt class="font-semibold">Reference</dt>
         <dd class="m-0 break-all font-mono text-xs">{{ confirmation.bookingId }}</dd>
       </dl>
-      <p class="mt-4 text-sm italic text-amora-ink-soft">First visit? Mention <code class="rounded bg-amora-ink px-2 py-0.5 font-mono text-[0.82em] font-bold not-italic tracking-wider text-amora-cream">FIRST1</code> at checkout for $15 off where eligible.</p>
+      <p v-if="confirmation?.discount" class="mt-4 text-sm italic text-amora-ink-soft">{{ confirmation.discount.code }} discount applied: ${{ (confirmation.discount.amount / 100).toFixed(2) }} off.</p>
       <p class="mt-6 text-sm text-amora-ink-soft">
         24 hours' notice required to cancel or reschedule. See our
         <a href="/policies/" class="text-amora-terra-deep font-semibold">booking policies</a>.

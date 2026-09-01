@@ -49,14 +49,31 @@ export const customerSchema = z.object({
 });
 export type CustomerInput = z.infer<typeof customerSchema>;
 
+export const paymentMethodSchema = z.enum(["AT_VISIT", "PAY_NOW"]);
+
 export const createBookingRequestSchema = z.object({
   operationId: z.string().uuid(),
   serviceKey: serviceKeySchema,
   startAt: z.string().datetime({ offset: true }),
   customer: customerSchema,
   note: z.string().trim().max(500).optional(),
+  paymentMethod: paymentMethodSchema.default("AT_VISIT"),
+  sourceToken: z.string().trim().min(1).max(2048).optional(),
+  promoCode: z.string().trim().toUpperCase().max(32).optional(),
+  expectedTotal: z.object({ amount: z.number().int().nonnegative(), currency: z.string().length(3) }).optional(),
 });
 export type CreateBookingRequest = z.infer<typeof createBookingRequestSchema>;
+
+export const bookingQuoteRequestSchema = z.object({
+  serviceKey: serviceKeySchema,
+  email: z.string().trim().email().max(254),
+  promoCode: z.string().trim().toUpperCase().max(32).optional(),
+});
+
+export interface BookingQuote {
+  total: { amount: number; currency: string };
+  discount: { amount: number; code: string } | null;
+}
 
 export interface BookingConfirmation {
   bookingId: string;
@@ -65,7 +82,12 @@ export interface BookingConfirmation {
   displayTime: string;
   timezone: string;
   durationMinutes: number;
-  amountDueAtVisit: { amount: number; currency: string };
+  paymentMethod: "AT_VISIT" | "PAY_NOW";
+  total: { amount: number; currency: string };
+  amountDueAtVisit?: { amount: number; currency: string };
+  amountPaid?: { amount: number; currency: string };
+  paymentId?: string;
+  discount?: { amount: number; code: string };
 }
 
 export const apiErrorCodes = [
@@ -75,6 +97,10 @@ export const apiErrorCodes = [
   "BOOKING_STATUS_UNKNOWN",
   "PAYMENT_DECLINED",
   "PAYMENT_FAILED",
+  "PAYMENT_STATUS_UNKNOWN",
+  "QUOTE_CHANGED",
+  "PROMO_NOT_ELIGIBLE",
+  "RATE_LIMITED",
   "BOOKING_FAILED",
   "SQUARE_UNAVAILABLE",
   "CONFIGURATION",

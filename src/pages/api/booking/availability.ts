@@ -4,6 +4,7 @@ import { ConfigurationError, readEnv } from "../../../lib/server/env";
 import { getBusinessBookingStatus, searchAvailability, SquareApiError } from "../../../lib/server/square";
 import { hasBookingAuthorization } from "../../../lib/server/square-oauth";
 import { addLocalDays, localDateAt, localDateRange } from "../../../lib/server/timezone";
+import { isPreferredBookingStart } from "../../../lib/booking-slots";
 import {
   resolveVariationId,
   ServiceNotConfiguredError,
@@ -86,7 +87,11 @@ export const POST: APIRoute = async ({ request }) => {
       timezone: env.BOOKING_TIMEZONE,
       durationMinutes,
       slots: (result.availabilities ?? [])
-        .filter((a) => typeof a.startAt === "string" && localDateAt(new Date(a.startAt), env.BOOKING_TIMEZONE) === input.date)
+        .filter((a) =>
+          typeof a.startAt === "string" &&
+          localDateAt(new Date(a.startAt), env.BOOKING_TIMEZONE) === input.date &&
+          isPreferredBookingStart(a.startAt, env.BOOKING_TIMEZONE)
+        )
         .map((a) => ({
           startAt: a.startAt as string,
           label: formatter.format(new Date(a.startAt as string)),

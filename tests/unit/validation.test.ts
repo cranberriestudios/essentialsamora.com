@@ -40,6 +40,7 @@ describe("booking contracts", () => {
       },
     });
     expect(ok.success).toBe(true);
+    expect(ok.success && ok.data.paymentMethod).toBe("AT_VISIT");
 
     const noOperationId = createBookingRequestSchema.safeParse({
       serviceKey: "deep-dive:120",
@@ -78,6 +79,31 @@ describe("booking contracts", () => {
       },
     });
     expect(badPhone.success).toBe(false);
+  });
+
+  it("accepts optional appointment prepayment without accepting browser prices", () => {
+    const parsed = createBookingRequestSchema.parse({
+      operationId: "9e781594-7e56-4ce0-930e-6df371fb0138",
+      serviceKey: "deep-dive:120",
+      startAt: "2026-09-01T14:00:00.000-04:00",
+      customer: {
+        givenName: "Joseph",
+        familyName: "Gettings",
+        email: "j@example.com",
+        phone: "3525550100",
+      },
+      paymentMethod: "PAY_NOW",
+      sourceToken: "square-card-token",
+      promoCode: "first1",
+      amount: 1,
+    });
+
+    expect(parsed).toMatchObject({
+      paymentMethod: "PAY_NOW",
+      sourceToken: "square-card-token",
+      promoCode: "FIRST1",
+    });
+    expect("amount" in parsed).toBe(false);
   });
 
   it("never accepts a browser-supplied amount", () => {

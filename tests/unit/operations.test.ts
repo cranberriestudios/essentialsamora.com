@@ -9,6 +9,7 @@ import {
   OperationLeaseLostError,
   operationFingerprint,
   renewOperationLease,
+  saveOperationState,
 } from "../../src/lib/server/operations";
 
 interface TestRow {
@@ -56,6 +57,7 @@ const request: CreateBookingRequest = {
   operationId: "11111111-1111-4111-8111-111111111111",
   serviceKey: "herbal-throw:60",
   startAt: "2026-08-27T20:00:00Z",
+  paymentMethod: "AT_VISIT",
   customer: {
     givenName: "Test",
     familyName: "Customer",
@@ -185,6 +187,24 @@ describe("operation ownership", () => {
         crypto.randomUUID()
       )
     ).rejects.toBeInstanceOf(OperationLeaseLostError);
+  });
+
+  it("persists private saga state behind the active lease", async () => {
+    const database = new FakeDatabase();
+    const ownerToken = crypto.randomUUID();
+
+    await saveOperationState(
+      database as unknown as D1Database,
+      "booking",
+      request.operationId,
+      pendingRow.fingerprint,
+      ownerToken,
+      { paymentId: "payment-id", bookingId: "booking-id" }
+    );
+
+    expect(database.runs[0]?.sql).toContain("private_state = ?");
+    expect(database.runs[0]?.sql).toContain("owner_token = ?");
+    expect(database.runs[0]?.args[0]).toBe('{"paymentId":"payment-id","bookingId":"booking-id"}');
   });
 
   it("does not delete expired records while reading status", async () => {
