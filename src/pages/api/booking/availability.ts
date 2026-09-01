@@ -3,6 +3,7 @@ import { availabilityRequestSchema, type AvailabilityResponse } from "../../../l
 import { ConfigurationError, readEnv } from "../../../lib/server/env";
 import { getBusinessBookingStatus, searchAvailability, SquareApiError } from "../../../lib/server/square";
 import { hasBookingAuthorization } from "../../../lib/server/square-oauth";
+import { addLocalDays, localDateAt, localDateRange } from "../../../lib/server/timezone";
 import {
   resolveVariationId,
   ServiceNotConfiguredError,
@@ -49,17 +50,12 @@ export const POST: APIRoute = async ({ request }) => {
   }
 
   // Enforce the business rule from the Wix policy: bookable up to 1 month out.
-  const dayStart = new Date(`${input.date}T00:00:00`);
-  if (Number.isNaN(dayStart.getTime())) return jsonError("VALIDATION", "Invalid date.", 400);
   const now = new Date();
-  const max = new Date(now);
-  max.setDate(max.getDate() + 31);
-  if (dayStart < new Date(now.toDateString()) || dayStart > max) {
+  const today = localDateAt(now, env.BOOKING_TIMEZONE);
+  if (input.date < today || input.date > addLocalDays(today, 31)) {
     return jsonError("VALIDATION", "Date is outside the bookable window.", 400);
   }
-
-  const nextDay = new Date(dayStart);
-  nextDay.setDate(nextDay.getDate() + 1);
+  const range = localDateRange(input.date, env.BOOKING_TIMEZONE);
 
   try {
     const bookingStatus = await getBusinessBookingStatus(env);
@@ -72,10 +68,7 @@ export const POST: APIRoute = async ({ request }) => {
     const result = await searchAvailability({
       env,
       serviceVariationId: variationId,
-      startAtRange: {
-        startAt: dayStart.toISOString(),
-        endAt: nextDay.toISOString(),
-      },
+      startAtRange: range,
     });
 
     const durationMinutes = Number(input.serviceKey.split(":")[1]);
@@ -93,7 +86,7 @@ export const POST: APIRoute = async ({ request }) => {
       timezone: env.BOOKING_TIMEZONE,
       durationMinutes,
       slots: (result.availabilities ?? [])
-        .filter((a) => typeof a.startAt === "string")
+        .filter((a) => typeof a.startAt === "string" && localDateAt(new Date(a.startAt), env.BOOKING_TIMEZONE) === input.date)
         .map((a) => ({
           startAt: a.startAt as string,
           label: formatter.format(new Date(a.startAt as string)),

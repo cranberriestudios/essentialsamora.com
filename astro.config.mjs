@@ -18,7 +18,7 @@ export default defineConfig({
         "default-src 'self'",
         "base-uri 'self'",
         "object-src 'none'",
-        "img-src 'self' data: https://web.squarecdn.com https://sandbox.web.squarecdn.com",
+        "img-src 'self' data: https://web.squarecdn.com https://sandbox.web.squarecdn.com https://items-images-production.s3.us-west-2.amazonaws.com https://items-images-sandbox.s3.us-west-2.amazonaws.com",
         "font-src 'self' https://square-fonts-production-f.squarecdn.com https://d1g145x70srn7h.cloudfront.net https://cash-f.squarecdn.com",
         "frame-src https://www.google.com https://web.squarecdn.com https://sandbox.web.squarecdn.com",
         "connect-src 'self' https://connect.squareup.com https://connect.squareupsandbox.com https://pci-connect.squareup.com https://pci-connect.squareupsandbox.com",

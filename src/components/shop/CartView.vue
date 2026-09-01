@@ -236,7 +236,7 @@ onBeforeUnmount(() => unsubscribe?.());
         <button type="button" class="py-2 text-sm font-semibold text-amora-ink-soft underline" @click="clearAndFocusCart">Clear cart</button>
       </div>
       <article v-for="line in lines" :key="line.productKey" class="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-4 rounded-[var(--radius-card)] border border-amora-line bg-amora-card p-3 sm:grid-cols-[8rem_minmax(0,1fr)] sm:p-4">
-        <img :src="`${line.product.image}-480w.webp`" :alt="line.product.name" class="aspect-square h-full w-full rounded-xl object-cover" />
+        <img :src="line.product.image.startsWith('https://') ? line.product.image : `${line.product.image}-480w.webp`" :alt="line.product.name" class="aspect-square h-full w-full rounded-xl object-cover" />
         <div class="min-w-0">
           <div class="flex items-start justify-between gap-3"><div><h3 class="m-0 font-display text-xl leading-tight">{{ line.product.name }}</h3><p class="mt-1 text-sm text-amora-ink-soft">${{ line.product.price }}<span v-if="line.product.size"> · {{ line.product.size }}</span></p></div><span class="text-amora-teal" aria-hidden="true">♥</span></div>
           <div class="mt-4 flex flex-wrap items-center gap-3">

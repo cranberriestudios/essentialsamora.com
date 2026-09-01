@@ -48,12 +48,15 @@ const pendingBookingKey = "amora:pending-booking";
 const customer = ref({ givenName: "", familyName: "", email: "", phone: "" });
 const note = ref("");
 
-const maxDate = (() => {
-  const d = new Date();
-  d.setDate(d.getDate() + 31);
-  return d.toISOString().slice(0, 10);
-})();
-const minDate = new Date().toISOString().slice(0, 10);
+function studioDate(daysFromToday = 0) {
+  const date = new Date();
+  date.setUTCDate(date.getUTCDate() + daysFromToday);
+  const parts = new Intl.DateTimeFormat("en-US", { timeZone: business.bookingTimezone, year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(date);
+  const value = (type: Intl.DateTimeFormatPartTypes) => parts.find((part) => part.type === type)?.value ?? "";
+  return `${value("year")}-${value("month")}-${value("day")}`;
+}
+const maxDate = studioDate(31);
+const minDate = studioDate();
 
 const serviceKey = computed(() =>
   service.value && duration.value ? `${service.value.slug}:${duration.value}` : ""

@@ -186,6 +186,13 @@ Decision + date: hybrid personal-token plus least-privilege OAuth, 2026-08-25.
       booking operation; do not upgrade to Plus for API access alone
       (Google Calendar sync alone is not worth $49/mo).
 - [ ] Webhooks: create endpoint → signature key → set `SQUARE_WEBHOOK_URL`
+- [ ] Subscribe to `catalog.version.updated` and `location.updated`; create a
+      protected GitLab pipeline trigger and store its complete URL as the
+      Cloudflare secret `SQUARE_CONTENT_REFRESH_URL`.
+- [ ] Configure protected GitLab variables `SQUARE_ENVIRONMENT`,
+      `SQUARE_API_VERSION`, `SQUARE_LOCATION_ID`, `SQUARE_ACCESS_TOKEN`,
+      `CLOUDFLARE_API_TOKEN`, and `CLOUDFLARE_ACCOUNT_ID` so refresh pipelines
+      can generate the catalog snapshot and deploy it.
 
 ## Blocker report format
 

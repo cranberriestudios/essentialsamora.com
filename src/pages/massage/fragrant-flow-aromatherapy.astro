@@ -15,13 +15,13 @@ const jsonld = {
   url: "https://www.essentialsamora.com/massage/fragrant-flow-aromatherapy/",
   provider: { "@id": "https://www.essentialsamora.com/#soluna" },
   areaServed: "Gainesville, FL",
-  offers: { "@type": "Offer", priceCurrency: "USD", price: "85.00" },
+  offers: { "@type": "Offer", priceCurrency: "USD", price: service.priceFrom.toFixed(2) },
 };
 ---
 
 <BaseLayout
-  title="Fragrant Flow Aromatherapy Massage | Essentials Amora"
-  description="A one-hour aromatherapy massage in Gainesville, FL with 1–3 essential oils of your choice entwined with your massage oil. $85."
+  title={`${service.name} | Essentials Amora`}
+  description={service.description}
   nav="massage"
   jsonld={jsonld}
 >

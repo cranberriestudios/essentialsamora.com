@@ -26,6 +26,7 @@ const {
   cartImage = false,
 } = Astro.props;
 
+const remote = /^https:\/\//.test(src);
 const stem = src.replace(/^\/assets\/img\//, "");
 const files = Object.keys(import.meta.glob("/public/assets/img/**/*.webp"));
 const re = new RegExp(`^/public/assets/img/${stem}-(\\d+)w\\.webp$`);
@@ -36,10 +37,10 @@ const widths = files
   .sort((a, b) => a - b);
 
 const srcset = widths.map((w) => `/assets/img/${stem}-${w}w.webp ${w}w`).join(", ");
-const fallback = `/assets/img/${stem}-1280w.jpg`;
+const fallback = remote ? src : `/assets/img/${stem}-1280w.jpg`;
 ---
 
 <picture>
-  {srcset && <source type="image/webp" srcset={srcset} sizes={sizes} />}
+  {!remote && srcset && <source type="image/webp" srcset={srcset} sizes={sizes} />}
   <img src={fallback} alt={alt} class={cls} loading={loading} fetchpriority={fetchpriority} decoding="async" data-cart-image={cartImage ? "true" : undefined} />
 </picture>

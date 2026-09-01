@@ -12,21 +12,20 @@ export interface SquareServiceTarget {
   variationId: string;
 }
 
-export type ServiceKey =
-  | "deep-tissue-swedish-massage:60"
-  | "deep-tissue-swedish-massage:120"
-  | "herbal-throw:60"
-  | "luminous-glow-red-light-therapy:60"
-  | "fragrant-flow-aromatherapy:60"
-  | "deep-dive:120";
+export type ServiceKey = `${string}:${number}`;
 
-export const squareServiceMap: Record<ServiceKey, SquareServiceTarget> = {
+const configuredServiceMap: Record<ServiceKey, SquareServiceTarget> = {
   "deep-tissue-swedish-massage:60": { variationId: "Y2MPNYB7O5XEKWGJQW3DGZIK" },
   "deep-tissue-swedish-massage:120": { variationId: "SQYFVZOK2SNOCS6NQZC56YS7" },
   "herbal-throw:60": { variationId: "WAIWMX3RL3GOMLMMMR2VCLY2" },
   "luminous-glow-red-light-therapy:60": { variationId: "OHFTC3ETDW443EOAPXHJKJ5W" },
   "fragrant-flow-aromatherapy:60": { variationId: "IFM3JVK5MHXLN7JTB72H2744" },
   "deep-dive:120": { variationId: "X2376IX3GWBFR5JWYMUNK2VM" },
+};
+
+export const squareServiceMap: Record<ServiceKey, SquareServiceTarget> = {
+  ...(squareContent.syncedAt ? {} : configuredServiceMap),
+  ...(squareContent.serviceVariations as Record<ServiceKey, SquareServiceTarget>),
 };
 
 export class ServiceNotConfiguredError extends Error {
@@ -45,3 +44,4 @@ export function resolveVariationId(key: ServiceKey): string {
   if (!target?.variationId) throw new ServiceNotConfiguredError(key);
   return target.variationId;
 }
+import squareContent from "./square-content.generated.json";

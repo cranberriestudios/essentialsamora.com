@@ -6,14 +6,14 @@ import { products } from "../../data/products";
 export const prerender = true;
 
 const product = products.find((p) => p.slug === "solar-flare")!;
-const socialImage = `${product.image}-1280w.jpg`;
+const socialImage = /^https:\/\//.test(product.image) ? product.image : `${product.image}-1280w.jpg`;
 const jsonld = {
   "@context": "https://schema.org",
   "@type": "Product",
   name: product.name,
   description: product.description.join(" "),
   url: "https://www.essentialsamora.com/shop/solar-flare/",
-  image: `https://www.essentialsamora.com${socialImage}`,
+  image: new URL(socialImage, "https://www.essentialsamora.com").href,
   brand: { "@type": "Brand", name: "Essentials Amora" },
   offers: {
     "@type": "Offer",
@@ -26,8 +26,8 @@ const jsonld = {
 ---
 
 <BaseLayout
-  title="Solar Flare | Warming Body Oil | Essentials Amora"
-  description="Solar Flare: a warming blend of sunflower oil, arnica, shea, coconut and castor oil to soothe muscles and brighten skin. 4 oz, $35."
+  title={`${product.name} | Essentials Amora`}
+  description={product.description.join(" ")}
   nav="shop"
   jsonld={jsonld}
   ogType="product"

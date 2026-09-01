@@ -17,6 +17,7 @@ const envSchema = z.object({
   SQUARE_ACCESS_TOKEN: z.string().min(1).optional(),
   SQUARE_WEBHOOK_SIGNATURE_KEY: z.string().optional(),
   SQUARE_WEBHOOK_URL: z.string().optional(),
+  SQUARE_CONTENT_REFRESH_URL: z.string().url().optional(),
   PUBLIC_SITE_URL: z.string().url(),
   BOOKING_TIMEZONE: z.string().min(1),
 });

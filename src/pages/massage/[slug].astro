@@ -1,0 +1,31 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import ServicePage from "../../components/site/ServicePage.astro";
+import { services, type Service } from "../../data/services";
+
+export const prerender = true;
+
+const existingPages = new Set(["deep-tissue-swedish-massage", "herbal-throw", "luminous-glow-red-light-therapy", "fragrant-flow-aromatherapy", "deep-dive"]);
+
+export function getStaticPaths() {
+  return services.filter((service) => !existingPages.has(service.slug)).map((service) => ({ params: { slug: service.slug }, props: { service } }));
+}
+
+interface Props { service: Service }
+const { service } = Astro.props;
+const jsonld = {
+  "@context": "https://schema.org",
+  "@type": "Service",
+  serviceType: service.name,
+  name: service.name,
+  description: service.description,
+  url: `https://www.essentialsamora.com/massage/${service.slug}/`,
+  provider: { "@id": "https://www.essentialsamora.com/#soluna" },
+  areaServed: "Gainesville, FL",
+  offers: { "@type": "Offer", priceCurrency: "USD", price: service.priceFrom.toFixed(2) },
+};
+---
+
+<BaseLayout title={`${service.name} in Gainesville, FL | Essentials Amora`} description={service.description} nav="massage" jsonld={jsonld}>
+  <ServicePage service={service} />
+</BaseLayout>

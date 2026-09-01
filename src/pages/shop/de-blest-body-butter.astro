@@ -6,14 +6,14 @@ import { products } from "../../data/products";
 export const prerender = true;
 
 const product = products.find((p) => p.slug === "de-blest-body-butter")!;
-const socialImage = `${product.image}-1280w.jpg`;
+const socialImage = /^https:\/\//.test(product.image) ? product.image : `${product.image}-1280w.jpg`;
 const jsonld = {
   "@context": "https://schema.org",
   "@type": "Product",
   name: product.name,
   description: product.tagline + ". " + product.description[0],
   url: "https://www.essentialsamora.com/shop/de-blest-body-butter/",
-  image: `https://www.essentialsamora.com${socialImage}`,
+  image: new URL(socialImage, "https://www.essentialsamora.com").href,
   brand: { "@type": "Brand", name: "Essentials Amora" },
   offers: {
     "@type": "Offer",
@@ -26,8 +26,8 @@ const jsonld = {
 ---
 
 <BaseLayout
-  title="De'Blest Body Butter | 500mg CBD Body Care | Essentials Amora"
-  description="De'Blest Body Butter: 500mg CBD per oz, infused to help ease aches and pains. Handcrafted in Gainesville, FL. $60."
+  title={`${product.name} | Essentials Amora`}
+  description={product.description.join(" ")}
   nav="shop"
   jsonld={jsonld}
   ogType="product"

@@ -82,7 +82,12 @@ LegalAssumption drafting notice; `◆` marks decisions awaiting Erika's confirma
 ## Content conventions
 
 - Business NAP single source: `src/data/business.ts`.
-- Services: `src/data/services.ts`; products: `src/data/products.ts` (display
-  copies — Square Catalog is authoritative for transactional price).
+- Services and products retain website-owned presentation defaults in
+  `src/data/services.ts` and `src/data/products.ts`. Production builds run
+  `npm run square:sync`; Square controls published membership, names,
+  descriptions, images, prices, durations, and checkout mappings.
+- Existing owner photography is the fallback when an established Square item
+  has no image. A new Square item is not published until it has an image,
+  description, location availability, and a supported fixed-price variation.
 - Old Wix URLs redirect in `public/_redirects` (relative paths only). New old→new
   links go there; no blanket redirects to `/`.

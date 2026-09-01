@@ -12,6 +12,7 @@
     "images": "node scripts/optimize-images.mjs",
     "qrcodes": "node scripts/generate-qrcodes.mjs",
     "media-manifest": "node scripts/generate-media-manifest.mjs",
+    "square:sync": "node scripts/sync-square-content.mjs",
     "assets": "npm run images && npm run qrcodes && npm run media-manifest",
     "test": "vitest run",
     "test:e2e": "playwright test",

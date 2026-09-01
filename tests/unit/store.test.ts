@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { squareProductMap, resolveProductVariationId } from "../../src/data/square-store-map";
 import { storeCheckoutRequestSchema, storeQuoteRequestSchema } from "../../src/lib/contracts/store";
-import { cbdOnlineSalesEnabled } from "../../src/data/products";
+import { cbdOnlineSalesEnabled, products } from "../../src/data/products";
 import {
   PaymentStatusUnknownError,
   payProductOrder,
@@ -31,11 +31,7 @@ afterEach(() => vi.unstubAllGlobals());
 
 describe("Square store contracts", () => {
   it("maps every website product to a Square variation", () => {
-    expect(Object.keys(squareProductMap).sort()).toEqual([
-      "bengal-butter",
-      "de-blest-body-butter",
-      "solar-flare",
-    ]);
+    expect(Object.keys(squareProductMap).sort()).toEqual(products.map((product) => product.slug).sort());
     expect(resolveProductVariationId("de-blest-body-butter")).toBe("7MR4E2NEXRK3GTLKOWVVC2MI");
     expect(() => resolveProductVariationId("unknown")).toThrow();
   });

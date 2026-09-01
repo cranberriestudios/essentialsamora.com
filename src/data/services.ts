@@ -1,8 +1,6 @@
-/**
- * Marketing representation of services. Editorial content lives here;
- * the authoritative transactional price/duration is Square Catalog
- * (resolved server-side at booking time — see src/data/square-map.ts).
- */
+import squareContent from "./square-content.generated.json";
+
+/** Website-owned service presentation with Square-owned catalog fields. */
 export interface Service {
   slug: string;
   /** Key prefix used in square-map.ts (`${slug}`) */
@@ -19,7 +17,7 @@ export interface Service {
   imageAlt: string;
 }
 
-export const services: Service[] = [
+const serviceDefaults: Service[] = [
   {
     slug: "deep-tissue-swedish-massage",
     name: "Deep Tissue / Swedish Massage",
@@ -86,6 +84,16 @@ export const services: Service[] = [
     imageAlt: "The Soluna Touch Therapy studio with warm lamplight, plants, and framed credentials",
   },
 ];
+
+type SquareServiceContent = Service;
+
+const squareServices = squareContent.services as Record<string, SquareServiceContent>;
+
+const defaultsBySlug = new Map(serviceDefaults.map((service) => [service.slug, service]));
+
+export const services: Service[] = squareContent.syncedAt
+  ? Object.values(squareServices).map((service) => ({ ...defaultsBySlug.get(service.slug), ...service }))
+  : serviceDefaults;
 
 export function serviceBySlug(slug: string): Service | undefined {
   return services.find((s) => s.slug === slug);

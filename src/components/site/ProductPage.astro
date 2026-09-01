@@ -8,7 +8,7 @@ interface Props {
   product: Product;
 }
 const { product } = Astro.props;
-const fullImage = (stem: string) => `${stem}-1280w.jpg`;
+const fullImage = (stem: string) => /^https:\/\//.test(stem) ? stem : `${stem}-1280w.jpg`;
 const unavailable = product.cbd && !cbdOnlineSalesEnabled;
 ---
 

@@ -5,19 +5,12 @@ import {
   ServiceNotConfiguredError,
   squareServiceMap,
 } from "../../src/data/square-map";
+import { services } from "../../src/data/services";
 
 describe("square service map", () => {
   it("covers every site service/duration", () => {
-    expect(Object.keys(squareServiceMap).sort()).toEqual(
-      [
-        "deep-dive:120",
-        "deep-tissue-swedish-massage:120",
-        "deep-tissue-swedish-massage:60",
-        "fragrant-flow-aromatherapy:60",
-        "herbal-throw:60",
-        "luminous-glow-red-light-therapy:60",
-      ].sort()
-    );
+    const publishedKeys = services.flatMap((service) => service.durations.map((duration) => `${service.slug}:${duration}`));
+    expect(Object.keys(squareServiceMap).sort()).toEqual(publishedKeys.sort());
   });
 
   it("rejects unknown service keys", () => {

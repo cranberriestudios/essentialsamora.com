@@ -1,3 +1,5 @@
+import squareContent from "./square-content.generated.json";
+
 export interface Product {
   slug: string;
   name: string;
@@ -14,7 +16,7 @@ export interface Product {
 
 export const cbdOnlineSalesEnabled = true;
 
-export const products: Product[] = [
+const productDefaults: Product[] = [
   {
     slug: "de-blest-body-butter",
     name: "De'Blest Body Butter",
@@ -60,3 +62,13 @@ export const products: Product[] = [
     imageAlt: "Jar of Bengal Butter, a golden turmeric-infused body butter",
   },
 ];
+
+type SquareProductContent = Product;
+
+const squareProducts = squareContent.products as Record<string, SquareProductContent>;
+
+const defaultsBySlug = new Map(productDefaults.map((product) => [product.slug, product]));
+
+export const products: Product[] = squareContent.syncedAt
+  ? Object.values(squareProducts).map((product) => ({ ...defaultsBySlug.get(product.slug), ...product }))
+  : productDefaults;

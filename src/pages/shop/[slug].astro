@@ -1,0 +1,31 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import ProductPage from "../../components/site/ProductPage.astro";
+import { products, type Product } from "../../data/products";
+
+export const prerender = true;
+
+const existingPages = new Set(["de-blest-body-butter", "solar-flare", "bengal-butter"]);
+
+export function getStaticPaths() {
+  return products.filter((product) => !existingPages.has(product.slug)).map((product) => ({ params: { slug: product.slug }, props: { product } }));
+}
+
+interface Props { product: Product }
+const { product } = Astro.props;
+const socialImage = /^https:\/\//.test(product.image) ? product.image : `${product.image}-1280w.jpg`;
+const jsonld = {
+  "@context": "https://schema.org",
+  "@type": "Product",
+  name: product.name,
+  description: product.description.join(" "),
+  url: `https://www.essentialsamora.com/shop/${product.slug}/`,
+  image: socialImage,
+  brand: { "@type": "Brand", name: "Essentials Amora" },
+  offers: { "@type": "Offer", priceCurrency: "USD", price: product.price.toFixed(2), availability: "https://schema.org/LimitedAvailability" },
+};
+---
+
+<BaseLayout title={`${product.name} | Essentials Amora`} description={product.description[0] ?? product.tagline} nav="shop" jsonld={jsonld} ogType="product" socialImage={socialImage} socialImageAlt={`${product.name} by Essentials Amora`}>
+  <ProductPage product={product} />
+</BaseLayout>

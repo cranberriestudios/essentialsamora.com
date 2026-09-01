@@ -35,3 +35,18 @@ export async function verifySquareWebhook(args: {
   }
   return diff === 0;
 }
+
+const contentEvents = new Set(["catalog.version.updated", "location.updated"]);
+
+export function shouldRefreshSquareContent(eventType: string): boolean {
+  return contentEvents.has(eventType);
+}
+
+export async function triggerSquareContentRefresh(url: string): Promise<boolean> {
+  try {
+    const response = await fetch(url, { method: "POST", signal: AbortSignal.timeout(10_000) });
+    return response.ok;
+  } catch {
+    return false;
+  }
+}

@@ -36,7 +36,8 @@ Amora site throughout booking and product checkout.
 
 | Concern | Owner |
 | --- | --- |
-| Site content, design, and code | GitLab repository |
+| Site design, editorial framing, and code | GitLab repository |
+| Published item/service names, descriptions, images, and prices | Square Catalog |
 | Service and product prices | Square Catalog |
 | Service duration and bookability | Square Catalog/Appointments |
 | Appointment schedule | Square Bookings |
@@ -45,8 +46,15 @@ Amora site throughout booking and product checkout.
 | Orders and payment records | Square Orders/Payments |
 | Business administration | Square Dashboard/App |
 
-`src/data/services.ts` and `src/data/products.ts` are display copies. The
-Worker resolves transactional catalog objects and totals from Square.
+`npm run square:sync` generates the catalog snapshot used by prerendered pages.
+Existing and newly published Square items are normalized into the site's stable
+card and detail-page presentation; the Worker still resolves transactional
+catalog objects and totals from Square at the moment of booking or checkout.
+The snapshot is a build artifact, not an independently editable catalog.
+Existing owner photography remains as a fallback when a mapped Square item has
+no image. New items remain unpublished until Square contains a usable image,
+description, fixed price, and location-visible variation, preventing broken
+cards without allowing one incomplete draft to block unrelated updates.
 
 ## Authentication
 
@@ -148,3 +156,9 @@ The webhook endpoint verifies
 `x-square-hmacsha256-signature` with a constant-time comparison. It logs event
 type only and responds quickly. Square remains authoritative; webhook payloads
 are not used as a parallel transactional database.
+
+Signed `catalog.version.updated` and `location.updated` events call the secret
+`SQUARE_CONTENT_REFRESH_URL`. In production this is a GitLab pipeline trigger:
+the pipeline retrieves the complete catalog, prerenders the unchanged frontend
+with current Square content, and deploys it to Cloudflare. Other event types are
+acknowledged without causing a rebuild.
