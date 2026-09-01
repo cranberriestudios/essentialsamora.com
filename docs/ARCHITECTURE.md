@@ -162,3 +162,9 @@ Signed `catalog.version.updated` and `location.updated` events call the secret
 the pipeline retrieves the complete catalog, prerenders the unchanged frontend
 with current Square content, and deploys it to Cloudflare. Other event types are
 acknowledged without causing a rebuild.
+
+GitLab retrieves catalog objects from the bearer-protected
+`/api/square/content` endpoint. This keeps `SQUARE_ACCESS_TOKEN` exclusively in
+Cloudflare while allowing CI to build from current Square data. The export
+contains catalog objects and the configured location ID only; it never includes
+credentials, customers, appointments, orders, or payments.

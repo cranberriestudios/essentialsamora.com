@@ -190,9 +190,11 @@ Decision + date: hybrid personal-token plus least-privilege OAuth, 2026-08-25.
       protected GitLab pipeline trigger and store its complete URL as the
       Cloudflare secret `SQUARE_CONTENT_REFRESH_URL`.
 - [ ] Configure protected GitLab variables `SQUARE_ENVIRONMENT`,
-      `SQUARE_API_VERSION`, `SQUARE_LOCATION_ID`, `SQUARE_ACCESS_TOKEN`,
+      `SQUARE_CONTENT_URL`, `SQUARE_CONTENT_EXPORT_TOKEN`,
       `CLOUDFLARE_API_TOKEN`, and `CLOUDFLARE_ACCOUNT_ID` so refresh pipelines
-      can generate the catalog snapshot and deploy it.
+      can generate the catalog snapshot and deploy it. Store the matching
+      `SQUARE_CONTENT_EXPORT_TOKEN` as a Cloudflare Worker secret; do not copy
+      `SQUARE_ACCESS_TOKEN` into GitLab.
 
 ## Blocker report format
 

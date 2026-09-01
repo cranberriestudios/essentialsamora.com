@@ -17,7 +17,7 @@ verify:
   before_script:
     - npm ci --prefer-offline
   script:
-    - if [ -n "$SQUARE_ACCESS_TOKEN" ]; then npm run square:sync; fi
+    - if [ -n "$SQUARE_ACCESS_TOKEN" ] || { [ -n "$SQUARE_CONTENT_URL" ] && [ -n "$SQUARE_CONTENT_EXPORT_TOKEN" ]; }; then npm run square:sync; fi
     - npm run check
     - npm run lint -- --quiet
     - npm test
@@ -34,7 +34,7 @@ deploy:cloudflare:
       artifacts: true
   image: node:22-bookworm-slim
   rules:
-    - if: '$CI_COMMIT_BRANCH == "main" && $CLOUDFLARE_API_TOKEN && $CLOUDFLARE_ACCOUNT_ID && $SQUARE_ACCESS_TOKEN'
+    - if: '$CI_COMMIT_BRANCH == "main" && $CLOUDFLARE_API_TOKEN && $CLOUDFLARE_ACCOUNT_ID'
   before_script:
     - npm ci --prefer-offline
   script:

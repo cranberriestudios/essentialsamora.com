@@ -144,16 +144,27 @@ async function squareFetch(path) {
 }
 
 export async function syncSquareContent() {
-  const locationId = required(process.env.SQUARE_LOCATION_ID, "SQUARE_LOCATION_ID");
-  const objects = [];
-  let cursor;
-  do {
-    const query = new URLSearchParams({ types: "ITEM,IMAGE" });
-    if (cursor) query.set("cursor", cursor);
-    const page = await squareFetch(`/v2/catalog/list?${query}`);
-    objects.push(...(page.objects ?? []));
-    cursor = page.cursor;
-  } while (cursor);
+  let locationId;
+  let objects;
+  if (process.env.SQUARE_CONTENT_URL) {
+    const token = required(process.env.SQUARE_CONTENT_EXPORT_TOKEN, "SQUARE_CONTENT_EXPORT_TOKEN");
+    const response = await fetch(process.env.SQUARE_CONTENT_URL, { headers: { Authorization: `Bearer ${token}` } });
+    if (!response.ok) throw new Error(`Square content export failed (${response.status})`);
+    const exported = await response.json();
+    locationId = required(exported.locationId, "exported locationId");
+    objects = exported.objects ?? [];
+  } else {
+    locationId = required(process.env.SQUARE_LOCATION_ID, "SQUARE_LOCATION_ID");
+    objects = [];
+    let cursor;
+    do {
+      const query = new URLSearchParams({ types: "ITEM,IMAGE" });
+      if (cursor) query.set("cursor", cursor);
+      const page = await squareFetch(`/v2/catalog/list?${query}`);
+      objects.push(...(page.objects ?? []));
+      cursor = page.cursor;
+    } while (cursor);
+  }
 
   const output = normalizeSquareContent(objects, locationId);
   await writeFile(new URL("../src/data/square-content.generated.json", import.meta.url), `${JSON.stringify(output, null, 2)}\n`, "utf8");
