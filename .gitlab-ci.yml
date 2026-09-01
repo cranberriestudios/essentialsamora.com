@@ -38,7 +38,7 @@ deploy:cloudflare:
   before_script:
     - npm ci --prefer-offline
   script:
-    - npx wrangler deploy
+    - npx wrangler deploy --config dist/server/wrangler.json
 
 # GitHub Mirror (cranberriestudios/essentialsamora.com)
 mirror:github:
