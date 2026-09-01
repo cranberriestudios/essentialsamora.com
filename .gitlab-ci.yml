@@ -38,7 +38,6 @@ deploy:cloudflare:
   before_script:
     - npm ci --prefer-offline
   script:
-    - npx wrangler d1 migrations apply OPERATIONS_DB --remote --config wrangler.jsonc
     - npx wrangler deploy --config dist/server/wrangler.json
 
 # GitHub Mirror (cranberriestudios/essentialsamora.com)

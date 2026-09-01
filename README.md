@@ -34,7 +34,8 @@ npm run test:e2e   # playwright (BASE_URL env to target)
 npm run check      # astro check + tsc
 ```
 
-Apply D1 migrations before deploying code that depends on a new migration:
+Use an account-authorized Wrangler session to apply D1 migrations before
+deploying code that depends on them:
 
 ```sh
 npx wrangler d1 migrations apply essentialsamora-operations --remote
