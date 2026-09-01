@@ -5,9 +5,8 @@ import { services, type Service } from "../../data/services";
 
 export const prerender = true;
 
-const existingPages = new Set(["deep-tissue-swedish-massage", "herbal-throw", "luminous-glow-red-light-therapy", "fragrant-flow-aromatherapy", "deep-dive"]);
-
 export function getStaticPaths() {
+  const existingPages = new Set(["deep-tissue-swedish-massage", "herbal-throw", "luminous-glow-red-light-therapy", "fragrant-flow-aromatherapy", "deep-dive"]);
   return services.filter((service) => !existingPages.has(service.slug)).map((service) => ({ params: { slug: service.slug }, props: { service } }));
 }
 

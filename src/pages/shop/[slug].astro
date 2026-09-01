@@ -5,9 +5,8 @@ import { products, type Product } from "../../data/products";
 
 export const prerender = true;
 
-const existingPages = new Set(["de-blest-body-butter", "solar-flare", "bengal-butter"]);
-
 export function getStaticPaths() {
+  const existingPages = new Set(["de-blest-body-butter", "solar-flare", "bengal-butter"]);
   return products.filter((product) => !existingPages.has(product.slug)).map((product) => ({ params: { slug: product.slug }, props: { product } }));
 }
 
