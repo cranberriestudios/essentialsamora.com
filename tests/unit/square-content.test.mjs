@@ -3,13 +3,13 @@ import { normalizeSquareContent } from "../../scripts/sync-square-content.mjs";
 
 const locationId = "LOCATION";
 const image = (id, url) => ({ id, type: "IMAGE", image_data: { url, caption: `${id} caption` } });
-const variation = (id, itemId, amount, duration) => ({
+const variation = (id, itemId, amount, duration, name = "1 oz") => ({
   id,
   type: "ITEM_VARIATION",
   present_at_all_locations: true,
   item_variation_data: {
     item_id: itemId,
-    name: "1 oz",
+    name,
     price_money: { amount, currency: "USD" },
     ...(duration ? { service_duration: duration * 60_000 } : {}),
   },
@@ -76,7 +76,7 @@ describe("Square website content", () => {
   });
 
   it("keeps existing owner photography when Square has no image", () => {
-    const productVariation = variation("7MR4E2NEXRK3GTLKOWVVC2MI", "PRODUCT", 6000);
+    const productVariation = variation("7MR4E2NEXRK3GTLKOWVVC2MI", "PRODUCT", 6000, undefined, "Regular");
     const result = normalizeSquareContent([{
       id: "PRODUCT",
       type: "ITEM",
@@ -90,5 +90,6 @@ describe("Square website content", () => {
     }, productVariation], locationId);
 
     expect(result.products["de-blest-body-butter"].image).toBe("/assets/img/products/de-blest-body-butter");
+    expect(result.products["de-blest-body-butter"].size).toBeUndefined();
   });
 });

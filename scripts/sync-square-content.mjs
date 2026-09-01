@@ -115,7 +115,9 @@ export function normalizeSquareContent(catalogObjects, locationId) {
       slug,
       name: data.name,
       price: prices[variationIndex] / 100,
-      size: variation.item_variation_data?.name || undefined,
+      size: variation.item_variation_data?.name && variation.item_variation_data.name !== "Regular"
+        ? variation.item_variation_data.name
+        : undefined,
       tagline: firstSentence(description),
       description: description.split(/\n\s*\n/).filter(Boolean),
       cbd,
