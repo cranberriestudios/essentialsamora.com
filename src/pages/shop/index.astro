@@ -3,7 +3,7 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import ProductCard from "../../components/site/ProductCard.astro";
 import SocialIcon from "../../components/site/SocialIcon.astro";
 import { products } from "../../data/products";
-import { business, externalLinks } from "../../data/business";
+import { externalLinks } from "../../data/business";
 
 export const prerender = true;
 
@@ -46,8 +46,7 @@ const jsonld = {
           </div>
           <h1 class="font-display text-4xl sm:text-5xl m-0 mb-3">Handcrafted body care</h1>
           <p class="max-w-2xl text-lg text-amora-ink-soft m-0">
-            Made in small batches from essential oils and nature's finest. Available at the studio at
-            {" "}{business.address.street}, Gainesville, and by arrangement.
+            Made in small batches from essential oils and nature's finest. Available online only.
           </p>
         </div>
       </div>
