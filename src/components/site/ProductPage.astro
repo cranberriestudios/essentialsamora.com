@@ -65,8 +65,8 @@ const unavailable = product.cbd && !cbdOnlineSalesEnabled;
       <div class="rounded-[var(--radius-card)] border border-amora-line bg-amora-card p-5 max-w-xl">
         <h2 class="font-display text-lg m-0 mb-2">How to buy</h2>
         <p class="text-sm text-amora-ink-soft m-0 mb-4">
-          Add eligible products to your cart for online checkout, or purchase at the studio
-          ({business.address.street}, Gainesville). Final price and availability are verified through Square.
+          Add eligible products to your cart for online checkout. Final price and availability are
+          verified through Square.
         </p>
         <div class="flex gap-3 flex-wrap">
           <AddToCartButton productKey={product.slug} disabled={unavailable} disabledLabel="Studio purchase only" client:load />
