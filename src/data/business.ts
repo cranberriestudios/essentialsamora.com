@@ -21,7 +21,7 @@ export const business = {
   licenseTitle: "Florida Licensed Massage Therapist",
   licenseNumber: "MA106822",
   practitioner: "Erika",
-  practitionerFullName: "Erika Gettings",
+  practitionerFullName: "Erika D.",
   since: "2012",
   promoCode: "FIRST1",
   promoNote: "$15 off your first visit",
