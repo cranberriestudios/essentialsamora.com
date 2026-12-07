@@ -18,6 +18,7 @@ export default {
         ...(error instanceof SquareApiError ? { status: error.status, codes: error.codes } : {}),
       });
       // Do not forward raw upstream errors or token material to runtime logs.
+      // eslint-disable-next-line preserve-caught-error -- upstream causes can contain confidential Square details.
       throw new Error("Scheduled Square booking authorization failed");
     }
   },

@@ -112,9 +112,12 @@ Use GitHub Actions failure notifications and Cloudflare Workers observability
 for alerts; ensure these notifications are enabled for the responsible operator.
 
 GitHub deployment is a temporary operator-authorized path while GitLab is behind.
-The workflow requires repository/environment secrets CLOUDFLARE_API_TOKEN and
-CLOUDFLARE_ACCOUNT_ID plus SQUARE_CONTENT_EXPORT_TOKEN and variable
-SQUARE_CONTENT_URL (the existing protected catalog export). It never copies
+The workflow accepts the existing CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID
+secrets, or the existing CLOUDFLARE_API_KEY/CLOUDFLARE_EMAIL pair with the account ID.
+SQUARE_CONTENT_EXPORT_TOKEN enables catalog refresh using SQUARE_CONTENT_URL
+(default: the protected production catalog-export endpoint). If the export token
+is unavailable, the workflow uses the checked-in catalog snapshot, consistent
+with the existing GitLab build fallback, and emits an explicit warning. It never copies
 Square OAuth or commerce credentials out of Cloudflare. Preserve the existing
 Cloudflare Worker bindings and secrets. Reconcile the GitHub commit into GitLab
 before re-enabling the forced mirror to avoid losing this fix.
