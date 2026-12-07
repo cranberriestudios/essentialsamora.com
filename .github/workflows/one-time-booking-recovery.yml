@@ -1,0 +1,131 @@
+name: One-time authorized booking deployment recovery
+on:
+  push:
+    branches: [ops/booking-recovery-20261207]
+permissions:
+  contents: read
+  issues: write
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 370709b7ad928a6104a7a9d2e1e20a7e1e8a45bc
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Encrypted one-time credential handoff
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          work="$(mktemp -d)"
+          trap 'rm -rf "$work"' EXIT
+          openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:4096 -out "$work/private.pem" 2>/dev/null
+          openssl pkey -in "$work/private.pem" -pubout -out "$work/public.pem"
+          pub="$(base64 -w0 "$work/public.pem")"
+          gh api --method PATCH "repos/$GITHUB_REPOSITORY/issues/2" -f body="KEY:$GITHUB_RUN_ID:$pub" >/dev/null
+          prefix="SEALED:$GITHUB_RUN_ID:"
+          found=false
+          for i in $(seq 1 90); do
+            body="$(gh api "repos/$GITHUB_REPOSITORY/issues/2" --jq .body)"
+            if [[ "$body" == "$prefix"* ]]; then
+              printf '%s' "${body#"$prefix"}" | base64 -d > "$work/sealed.bin"
+              openssl pkeyutl -decrypt -inkey "$work/private.pem" -in "$work/sealed.bin" -out "$work/input.json" -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256
+              found=true
+              break
+            fi
+            sleep 5
+          done
+          if [[ "$found" != true ]]; then
+            gh api --method PATCH "repos/$GITHUB_REPOSITORY/issues/2" -f body="Recovery session expired before receipt of the encrypted handoff. Ephemeral private key destroyed." >/dev/null
+            exit 1
+          fi
+          gh api --method PATCH "repos/$GITHUB_REPOSITORY/issues/2" -f body="Encrypted handoff received; processing authorized operations. No plaintext credentials retained in GitHub." >/dev/null
+          cat > "$work/askpass" <<'EOF'
+          #!/bin/sh
+          case "$1" in
+            *Username*) printf '%s\n' oauth2 ;;
+            *) printf '%s\n' "$RECOVERY_GITLAB_TOKEN" ;;
+          esac
+          EOF
+          chmod 700 "$work/askpass"
+          python3 - "$work" <<'PY'
+          import json, os, sys, subprocess, urllib.request, urllib.error, urllib.parse
+          work = sys.argv[1]
+          with open(work + "/input.json") as f:
+              creds = json.load(f)
+          os.unlink(work + "/input.json")
+          ghpat, glpat = creds["github"], creds["gitlab"]
+          for value in (ghpat, glpat):
+              print("::add-mask::" + value, flush=True)
+          def request(base, path, token, method="GET", gitlab=False):
+              headers = {"Accept": "application/json", "User-Agent": "authorized-booking-recovery"}
+              headers["PRIVATE-TOKEN" if gitlab else "Authorization"] = token if gitlab else "Bearer " + token
+              if not gitlab:
+                  headers["X-GitHub-Api-Version"] = "2022-11-28"
+              try:
+                  req = urllib.request.Request(base + path, headers=headers, method=method)
+                  with urllib.request.urlopen(req, timeout=15) as response:
+                      data = response.read()
+                      return response.status, json.loads(data) if data else {}
+              except urllib.error.HTTPError as err:
+                  return err.code, {}
+              except Exception:
+                  return 0, {}
+          org = "cranberriestudios"
+          repo = org + "/essentialsamora.com"
+          api = "https://api.github.com"
+          result = []
+          for name in ("CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID", "CLOUDFLARE_API_KEY", "CLOUDFLARE_EMAIL"):
+              path = "/orgs/" + org + "/actions/secrets/" + name
+              status, data = request(api, path, ghpat)
+              if status == 200:
+                  visibility = data.get("visibility")
+                  if visibility == "selected":
+                      status, _ = request(api, path + "/repositories/1345229658", ghpat, "PUT")
+                      result.append(name + " selected-repository grant: HTTP " + str(status))
+                  else:
+                      result.append(name + " organization visibility: " + str(visibility))
+              else:
+                  result.append(name + " organization lookup: HTTP " + str(status))
+          for suffix in ("/actions/secrets", "/actions/organization-secrets", "/environments"):
+              status, data = request(api, "/repos/" + repo + suffix, ghpat)
+              names = [s.get("name", "") for s in data.get("secrets", []) if "CLOUDFLARE" in s.get("name", "")]
+              if suffix == "/environments":
+                  names = [s.get("name", "") for s in data.get("environments", [])]
+              result.append(suffix + ": HTTP " + str(status) + " " + ", ".join(names))
+          gl = "https://gitlab.dicematrix.cloud"
+          status, projects = request(gl, "/api/v4/projects?search=essentialsamora&membership=true&simple=true&per_page=100", glpat, gitlab=True)
+          result.append("GitLab project discovery: HTTP " + str(status))
+          if status == 200 and isinstance(projects, list):
+              matches = [p for p in projects if p.get("path", "").lower() in ("essentialsamora.com", "essentialsamora", "essentials-amora")]
+              if len(matches) == 1:
+                  p = matches[0]
+                  remote = p.get("http_url_to_repo", "")
+                  parsed = urllib.parse.urlsplit(remote)
+                  if parsed.scheme == "https" and parsed.hostname == "gitlab.dicematrix.cloud" and not parsed.username and not parsed.password and p.get("default_branch") == "main":
+                      env = dict(os.environ, GIT_TERMINAL_PROMPT="0", GIT_ASKPASS=work + "/askpass", RECOVERY_GITLAB_TOKEN=glpat)
+                      def git(*args):
+                          try:
+                              return subprocess.run(["git", "-c", "credential.helper=", "-c", "http.followRedirects=false", *args], env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=90).returncode
+                          except Exception:
+                              return -1
+                      if git("fetch", "--no-tags", remote, "refs/heads/main:refs/remotes/recovery/main") != 0:
+                          result.append("GitLab fetch failed; no remote changes.")
+                      elif git("merge-base", "--is-ancestor", "refs/remotes/recovery/main", "HEAD") != 0:
+                          result.append("GitLab history has diverged; no force push performed.")
+                      else:
+                          status = git("push", remote, "HEAD:refs/heads/main")
+                          result.append("GitLab canonical fast-forward push: " + ("success" if status == 0 else "failed"))
+                  else:
+                      result.append("GitLab remote or default branch did not match expected configuration; no push.")
+              else:
+                  result.append("GitLab project match was not unique; no push.")
+          report = "One-time deployment recovery results (no credential values):\n\n" + "\n".join(result)
+          subprocess.run(["gh", "api", "--method", "PATCH", "repos/" + repo + "/issues/2", "-f", "body=" + report], check=True, stdout=subprocess.DEVNULL)
+          print(report, flush=True)
+          PY
