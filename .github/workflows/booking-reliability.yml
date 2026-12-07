@@ -25,9 +25,13 @@ jobs:
       - run: npm run lint -- --quiet
       - run: npm test
       - run: npm run build
+      - name: Verify generated Worker configuration
+        run: |
+          node --input-type=module -e 'import fs from "node:fs"; const c=JSON.parse(fs.readFileSync("dist/server/wrangler.json","utf8")); if (!c.triggers?.crons?.includes("*/15 * * * *")) throw new Error("Generated Worker lacks the OAuth renewal cron"); if(c.name!=="essentialsamora") throw new Error("Unexpected production Worker name");'
   deploy:
     if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
     needs: verify
+    environment: production
     runs-on: ubuntu-latest
     timeout-minutes: 20
     concurrency:
@@ -35,9 +39,9 @@ jobs:
       cancel-in-progress: false
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || vars.CLOUDFLARE_ACCOUNT_ID }}
       CLOUDFLARE_API_KEY: ${{ secrets.CLOUDFLARE_API_KEY }}
-      CLOUDFLARE_EMAIL: ${{ secrets.CLOUDFLARE_EMAIL }}
+      CLOUDFLARE_EMAIL: ${{ secrets.CLOUDFLARE_EMAIL || vars.CLOUDFLARE_EMAIL }}
       SQUARE_CONTENT_URL: ${{ vars.SQUARE_CONTENT_URL || secrets.SQUARE_CONTENT_URL || 'https://www.essentialsamora.com/api/square/content' }}
       SQUARE_CONTENT_EXPORT_TOKEN: ${{ secrets.SQUARE_CONTENT_EXPORT_TOKEN }}
       SQUARE_ENVIRONMENT: production

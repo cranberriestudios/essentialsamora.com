@@ -130,3 +130,5 @@ creates appointments or charges. Scheduled canary failures open one GitHub
 incident issue; a later successful canary closes it with a recovery record.
 Watch repository issues and Actions failures for notifications. A green light
 does not prove a booking write; use a controlled acceptance test for that.
+
+The deploy job selects the GitHub `production` environment, so existing environment-scoped credentials are available. Account ID and email may be configured as secrets or variables. If credentials are defined at organization level, authorize this repository to use them. Never commit secret values.
