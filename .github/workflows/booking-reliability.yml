@@ -6,7 +6,7 @@ on:
     branches: [main]
   workflow_dispatch:
   schedule:
-    - cron: '17 * * * *'
+    - cron: '7,22,37,52 * * * *'
 permissions:
   contents: read
 jobs:
@@ -70,15 +70,39 @@ jobs:
       - name: Verify generated Worker has the renewal trigger
         run: |
           node --input-type=module -e 'import fs from "node:fs"; const c=JSON.parse(fs.readFileSync("dist/server/wrangler.json","utf8")); if (!c.triggers?.crons?.includes("*/15 * * * *")) throw new Error("Generated Worker lacks the OAuth renewal cron"); if(c.name!=="essentialsamora") throw new Error("Unexpected production Worker name");'
+      - name: Reject superseded production revisions
+        run: |
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$GITHUB_SHA" || { echo "A newer main revision exists; refusing stale deployment"; exit 1; }
       - run: npx wrangler deploy --config dist/server/wrangler.json
       - run: npm run test:booking:canary
   production-canary:
     if: github.event_name == 'schedule'
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    timeout-minutes: 7
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - run: npm run test:booking:canary
+      - name: Record incident or recovery
+        if: always()
+        uses: actions/github-script@v7
+        env:
+          CANARY_RESULT: ${{ job.status }}
+        with:
+          script: |
+            const title = "Production Square booking canary failure";
+            const { owner, repo } = context.repo;
+            const issues = await github.paginate(github.rest.issues.listForRepo, { owner, repo, state: "open", per_page: 100 });
+            const incident = issues.find(i => !i.pull_request && i.title === title);
+            const run = context.serverUrl + "/" + owner + "/" + repo + "/actions/runs/" + context.runId;
+            if (process.env.CANARY_RESULT === "failure" && !incident) {
+              await github.rest.issues.create({ owner, repo, title, body: "The production booking canary failed after retries. Check OAuth renewal, Square booking availability and Cloudflare logs. No test appointment or payment was created.\n\nRun: " + run });
+            } else if (process.env.CANARY_RESULT === "success" && incident) {
+              await github.rest.issues.createComment({ owner, repo, issue_number: incident.number, body: "Production authorization and availability checks recovered. Run: " + run });
+              await github.rest.issues.update({ owner, repo, issue_number: incident.number, state: "closed", state_reason: "completed" });
+            }

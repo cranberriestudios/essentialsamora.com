@@ -34,7 +34,7 @@ export default defineConfig({
   integrations: [
     vue(),
     sitemap({
-      filter: (page) => !page.endsWith("/404/") && !page.endsWith("/brandkit/") && !page.endsWith("/cart/"),
+      filter: (page) => !page.endsWith("/404/") && !page.endsWith("/brandkit/") && !page.endsWith("/cart/") && !page.endsWith("/booking-status/"),
     }),
   ],
   vite: {

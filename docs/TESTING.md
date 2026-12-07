@@ -107,7 +107,7 @@ Failed status checks log only sanitized error categories.
 `npm run test:booking:canary` checks the live public domain and real Square
 availability without creating a booking, customer or charge. An empty calendar
 response is valid; it must still be a successful, well-formed Square response.
-Run it after each deployment and hourly through the GitHub Actions workflow.
+Run it after each deployment and every 15 minutes through the GitHub Actions workflow (GitHub schedules may be delayed).
 Use GitHub Actions failure notifications and Cloudflare Workers observability
 for alerts; ensure these notifications are enabled for the responsible operator.
 
@@ -121,3 +121,12 @@ with the existing GitLab build fallback, and emits an explicit warning. It never
 Square OAuth or commerce credentials out of Cloudflare. Preserve the existing
 Cloudflare Worker bindings and secrets. Reconcile the GitHub commit into GitLab
 before re-enabling the forced mirror to avoid losing this fix.
+
+The unlisted, noindex `/booking-status/` page provides a live visual status
+light: green only after authorization, renewal and availability pass; amber
+when renewal is overdue/unverified; red when availability or authorization
+fails; gray until checked. It polls once per minute while open and never
+creates appointments or charges. Scheduled canary failures open one GitHub
+incident issue; a later successful canary closes it with a recovery record.
+Watch repository issues and Actions failures for notifications. A green light
+does not prove a booking write; use a controlled acceptance test for that.
