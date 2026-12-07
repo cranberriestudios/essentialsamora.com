@@ -1,8 +1,9 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "essentialsamora",
-  // Astro 7 + @astrojs/cloudflare v14: adapter-provided unified entrypoint.
-  "main": "@astrojs/cloudflare/entrypoints/server",
+  // Preserve Astro HTTP routing and add a private scheduled OAuth handler.
+  "main": "./src/worker.ts",
+  "triggers": { "crons": ["*/15 * * * *"] },
   "compatibility_date": "2026-08-22",
   "compatibility_flags": ["nodejs_compat"],
   "assets": {

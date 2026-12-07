@@ -1,9 +1,13 @@
 import { ConfigurationError, squareBaseUrl, type SquareEnv } from "./env";
-import { SquareApiError, type SquareErrorBody } from "./square";
+import { squareFetch, SquareApiError, type SquareErrorBody } from "./square";
 
 const TOKEN_KEY = "booking-token";
 const STATE_PREFIX = "oauth-state:";
-const REFRESH_WINDOW_MS = 24 * 60 * 60_000;
+const DAY_MS = 24 * 60 * 60_000;
+// Square code-flow access tokens expire in 30 days. Renew at age six days.
+const RENEW_WINDOW_MS = 24 * DAY_MS;
+const ALERT_WINDOW_MS = 22 * DAY_MS;
+const REFRESH_WINDOW_MS = DAY_MS;
 
 interface OAuthToken {
   accessToken: string;
@@ -32,6 +36,8 @@ function parseToken(result: SquareOAuthResponse, expectedMerchantId: string): OA
     !result.access_token ||
     !result.refresh_token ||
     !result.expires_at ||
+    !Number.isFinite(Date.parse(result.expires_at)) ||
+    Date.parse(result.expires_at) <= Date.now() ||
     result.merchant_id !== expectedMerchantId
   ) {
     throw new ConfigurationError("Square OAuth returned incomplete or mismatched merchant credentials");
@@ -49,6 +55,7 @@ async function obtainToken(env: SquareEnv, body: Record<string, unknown>): Promi
   try {
     response = await fetch(`${squareBaseUrl(env)}/oauth2/token`, {
       method: "POST",
+      signal: AbortSignal.timeout(30_000),
       headers: {
         "Content-Type": "application/json",
         "Square-Version": env.SQUARE_API_VERSION,
@@ -118,19 +125,78 @@ export async function hasBookingAuthorization(
   return token?.merchantId === env.SQUARE_MERCHANT_ID;
 }
 
-export async function getBookingAccessToken(env: SquareEnv, store: KVNamespace): Promise<string> {
-  let token = await store.get<OAuthToken>(TOKEN_KEY, "json");
-  if (!token || token.merchantId !== env.SQUARE_MERCHANT_ID) {
-    throw new ConfigurationError("Square booking OAuth is not authorized");
+async function readBookingToken(env: SquareEnv, store: KVNamespace): Promise<OAuthToken> {
+  const token = await store.get<OAuthToken>(TOKEN_KEY, "json");
+  if (!token || token.merchantId !== env.SQUARE_MERCHANT_ID ||
+      typeof token.accessToken !== "string" || !token.accessToken ||
+      typeof token.refreshToken !== "string" || !token.refreshToken ||
+      !Number.isFinite(Date.parse(token.expiresAt))) {
+    throw new ConfigurationError("Square booking OAuth is not authorized or the stored token is invalid");
   }
+  return token;
+}
 
-  if (new Date(token.expiresAt).getTime() - Date.now() <= REFRESH_WINDOW_MS) {
-    token = await obtainToken(env, {
-      grant_type: "refresh_token",
-      refresh_token: token.refreshToken,
-      scopes: ["APPOINTMENTS_WRITE"],
-    });
-    await store.put(TOKEN_KEY, JSON.stringify(token));
+async function refreshBookingToken(env: SquareEnv, store: KVNamespace, token: OAuthToken): Promise<OAuthToken> {
+  const refreshed = await obtainToken(env, {
+    grant_type: "refresh_token",
+    refresh_token: token.refreshToken,
+    scopes: ["APPOINTMENTS_WRITE"],
+  });
+  // Authorization-code flow refresh tokens are reusable. Persist only a
+  // complete, merchant-matched response; never erase the previous grant.
+  await store.put(TOKEN_KEY, JSON.stringify(refreshed));
+  return refreshed;
+}
+
+async function verifyAccessToken(env: SquareEnv, token: OAuthToken): Promise<void> {
+  if (Date.parse(token.expiresAt) <= Date.now()) {
+    throw new ConfigurationError("Square booking access token has expired");
+  }
+  const result = await squareFetch<{
+    merchant_id?: string;
+    client_id?: string;
+    scopes?: string[];
+    expires_at?: string;
+  }>({ env, path: "/oauth2/token/status", method: "POST", accessToken: token.accessToken });
+  if (result.merchant_id !== env.SQUARE_MERCHANT_ID ||
+      result.client_id !== env.SQUARE_APPLICATION_ID ||
+      !Array.isArray(result.scopes) || !result.scopes.includes("APPOINTMENTS_WRITE") ||
+      !result.expires_at || !(Date.parse(result.expires_at) > Date.now())) {
+    throw new ConfigurationError("Square booking token lacks valid merchant, application, scope or expiration");
+  }
+}
+
+/** Read-only readiness probe. Public callers must never trigger OAuth refreshes. */
+export async function checkBookingAuthorization(env: SquareEnv, store: KVNamespace): Promise<{ renewalHealthy: boolean }> {
+  requireOAuthSecret(env);
+  const token = await readBookingToken(env, store);
+  await verifyAccessToken(env, token);
+  return { renewalHealthy: Date.parse(token.expiresAt) - Date.now() > ALERT_WINDOW_MS };
+}
+
+/** Private scheduled renewal, independent of website traffic. */
+export async function maintainBookingAuthorization(env: SquareEnv, store: KVNamespace): Promise<void> {
+  requireOAuthSecret(env);
+  let token = await readBookingToken(env, store);
+  let renewed = false;
+  if (Date.parse(token.expiresAt) - Date.now() <= RENEW_WINDOW_MS) {
+    token = await refreshBookingToken(env, store, token);
+    renewed = true;
+  }
+  try {
+    await verifyAccessToken(env, token);
+  } catch (error) {
+    // Recover an individually revoked access token once, not a revoked grant.
+    if (renewed || !(error instanceof SquareApiError) || error.status !== 401) throw error;
+    token = await refreshBookingToken(env, store, token);
+    await verifyAccessToken(env, token);
+  }
+}
+
+export async function getBookingAccessToken(env: SquareEnv, store: KVNamespace): Promise<string> {
+  let token = await readBookingToken(env, store);
+  if (Date.parse(token.expiresAt) - Date.now() <= REFRESH_WINDOW_MS) {
+    token = await refreshBookingToken(env, store, token);
   }
   return token.accessToken;
 }

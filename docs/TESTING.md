@@ -89,3 +89,32 @@ After DNS moves from Wix:
 4. Run mobile and desktop Lighthouse audits and archive only intentional
    release evidence outside the repository.
 5. Inspect built HTML/client assets for secret values before final sign-off.
+
+## Booking reliability and production monitoring
+
+Cloudflare invokes the private scheduled worker every 15 minutes. It renews the
+buyer-level OAuth access token around day six, checks the merchant, application,
+scope and expiry with Square, and retries failed maintenance on subsequent ticks.
+An emergency refresh is still available in the booking creation path. A fully
+revoked grant requires owner reauthorization; never delete the stored grant
+automatically, never broaden scopes, and do not upgrade the Square plan for this.
+
+The public booking status endpoint is read-only, non-cacheable and returns
+`enabled` and `renewalHealthy`. The latter becomes false when renewal is
+overdue (around day eight) even if the current access token still works.
+Failed status checks log only sanitized error categories.
+
+`npm run test:booking:canary` checks the live public domain and real Square
+availability without creating a booking, customer or charge. An empty calendar
+response is valid; it must still be a successful, well-formed Square response.
+Run it after each deployment and hourly through the GitHub Actions workflow.
+Use GitHub Actions failure notifications and Cloudflare Workers observability
+for alerts; ensure these notifications are enabled for the responsible operator.
+
+GitHub deployment is a temporary operator-authorized path while GitLab is behind.
+The workflow requires repository/environment secrets CLOUDFLARE_API_TOKEN and
+CLOUDFLARE_ACCOUNT_ID plus SQUARE_CONTENT_EXPORT_TOKEN and variable
+SQUARE_CONTENT_URL (the existing protected catalog export). It never copies
+Square OAuth or commerce credentials out of Cloudflare. Preserve the existing
+Cloudflare Worker bindings and secrets. Reconcile the GitHub commit into GitLab
+before re-enabling the forced mirror to avoid losing this fix.

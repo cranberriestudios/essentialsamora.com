@@ -1,0 +1,68 @@
+name: Booking reliability
+on:
+  push:
+    branches: [main, 'fix/square-booking-reliability']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: '17 * * * *'
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm run lint -- --quiet
+      - run: npm test
+      - run: npm run build
+  deploy:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency:
+      group: production-deploy
+      cancel-in-progress: false
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      SQUARE_CONTENT_URL: ${{ vars.SQUARE_CONTENT_URL }}
+      SQUARE_CONTENT_EXPORT_TOKEN: ${{ secrets.SQUARE_CONTENT_EXPORT_TOKEN }}
+      SQUARE_ENVIRONMENT: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Require authorized deployment and current catalog
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN" && test -n "$CLOUDFLARE_ACCOUNT_ID" && test -n "$SQUARE_CONTENT_URL" && test -n "$SQUARE_CONTENT_EXPORT_TOKEN" || { echo "Missing Cloudflare or Square content-export deployment configuration"; exit 1; }
+      - run: npm ci
+      - run: npm run square:sync
+      - run: npm run check
+      - run: npm run lint -- --quiet
+      - run: npm test
+      - run: npm run build
+      - run: npx wrangler deploy --config dist/server/wrangler.json
+      - run: npm run test:booking:canary
+  production-canary:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm run test:booking:canary
