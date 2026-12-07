@@ -2,11 +2,14 @@ name: One-time authorized booking deployment recovery
 on:
   push:
     branches: [ops/booking-recovery-20261207]
+  pull_request:
+    branches: [main]
 permissions:
   contents: read
   issues: write
 jobs:
   recover:
+    if: github.ref == 'refs/heads/ops/booking-recovery-20261207' || (github.head_ref == 'ops/booking-recovery-20261207' && github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     timeout-minutes: 12
     env:
@@ -22,6 +25,8 @@ jobs:
         run: |
           set -euo pipefail
           umask 077
+          test "$(gh api "repos/$GITHUB_REPOSITORY/issues/2" --jq .state)" = open
+          test "$(gh api "repos/$GITHUB_REPOSITORY/issues/2" --jq .body)" = 'Temporary deployment recovery session. Waiting for CI to publish an ephemeral public key. No plaintext credentials will be stored in this issue or in repository files.'
           work="$(mktemp -d)"
           trap 'rm -rf "$work"' EXIT
           openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:4096 -out "$work/private.pem" 2>/dev/null
