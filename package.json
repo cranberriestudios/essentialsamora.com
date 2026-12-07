@@ -15,6 +15,7 @@
     "square:sync": "node scripts/sync-square-content.mjs",
     "assets": "npm run images && npm run qrcodes && npm run media-manifest",
     "test": "vitest run",
+    "test:booking:canary": "node scripts/booking-canary.mjs",
     "test:e2e": "playwright test",
     "lint": "eslint .",
     "format": "prettier --write ."

@@ -89,3 +89,46 @@ After DNS moves from Wix:
 4. Run mobile and desktop Lighthouse audits and archive only intentional
    release evidence outside the repository.
 5. Inspect built HTML/client assets for secret values before final sign-off.
+
+## Booking reliability and production monitoring
+
+Cloudflare invokes the private scheduled worker every 15 minutes. It renews the
+buyer-level OAuth access token around day six, checks the merchant, application,
+scope and expiry with Square, and retries failed maintenance on subsequent ticks.
+An emergency refresh is still available in the booking creation path. A fully
+revoked grant requires owner reauthorization; never delete the stored grant
+automatically, never broaden scopes, and do not upgrade the Square plan for this.
+
+The public booking status endpoint is read-only, non-cacheable and returns
+`enabled` and `renewalHealthy`. The latter becomes false when renewal is
+overdue (around day eight) even if the current access token still works.
+Failed status checks log only sanitized error categories.
+
+`npm run test:booking:canary` checks the live public domain and real Square
+availability without creating a booking, customer or charge. An empty calendar
+response is valid; it must still be a successful, well-formed Square response.
+Run it after each deployment and every 15 minutes through the GitHub Actions workflow (GitHub schedules may be delayed).
+Use GitHub Actions failure notifications and Cloudflare Workers observability
+for alerts; ensure these notifications are enabled for the responsible operator.
+
+GitHub deployment is a temporary operator-authorized path while GitLab is behind.
+The workflow accepts the existing CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID
+secrets, or the existing CLOUDFLARE_API_KEY/CLOUDFLARE_EMAIL pair with the account ID.
+SQUARE_CONTENT_EXPORT_TOKEN enables catalog refresh using SQUARE_CONTENT_URL
+(default: the protected production catalog-export endpoint). If the export token
+is unavailable, the workflow uses the checked-in catalog snapshot, consistent
+with the existing GitLab build fallback, and emits an explicit warning. It never copies
+Square OAuth or commerce credentials out of Cloudflare. Preserve the existing
+Cloudflare Worker bindings and secrets. Reconcile the GitHub commit into GitLab
+before re-enabling the forced mirror to avoid losing this fix.
+
+The unlisted, noindex `/booking-status/` page provides a live visual status
+light: green only after authorization, renewal and availability pass; amber
+when renewal is overdue/unverified; red when availability or authorization
+fails; gray until checked. It polls once per minute while open and never
+creates appointments or charges. Scheduled canary failures open one GitHub
+incident issue; a later successful canary closes it with a recovery record.
+Watch repository issues and Actions failures for notifications. A green light
+does not prove a booking write; use a controlled acceptance test for that.
+
+The deploy job selects the GitHub `production` environment, so existing environment-scoped credentials are available. Account ID and email may be configured as secrets or variables. If credentials are defined at organization level, authorize this repository to use them. Never commit secret values.
