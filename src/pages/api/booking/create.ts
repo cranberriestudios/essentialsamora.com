@@ -22,6 +22,7 @@ import {
   SquareApiError,
 } from "../../../lib/server/square";
 import { serviceBySlug } from "../../../data/services";
+import { getLiveCatalog, resolveLiveService } from "../../../lib/server/catalog";
 import { getBookingAccessToken } from "../../../lib/server/square-oauth";
 import {
   claimOperation,
@@ -48,6 +49,9 @@ export const prerender = false;
 const FIRST_VISIT_DISCOUNT = 1500;
 
 interface BookingPaymentState {
+  variationId?: string;
+  serviceName?: string;
+  durationMinutes?: number;
   customerId?: string;
   firstVisitEligible?: boolean;
   paymentId?: string;
@@ -112,10 +116,6 @@ export const POST: APIRoute = async ({ request }) => {
     return jsonError("VALIDATION", "Please check your booking details and try again.", 400);
   }
 
-  const slug = input.serviceKey.split(":")[0] ?? "";
-  const service = serviceBySlug(slug);
-  if (!service) return jsonError("VALIDATION", "Unknown service.", 400);
-
   // A Square card nonce is transient. Excluding it lets a pending operation
   // reconcile with a newly tokenized card without changing the booking intent.
   const fingerprint = await operationFingerprint({ ...input, sourceToken: undefined });
@@ -147,12 +147,26 @@ export const POST: APIRoute = async ({ request }) => {
   }
 
   let variationId: string;
+  let serviceName: string;
+  const prior = existingOperation?.privateState as BookingPaymentState | undefined;
   try {
-    variationId = resolveVariationId(input.serviceKey as ServiceKey);
+    if (replayingPendingOperation && prior?.variationId && prior.serviceName) {
+      variationId = prior.variationId;
+      serviceName = prior.serviceName;
+    } else if (replayingPendingOperation && prior && Object.keys(prior).length) {
+      // Pre-migration pending operations retain the original static identity.
+      variationId = resolveVariationId(input.serviceKey as ServiceKey);
+      serviceName = serviceBySlug(input.serviceKey.split(":")[0] ?? "")?.name ?? input.serviceKey;
+    } else {
+      const live = resolveLiveService(await getLiveCatalog(env), input.serviceKey);
+      variationId = live.variationId;
+      serviceName = live.service.name;
+    }
   } catch (err) {
     if (err instanceof ServiceNotConfiguredError) {
       return jsonError("SERVICE_NOT_CONFIGURED", "This service is not yet bookable online.", 503);
     }
+    if (err instanceof SquareApiError || err instanceof ConfigurationError) return jsonError("SQUARE_UNAVAILABLE", "Could not load the current services. Please try again.", 503);
     throw err;
   }
 
@@ -259,7 +273,19 @@ export const POST: APIRoute = async ({ request }) => {
   let discountAmount: number;
   try {
     // 2. Authoritative price/duration/version from Square Catalog.
-    variation = await getServiceVariation(env, variationId);
+    // Persist the selected Square identity before any customer, booking or payment mutation.
+    if (state.variationId && state.variationId !== variationId) throw new OperationLeaseLostError();
+    state.variationId = variationId;
+    state.serviceName = serviceName;
+    const selectedMinutes = Number(input.serviceKey.split(":")[1]);
+    if (state.variationVersion && state.durationMinutes && state.amount !== undefined && state.currency) {
+      variation = { variationVersion: state.variationVersion, amount: state.amount + (state.discountAmount ?? 0), currency: state.currency, durationMinutes: state.durationMinutes };
+    } else {
+      variation = await getServiceVariation(env, variationId);
+      if (variation.durationMinutes !== selectedMinutes) throw new SquareApiError(409, ["CATALOG_CHANGED"], "service duration changed");
+      state.durationMinutes = variation.durationMinutes;
+    }
+    await saveOperationState(runtime.OPERATIONS_DB, "booking", input.operationId, fingerprint, ownerToken, state);
 
     if (state.compensating && bookingId && state.bookingVersion) {
       stage = "booking compensation";
@@ -348,7 +374,7 @@ export const POST: APIRoute = async ({ request }) => {
         customerId,
         amount: totalAmount,
         currency: state.currency,
-        note: `${service.name} appointment${discountAmount ? " - FIRST1" : ""}`,
+        note: `${serviceName} appointment${discountAmount ? " - FIRST1" : ""}`,
       });
       paymentId = payment.id;
       state.paymentId = paymentId;
@@ -547,7 +573,7 @@ export const POST: APIRoute = async ({ request }) => {
   });
   const confirmation: BookingConfirmation = {
     bookingId: bookingId!,
-    serviceName: service.name,
+    serviceName: serviceName,
     startAt: booked,
     displayTime: fmt.format(new Date(booked)),
     timezone: env.BOOKING_TIMEZONE,

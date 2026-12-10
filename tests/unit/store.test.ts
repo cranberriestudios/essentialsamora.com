@@ -9,6 +9,12 @@ import {
 } from "../../src/lib/server/store";
 import type { SquareEnv } from "../../src/lib/server/env";
 
+vi.mock("../../src/lib/server/catalog", async () => {
+  const { products } = await import("../../src/data/products");
+  const { squareProductMap } = await import("../../src/data/square-store-map");
+  return { getLiveCatalog: async () => ({ products, productVariations: squareProductMap, services: [], serviceVariations: {} }) };
+});
+
 const recipient = {
   givenName: "Erika",
   familyName: "Gettings",

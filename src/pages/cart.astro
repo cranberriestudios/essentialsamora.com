@@ -1,9 +1,11 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import CartView from "../components/shop/CartView.vue";
-import { products } from "../data/products";
 
-export const prerender = true;
+import { pageCatalog } from "../lib/server/catalog";
+
+export const prerender = false;
+const { products, available } = await pageCatalog(Astro.response);
 
 const productSummaries = products.map(({ slug, name, price, size, image, cbd }) => ({ slug, name, price, size, image, cbd }));
 ---
@@ -19,7 +21,7 @@ const productSummaries = products.map(({ slug, name, price, size, image, cbd }) 
     <h1 class="mt-2 font-display text-4xl sm:text-5xl">Shopping cart</h1>
     <p class="mt-4 max-w-2xl text-amora-ink-soft">Review products separately from massage booking. Secure payment stays on this site and uses Square when checkout is enabled.</p>
     <div class="mt-10">
-      <CartView products={productSummaries} client:load />
+      {available ? <CartView products={productSummaries} client:load /> : <p role="status">The live catalog is temporarily unavailable. Please refresh before checking out.</p>}
     </div>
   </section>
 </BaseLayout>

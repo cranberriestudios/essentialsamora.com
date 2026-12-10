@@ -3,10 +3,12 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import ServiceCard from "../../components/site/ServiceCard.astro";
 import SolunaLogo from "../../components/site/SolunaLogo.astro";
 import SocialIcon from "../../components/site/SocialIcon.astro";
-import { services } from "../../data/services";
 import { business, externalLinks } from "../../data/business";
 
-export const prerender = true;
+import { pageCatalog } from "../../lib/server/catalog";
+
+export const prerender = false;
+const { services, available } = await pageCatalog(Astro.response);
 
 const jsonld = {
   "@context": "https://schema.org",
@@ -51,7 +53,7 @@ const jsonld = {
       </div>
     </div>
     <div class="grid auto-rows-fr items-stretch gap-5 sm:grid-cols-2 lg:grid-cols-3">
-      {services.map((s) => <ServiceCard service={s} headingLevel="h2" />)}
+      {!available ? <p role="status">The live catalog is temporarily unavailable. Please try again shortly.</p> : !services.length ? <p>No services are currently listed.</p> : services.map((s) => <ServiceCard service={s} headingLevel="h2" />)}
     </div>
   </section>
 </BaseLayout>

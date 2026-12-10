@@ -250,9 +250,13 @@ export interface CatalogVariation {
   object?: {
     id?: string;
     version?: number;
+    is_deleted?: boolean;
     item_variation_data?: {
+      available_for_booking?: boolean;
+      pricing_type?: string;
       price_money?: { amount?: number; currency?: string };
       service_duration?: number;
+      location_overrides?: { location_id?: string; pricing_type?: string; price_money?: { amount?: number; currency?: string } }[];
     };
   };
 }
@@ -270,11 +274,13 @@ export async function getServiceVariation(env: SquareEnv, variationId: string): 
   });
   const data = res.object?.item_variation_data;
   const version = res.object?.version;
-  const amount = data?.price_money?.amount;
-  const currency = data?.price_money?.currency ?? "USD";
+  const override = data?.location_overrides?.find((entry) => entry.location_id === env.SQUARE_LOCATION_ID);
+  const price = override?.price_money ?? data?.price_money;
+  const amount = price?.amount;
+  const currency = price?.currency ?? "USD";
   // Square stores durations in milliseconds
-  const durationMinutes = data?.service_duration ? Math.round(data.service_duration / 60000) : NaN;
-  if (!version || amount === undefined || !Number.isFinite(durationMinutes)) {
+  const durationMinutes = (data?.service_duration ?? 0) / 60000;
+  if (res.object?.is_deleted || data?.available_for_booking === false || (override?.pricing_type ?? data?.pricing_type) === "VARIABLE_PRICING" || !version || amount === undefined || !Number.isSafeInteger(amount) || amount < 0 || currency !== "USD" || !Number.isInteger(durationMinutes) || durationMinutes <= 0) {
     throw new SquareApiError(500, ["CATALOG_INCOMPLETE"], "catalog variation incomplete");
   }
   return { variationVersion: version, amount, currency, durationMinutes };

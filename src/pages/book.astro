@@ -3,10 +3,12 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import BookingFlow from "../components/booking/BookingFlow.vue";
 import PolicyBlock from "../components/site/PolicyBlock.astro";
 import SolunaLogo from "../components/site/SolunaLogo.astro";
-import { services } from "../data/services";
 import { business } from "../data/business";
 
-export const prerender = true;
+import { pageCatalog } from "../lib/server/catalog";
+
+export const prerender = false;
+const { services, available } = await pageCatalog(Astro.response);
 
 const preselect = Astro.url.searchParams.get("service") ?? undefined;
 const flowServices = services.map((s) => ({
@@ -35,7 +37,7 @@ const flowServices = services.map((s) => ({
         <p class="mt-3 text-amora-ink-soft">Questions? Text <a class="text-amora-terra-deep font-semibold" href={`tel:${business.phoneHref}`}>{business.phone}</a> or leave a voicemail.</p>
       </div>
     </div>
-    <BookingFlow client:load services={flowServices} preselect={preselect} />
+    {!available || !services.length ? <p role="status" class="rounded-xl bg-amora-card p-5">No online sessions are currently available. Please text or leave a voicemail at <a href={`tel:${business.phoneHref}`}>{business.phone}</a>.</p> : <BookingFlow client:load services={flowServices} preselect={preselect} />}
     <div class="mt-8">
       <PolicyBlock />
     </div>

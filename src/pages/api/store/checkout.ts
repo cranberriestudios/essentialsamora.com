@@ -9,6 +9,8 @@ import {
   payProductOrder,
   ProductUnavailableError,
   QuoteChangedError,
+  resolveStoreItems,
+  type ResolvedCartItem,
 } from "../../../lib/server/store";
 import {
   claimOperation,
@@ -19,6 +21,7 @@ import {
   OperationLeaseLostError,
   operationFingerprint,
   renewOperationLease,
+  saveOperationState,
 } from "../../../lib/server/operations";
 
 export const prerender = false;
@@ -29,6 +32,7 @@ export const POST: APIRoute = async ({ request }) => {
   let operationId: string | undefined;
   let fingerprint: string | undefined;
   let ownerToken: string | undefined;
+  let replayingPending = false;
   try {
     const env = readEnv(runtime as unknown as Record<string, unknown>);
     const input = storeCheckoutRequestSchema.parse(await request.json());
@@ -39,6 +43,7 @@ export const POST: APIRoute = async ({ request }) => {
       "checkout",
       operationId
     );
+    replayingPending = existing?.status === "pending";
     if (existing && existing.fingerprint !== fingerprint) {
       return Response.json(
         { error: { code: "CHECKOUT_STATUS_UNKNOWN", message: "This checkout differs from an earlier payment attempt. Check your receipt or contact the studio before trying again." } },
@@ -78,13 +83,21 @@ export const POST: APIRoute = async ({ request }) => {
       ownerToken!
     );
     await renewLease();
-    const order = await createProductOrder({
+    const state = (claim.operation.privateState ?? {}) as { resolvedItems?: ResolvedCartItem[]; order?: Awaited<ReturnType<typeof createProductOrder>> };
+    // A legacy pending checkout may already have charged a card. Do not remap it to another catalog item.
+    if (replayingPending && !state.resolvedItems && !state.order) throw new PaymentStatusUnknownError();
+    state.resolvedItems ??= await resolveStoreItems(env, input.items);
+    await saveOperationState(runtime.OPERATIONS_DB, "checkout", operationId, fingerprint, ownerToken, state);
+    const order = state.order ?? await createProductOrder({
       env,
       operationId: input.operationId,
       items: input.items,
+      resolvedItems: state.resolvedItems,
       fulfillment: input.fulfillment,
       recipient: input.recipient,
     });
+    state.order = order;
+    await saveOperationState(runtime.OPERATIONS_DB, "checkout", operationId, fingerprint, ownerToken, state);
     let customerId: string;
     try {
       if (order.total.amount !== input.expectedTotal.amount || order.total.currency !== input.expectedTotal.currency) {
@@ -165,6 +178,7 @@ export const POST: APIRoute = async ({ request }) => {
       }
     };
     if (error instanceof ProductUnavailableError) {
+      if (replayingPending) return Response.json({ error: { code: "PAYMENT_STATUS_UNKNOWN", message: "A prior checkout is unresolved. Please check your receipt or contact the studio." } }, { status: 503 });
       await clearOperation();
       return Response.json({ error: { code: error.code, message: error.message } }, { status: 409, headers: { "Cache-Control": "no-store" } });
     }

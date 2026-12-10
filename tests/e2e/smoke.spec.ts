@@ -4,15 +4,7 @@ import { expect, test } from "@playwright/test";
 const routes = [
   "/",
   "/massage/",
-  "/massage/deep-tissue-swedish-massage/",
-  "/massage/herbal-throw/",
-  "/massage/luminous-glow-red-light-therapy/",
-  "/massage/fragrant-flow-aromatherapy/",
-  "/massage/deep-dive/",
   "/shop/",
-  "/shop/de-blest-body-butter/",
-  "/shop/solar-flare/",
-  "/shop/bengal-butter/",
   "/book/",
   "/about/",
   "/contact/",
@@ -32,6 +24,26 @@ test.describe("site surface", () => {
       await expect(page.getByRole("banner").getByRole("link", { name: /Essentials Amora.*home/i })).toBeVisible();
     });
   }
+
+  test("live catalog matches service and product pages", async ({ page, request }) => {
+    const response = await request.get("/api/catalog");
+    expect(response.ok()).toBe(true);
+    const catalog = await response.json() as { services: { slug: string; name: string }[]; products: { slug: string; name: string }[] };
+    for (const [route, attribute, items] of [
+      ["/massage/", "data-service-card", catalog.services],
+      ["/shop/", "data-product-card", catalog.products],
+    ] as const) {
+      await page.goto(route);
+      expect(await page.locator("[" + attribute + "]").count()).toBe(items.length);
+      for (const item of items) {
+        await expect(page.locator("[" + attribute + '="' + item.slug + '"]')).toHaveCount(1);
+        const detail = await page.goto(route + item.slug + "/");
+        expect(detail?.status()).toBe(200);
+        await expect(page.locator("h1")).toHaveCount(1);
+        await page.goto(route);
+      }
+    }
+  });
 
   test("legacy Wix URLs redirect", async ({ page }) => {
     const res = await page.goto("/book-online/");
@@ -169,7 +181,9 @@ test.describe("booking flow shell", () => {
       contentType: "application/json",
       body: JSON.stringify({ enabled: true }),
     }));
-    await page.goto("/book/?service=deep-dive");
+    const catalog = await (await page.request.get("/api/catalog")).json() as { services: { slug: string }[] };
+    expect(catalog.services.length).toBeGreaterThan(0);
+    await page.goto("/book/?service=" + catalog.services[0]!.slug);
     await expect(page.getByRole("heading", { name: /your details/i })).toBeVisible({
       timeout: 15_000,
     });

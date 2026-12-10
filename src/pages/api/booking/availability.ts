@@ -5,11 +5,8 @@ import { getBusinessBookingStatus, searchAvailability, SquareApiError } from "..
 import { hasBookingAuthorization } from "../../../lib/server/square-oauth";
 import { addLocalDays, localDateAt, localDateRange } from "../../../lib/server/timezone";
 import { isPreferredBookingStart } from "../../../lib/booking-slots";
-import {
-  resolveVariationId,
-  ServiceNotConfiguredError,
-  type ServiceKey,
-} from "../../../data/square-map";
+import { ServiceNotConfiguredError } from "../../../data/square-map";
+import { getLiveCatalog, resolveLiveService } from "../../../lib/server/catalog";
 
 export const prerender = false;
 
@@ -42,11 +39,12 @@ export const POST: APIRoute = async ({ request }) => {
 
   let variationId: string;
   try {
-    variationId = resolveVariationId(input.serviceKey as ServiceKey);
+    variationId = resolveLiveService(await getLiveCatalog(env), input.serviceKey).variationId;
   } catch (err) {
     if (err instanceof ServiceNotConfiguredError) {
       return jsonError("SERVICE_NOT_CONFIGURED", "This service is not yet bookable online.", 503);
     }
+    if (err instanceof SquareApiError || err instanceof ConfigurationError) return jsonError("SQUARE_UNAVAILABLE", "Could not load the current services. Please try again.", 503);
     throw err;
   }
 
