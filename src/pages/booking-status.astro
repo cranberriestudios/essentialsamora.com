@@ -1,15 +1,12 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import BookingHealth from "../components/booking/BookingHealth.vue";
-import { squareServiceMap } from "../data/square-map";
 export const prerender = true;
-const preferred = "deep-tissue-swedish-massage:60";
-const serviceKey = squareServiceMap[preferred] ? preferred : (Object.keys(squareServiceMap)[0] ?? preferred);
 ---
 <BaseLayout title="Booking status | Essentials Amora" description="Live appointment booking service health." noindex>
   <section class="mx-auto max-w-2xl px-5 py-12">
     <h1 class="font-display text-4xl sm:text-5xl mb-5">Booking status</h1>
-    <BookingHealth client:load serviceKey={serviceKey} />
+    <BookingHealth client:load />
     <p class="mt-6"><a class="underline text-amora-terra-deep" href="/book/">Return to booking</a></p>
   </section>
 </BaseLayout>

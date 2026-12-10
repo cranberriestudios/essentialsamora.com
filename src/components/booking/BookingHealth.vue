@@ -2,7 +2,7 @@
 import { computed, onMounted, onUnmounted, ref } from "vue";
 import { classifyBookingHealth, nextBookingProbeDate, type BookingHealth } from "../../lib/booking-health";
 
-const props = defineProps<{ serviceKey: string }>();
+
 const health = ref<BookingHealth>("checking");
 const busy = ref(false);
 const checked = ref("");
@@ -23,16 +23,21 @@ async function check() {
       health.value = "unavailable";
       return;
     }
+    const catalogResponse = await fetch("/api/catalog", { cache: "no-store", signal: AbortSignal.timeout(40000) });
+    const catalog = await catalogResponse.json();
+    const first = catalog.services?.find((service: { durations?: number[] }) => service.durations?.length);
+    if (!catalogResponse.ok || !first) { health.value = "unavailable"; return; }
+    const serviceKey = first.slug + ":" + first.durations[0];
     const date = nextBookingProbeDate(new Date());
     const response = await fetch("/api/booking/availability", {
       method: "POST", cache: "no-store", signal: AbortSignal.timeout(40000),
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ serviceKey: props.serviceKey, date }),
+      body: JSON.stringify({ serviceKey: serviceKey, date }),
     });
     const availability = await response.json();
     const valid = response.ok && availability?.date === date &&
       availability.timezone === "America/New_York" &&
-      availability.durationMinutes === Number(props.serviceKey.split(":")[1]) &&
+      availability.durationMinutes === Number(serviceKey.split(":")[1]) &&
       Array.isArray(availability.slots) &&
       availability.slots.every((slot: { label?: unknown; startAt?: unknown }) =>
         typeof slot?.label === "string" && typeof slot.startAt === "string" && Number.isFinite(Date.parse(slot.startAt)));

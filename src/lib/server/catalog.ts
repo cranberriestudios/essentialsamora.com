@@ -174,7 +174,7 @@ export function resolveLiveService(catalog: LiveCatalog, key: string) {
   return { service, variationId: target.variationId };
 }
 
-export async function pageCatalog(response: { headers: Headers; status: number }): Promise<LiveCatalog & { available: boolean }> {
+export async function pageCatalog(response: { headers: Headers; status?: number }): Promise<LiveCatalog & { available: boolean }> {
   response.headers.set("Cache-Control", "no-store");
   try {
     const { env } = await import("cloudflare:workers");

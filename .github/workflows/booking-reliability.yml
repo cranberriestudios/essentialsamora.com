@@ -42,9 +42,6 @@ jobs:
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || vars.CLOUDFLARE_ACCOUNT_ID }}
       CLOUDFLARE_API_KEY: ${{ secrets.CLOUDFLARE_API_KEY }}
       CLOUDFLARE_EMAIL: ${{ secrets.CLOUDFLARE_EMAIL || vars.CLOUDFLARE_EMAIL }}
-      SQUARE_CONTENT_URL: ${{ vars.SQUARE_CONTENT_URL || secrets.SQUARE_CONTENT_URL || 'https://www.essentialsamora.com/api/square/content' }}
-      SQUARE_CONTENT_EXPORT_TOKEN: ${{ secrets.SQUARE_CONTENT_EXPORT_TOKEN }}
-      SQUARE_ENVIRONMENT: production
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -59,14 +56,6 @@ jobs:
             test -n "$CLOUDFLARE_API_KEY" && test -n "$CLOUDFLARE_EMAIL" || { echo "::error::No authorized Cloudflare API token or API key/email pair"; exit 1; }
           fi
       - run: npm ci
-      - name: Refresh Square catalog when export credentials are configured
-        run: |
-          if [ -n "$SQUARE_CONTENT_EXPORT_TOKEN" ]; then
-            npm run square:sync
-          else
-            echo "::warning::Square export token not configured; using the checked-in catalog snapshot, as the existing GitLab build permits."
-            test -s src/data/square-content.generated.json
-          fi
       - run: npm run check
       - run: npm run lint -- --quiet
       - run: npm test

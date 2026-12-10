@@ -40,6 +40,5 @@ export default defineConfig({
   vite: {
     plugins: [tailwindcss()],
   },
-  // Marketing pages set `export const prerender = true` and are emitted as
-  // static HTML. Only /api/* routes render on demand in the Worker.
+  // Catalog-dependent pages and API routes render on demand; other marketing pages remain static.
 });

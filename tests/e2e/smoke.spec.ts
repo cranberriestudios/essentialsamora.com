@@ -8,7 +8,6 @@ const routes = [
   "/massage/herbal-throw/",
   "/massage/luminous-glow-red-light-therapy/",
   "/massage/fragrant-flow-aromatherapy/",
-  "/massage/deep-dive/",
   "/shop/",
   "/shop/de-blest-body-butter/",
   "/shop/solar-flare/",
@@ -169,7 +168,7 @@ test.describe("booking flow shell", () => {
       contentType: "application/json",
       body: JSON.stringify({ enabled: true }),
     }));
-    await page.goto("/book/?service=deep-dive");
+    await page.goto("/book/?service=deep-tissue-swedish-massage");
     await expect(page.getByRole("heading", { name: /your details/i })).toBeVisible({
       timeout: 15_000,
     });

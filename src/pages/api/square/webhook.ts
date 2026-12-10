@@ -1,6 +1,6 @@
 import type { APIRoute } from "astro";
 import { readEnv } from "../../../lib/server/env";
-import { shouldRefreshSquareContent, triggerSquareContentRefresh, verifySquareWebhook } from "../../../lib/server/webhook";
+import { shouldRefreshSquareContent, verifySquareWebhook } from "../../../lib/server/webhook";
 
 export const prerender = false;
 
@@ -38,11 +38,8 @@ export const POST: APIRoute = async ({ request }) => {
     /* malformed JSON after valid signature — acknowledge anyway */
   }
 
-  let refreshTriggered: boolean | undefined;
-  if (shouldRefreshSquareContent(eventType) && env.SQUARE_CONTENT_REFRESH_URL) {
-    refreshTriggered = await triggerSquareContentRefresh(env.SQUARE_CONTENT_REFRESH_URL);
-  }
-  console.log("square webhook", { eventType, refreshTriggered });
+  // Catalog requests read Square directly, so catalog events no longer trigger a rebuild.
+  console.log("square webhook", { eventType, catalogChanged: shouldRefreshSquareContent(eventType) });
 
   return Response.json({ received: true });
 };

@@ -1,6 +1,6 @@
 // Non-mutating production canary. No booking, customer or payment creation.
 const base = process.env.BASE_URL || "https://www.essentialsamora.com";
-const serviceKey = process.env.BOOKING_CANARY_SERVICE || "deep-tissue-swedish-massage:60";
+
 async function json(path, init) {
   const r = await fetch(new URL(path, base), { ...init, signal: AbortSignal.timeout(45_000), headers: { Accept: "application/json", ...init?.headers } });
   if (!r.ok || !r.headers.get("content-type")?.includes("application/json")) {
@@ -13,6 +13,11 @@ async function main() {
   if (status.enabled !== true || status.renewalHealthy !== true) {
     throw new Error("Booking disabled, or OAuth renewal overdue/missing readiness signal");
   }
+  const catalog = await json("/api/catalog");
+  const keys = catalog.services.flatMap(s => s.durations.map(d => s.slug + ":" + d));
+  if (!keys.length) throw new Error("No live bookable services found in Square");
+  const serviceKey = process.env.BOOKING_CANARY_SERVICE || keys[0];
+  if (!keys.includes(serviceKey)) throw new Error("Configured probe service not present in the live catalog");
   // Use the studio's calendar, not the CI runner's timezone.
   const local = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
   const tomorrow = new Date(local + "T12:00:00Z");
@@ -28,6 +33,8 @@ async function main() {
       !availability.slots.every(s => typeof s.label === "string" && Number.isFinite(Date.parse(s.startAt)))) {
     throw new Error("Unexpected availability contract");
   }
+  console.log("Live catalog: " + catalog.services.map(s => s.name + " [" + s.durations.join(", ") + " min] " + s.priceLabel).join("; "));
+  console.log("Live products: " + catalog.products.map(p => p.name + " $" + p.price).join("; "));
   console.log("Booking canary passed; Square returned " + availability.slots.length + " slots for " + date + " (zero may be legitimate).");
 }
 for (let attempt = 1; attempt <= 3; attempt++) {
