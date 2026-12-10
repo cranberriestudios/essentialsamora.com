@@ -14,9 +14,16 @@ async function main() {
     throw new Error("Booking disabled, or OAuth renewal overdue/missing readiness signal");
   }
   const catalog = await json("/api/catalog");
+  for (const [path, type, items] of [["/massage/", "service", catalog.services], ["/shop/", "product", catalog.products]]) {
+    const page = await fetch(new URL(path, base), { signal: AbortSignal.timeout(45_000), cache: "no-store" });
+    if (!page.ok) throw new Error(path + " live page returned HTTP " + page.status);
+    const html = await page.text();
+    const displayed = [...html.matchAll(new RegExp('data-' + type + '-card="([^"]+)"', "g"))].map(m => m[1]).sort();
+    if (JSON.stringify(displayed) !== JSON.stringify(items.map(item => item.slug).sort())) throw new Error(path + " does not match the current Square catalog");
+  }
   const keys = catalog.services.flatMap(s => s.durations.map(d => s.slug + ":" + d));
   if (!keys.length) throw new Error("No live bookable services found in Square");
-  const serviceKey = process.env.BOOKING_CANARY_SERVICE || keys[0];
+  const serviceKey = process.env.BOOKING_CANARY_SERVICE || keys.find(key => key.endsWith(":90")) || keys[0];
   if (!keys.includes(serviceKey)) throw new Error("Configured probe service not present in the live catalog");
   // Use the studio's calendar, not the CI runner's timezone.
   const local = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());

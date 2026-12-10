@@ -28,6 +28,7 @@ export interface CatalogObject {
   item_data?: {
     name?: string;
     description_plaintext?: string;
+    description?: string;
     product_type?: string;
     is_archived?: boolean;
     image_ids?: string[];
@@ -85,7 +86,7 @@ export function normalizeLiveCatalog(objects: CatalogObject[], location: string,
     const all = data.variations ?? [];
     const knownSlug = isService ? all.map((v) => serviceSlugs.get(v.id)).find(Boolean) : undefined;
     const slug = knownSlug ?? itemSlug(item.id);
-    const description = data.description_plaintext?.trim() || "";
+    const description = data.description_plaintext?.trim() || data.description?.replace(/<[^>]*>/g, " ").trim() || "";
     const tagline = description.match(/^.*?[.!?](?:\s|$)/)?.[0]?.trim() || description || data.name;
     const images = (data.image_ids ?? []).flatMap((id) => {
       const image = byId.get(id);
@@ -129,7 +130,7 @@ export function normalizeLiveCatalog(objects: CatalogObject[], location: string,
       }
     } else {
       for (const { variation, detail, amount } of variants) {
-        if (detail.sellable === false) continue;
+        if (detail.sellable === false || detail.location_overrides?.some((o) => o.location_id === location && o.sold_out)) continue;
         const key = productSlugs.get(variation.id) ?? variantSlug(variation.id);
         const fallback = legacyProducts.find((p) => p.slug === key);
         const size = detail.name && detail.name !== "Regular" ? detail.name : undefined;
@@ -138,8 +139,8 @@ export function normalizeLiveCatalog(objects: CatalogObject[], location: string,
           slug: key, name, price: amount / 100, ...(size ? { size } : {}), tagline,
           description: description ? description.split(/\n\s*\n/).filter(Boolean) : [name],
           cbd: Boolean(fallback?.cbd || /\bcbd\b/i.test(name + " " + description)),
-          image: images[0]?.url ?? fallback?.image ?? "/assets/img/products/solar-flare",
-          imageAlt: images[0]?.alt ?? fallback?.imageAlt ?? name,
+          image: images[0]?.url ?? fallback?.image ?? "/assets/img/brand/logo-dreamcatcher",
+          imageAlt: images[0]?.alt ?? fallback?.imageAlt ?? "Essentials Amora logo",
           extraImages: images.length > 1 ? images.slice(1).map((i) => i.url) : fallback?.extraImages,
         });
         result.productVariations[key] = variation.id;

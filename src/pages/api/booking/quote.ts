@@ -16,6 +16,7 @@ export const POST: APIRoute = async ({ request }) => {
     const input = bookingQuoteRequestSchema.parse(await request.json());
     const { variationId } = resolveLiveService(await getLiveCatalog(env), input.serviceKey);
     const variation = await getServiceVariation(env, variationId);
+    if (variation.durationMinutes !== Number(input.serviceKey.split(":")[1])) throw new ServiceNotConfiguredError(input.serviceKey as `${string}:${number}`);
     const discountAmount = input.promoCode === "FIRST1"
       ? Math.min(FIRST_VISIT_DISCOUNT, variation.amount)
       : 0;

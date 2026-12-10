@@ -43,6 +43,7 @@ const lines = computed(() =>
 const requestItems = computed(() => lines.value.map((line) => ({ productKey: line.productKey, quantity: line.quantity })));
 const itemCount = computed(() => lines.value.reduce((total, line) => total + line.quantity, 0));
 const displaySubtotal = computed(() => lines.value.reduce((total, line) => total + line.quantity * line.product.price, 0));
+const removedItems = computed(() => cart.value.filter((item) => !props.products.some((product) => product.slug === item.productKey)));
 const hasUnavailableItems = computed(() => !cbdOnlineSalesEnabled && lines.value.some((line) => line.product.cbd));
 
 async function focusStage(nextStage: Stage) {
@@ -75,6 +76,7 @@ function sync() {
 }
 
 async function beginCheckout() {
+  if (removedItems.value.length) { error.value = "Remove unavailable items before checkout."; return; }
   error.value = "";
   loading.value = true;
   const items = requestItems.value.map((item) => ({ ...item }));
@@ -229,14 +231,15 @@ onBeforeUnmount(() => unsubscribe?.());
     <a href="/shop/" class="mt-7 inline-flex rounded-full bg-amora-terra px-6 py-3 font-semibold text-white no-underline">Continue shopping</a>
   </div>
 
-  <div v-else-if="stage === 'cart' && lines.length" class="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
+  <div v-else-if="stage === 'cart' && (lines.length || removedItems.length)" class="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
     <section aria-labelledby="cart-items" class="space-y-4">
       <div class="flex items-end justify-between gap-4">
         <div><p class="m-0 text-xs font-semibold uppercase tracking-[0.2em] text-amora-terra-deep">Your selections</p><h2 id="cart-items" ref="stageHeading" tabindex="-1" class="mt-1 font-display text-3xl">{{ itemCount }} item{{ itemCount === 1 ? "" : "s" }}</h2></div>
         <button type="button" class="py-2 text-sm font-semibold text-amora-ink-soft underline" @click="clearAndFocusCart">Clear cart</button>
       </div>
+      <div v-for="item in removedItems" :key="item.productKey" class="rounded-xl border border-amora-line bg-amora-card p-4"><p>This item is no longer available in the Square catalog.</p><button type="button" class="underline" @click="updateQuantity(item.productKey, 0)">Remove unavailable item</button></div>
       <article v-for="line in lines" :key="line.productKey" class="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-4 rounded-[var(--radius-card)] border border-amora-line bg-amora-card p-3 sm:grid-cols-[8rem_minmax(0,1fr)] sm:p-4">
-        <img :src="line.product.image.startsWith('https://') ? line.product.image : `${line.product.image}-480w.webp`" :alt="line.product.name" class="aspect-square h-full w-full rounded-xl object-cover" />
+        <img :src="line.product.image.startsWith('https://') ? line.product.image : line.product.image.endsWith('logo-dreamcatcher') ? `${line.product.image}-1280w.jpg` : `${line.product.image}-480w.webp`" :alt="line.product.name" class="aspect-square h-full w-full rounded-xl object-cover" />
         <div class="min-w-0">
           <div class="flex items-start justify-between gap-3"><div><h3 class="m-0 font-display text-xl leading-tight">{{ line.product.name }}</h3><p class="mt-1 text-sm text-amora-ink-soft">${{ line.product.price }}<span v-if="line.product.size"> · {{ line.product.size }}</span></p></div><span class="text-amora-teal" aria-hidden="true">♥</span></div>
           <div class="mt-4 flex flex-wrap items-center gap-3">
@@ -252,7 +255,7 @@ onBeforeUnmount(() => unsubscribe?.());
       <div class="mt-5 flex items-center justify-between border-b border-amora-line pb-4"><span>Display subtotal</span><strong class="font-display text-2xl">${{ displaySubtotal.toFixed(2) }}</strong></div>
       <p class="mt-4 text-sm leading-relaxed text-amora-ink-soft">Final prices and sales tax are calculated securely by Square before payment.</p>
        <p v-if="hasUnavailableItems" class="mt-4 rounded-xl bg-amora-cream-deep p-3 text-sm text-amora-ink-soft">CBD products are currently available for studio purchase only while online-sale approval is pending.</p>
-       <button type="button" class="mt-5 min-h-12 w-full rounded-full bg-amora-terra px-5 py-3 font-semibold text-white hover:bg-amora-terra-deep disabled:opacity-50" :disabled="loading || hasUnavailableItems || paymentStatusUnknown" @click="beginCheckout">{{ loading ? "Confirming with Square…" : "Proceed to secure checkout" }}</button>
+       <button type="button" class="mt-5 min-h-12 w-full rounded-full bg-amora-terra px-5 py-3 font-semibold text-white hover:bg-amora-terra-deep disabled:opacity-50" :disabled="loading || hasUnavailableItems || !!removedItems.length || !lines.length || paymentStatusUnknown" @click="beginCheckout">{{ loading ? "Confirming with Square…" : "Proceed to secure checkout" }}</button>
       <p v-if="error" class="mt-4 rounded-xl bg-red-50 p-3 text-sm text-red-800" role="alert">{{ error }}</p>
     </aside>
   </div>
