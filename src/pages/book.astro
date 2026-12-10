@@ -9,7 +9,8 @@ import { business } from "../data/business";
 
 export const prerender = false;
 
-const { content } = await catalogForRequest();
+const { content, source } = await catalogForRequest();
+Astro.response.headers.set("X-Catalog-Source", source);
 const services = servicesFrom(content);
 const preselect = Astro.url.searchParams.get("service") ?? undefined;
 const flowServices = services.map((s) => ({

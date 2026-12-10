@@ -7,7 +7,8 @@ import { servicesFrom } from "../../data/services";
 import { catalogForRequest } from "../../lib/server/catalog";
 import { business, externalLinks } from "../../data/business";
 
-const { content } = await catalogForRequest();
+const { content, source } = await catalogForRequest();
+Astro.response.headers.set("X-Catalog-Source", source);
 const services = servicesFrom(content);
 
 const jsonld = {
