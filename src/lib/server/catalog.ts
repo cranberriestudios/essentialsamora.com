@@ -102,6 +102,7 @@ export function normalizeLiveCatalog(objects: CatalogObject[], location: string,
     });
     if (isService) {
       const fallback = legacyServices.find((s) => s.slug === slug);
+      if (!fallback && (!description || !images.length)) continue;
       const groups = new Map<string, { name: string; options: { id: string; minutes: number; amount: number }[] }>();
       const main = { name: data.name, options: [] as { id: string; minutes: number; amount: number }[] };
       groups.set(slug, main);
@@ -132,7 +133,9 @@ export function normalizeLiveCatalog(objects: CatalogObject[], location: string,
       for (const { variation, detail, amount } of variants) {
         if (detail.sellable === false || detail.location_overrides?.some((o) => o.location_id === location && o.sold_out)) continue;
         const key = productSlugs.get(variation.id) ?? variantSlug(variation.id);
-        const fallback = legacyProducts.find((p) => p.slug === key);
+        const parentAlias = all.map((v) => productSlugs.get(v.id)).find(Boolean);
+        const fallback = legacyProducts.find((p) => p.slug === key || p.slug === parentAlias);
+        if (!fallback && (!description || !images.length)) continue;
         const size = detail.name && detail.name !== "Regular" ? detail.name : undefined;
         const name = data.name;
         result.products.push({

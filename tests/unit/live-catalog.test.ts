@@ -4,6 +4,7 @@ import type { SquareEnv } from "../../src/lib/server/env";
 
 const location = "studio";
 const staff = "erika";
+const photo: CatalogObject = { type: "IMAGE", id: "photo", image_data: { url: "https://items-images-production.s3.us-west-2.amazonaws.com/photo.jpg" } };
 const env: SquareEnv = {
   SQUARE_ENVIRONMENT: "production", SQUARE_API_VERSION: "2026-08-19", SQUARE_APPLICATION_ID: "app",
   SQUARE_MERCHANT_ID: "merchant", SQUARE_LOCATION_ID: location, SQUARE_TEAM_MEMBER_ID: staff,
@@ -15,10 +16,10 @@ function service(id: string, minutes: number, amount: number, enabled = true): C
   } };
 }
 function massage(variations: CatalogObject[], name = "Massage"): CatalogObject {
-  return { type: "ITEM", id: "massage", present_at_all_locations: true, item_data: { name, product_type: "APPOINTMENTS_SERVICE", variations } };
+  return { type: "ITEM", id: "massage", present_at_all_locations: true, item_data: { name, description_plaintext: "A massage", image_ids: ["photo"], product_type: "APPOINTMENTS_SERVICE", variations } };
 }
 function product(id: string, amount: number): CatalogObject {
-  return { type: "ITEM", id: "product", present_at_all_locations: true, item_data: { name: "New body care", product_type: "REGULAR", variations: [
+  return { type: "ITEM", id: "product", present_at_all_locations: true, item_data: { name: "New body care", description_plaintext: "Handcrafted body care", image_ids: ["photo"], product_type: "REGULAR", variations: [
     { type: "ITEM_VARIATION", id, present_at_all_locations: true, item_variation_data: { price_money: { amount, currency: "USD" }, sellable: true } },
   ] } };
 }
@@ -43,18 +44,19 @@ describe("live Square catalog", () => {
     const result = normalizeLiveCatalog([massage([wrongStaff, absent]), archived], location, staff);
     expect(result.services).toEqual([]);
   });
-  it("publishes a new fixed-price product with no image and removes deleted items", () => {
+  it("publishes a complete new fixed-price product and removes deleted items", () => {
     const item = product("new-product", 2500);
-    expect(normalizeLiveCatalog([item], location, staff).products[0]).toMatchObject({ slug: "variation-new-product", price: 25 });
+    expect(normalizeLiveCatalog([item], location, staff).products).toEqual([]);
+    expect(normalizeLiveCatalog([item, photo], location, staff).products[0]).toMatchObject({ slug: "variation-new-product", price: 25 });
     item.item_data!.variations![0]!.item_variation_data!.price_money!.amount = 3000;
-    expect(normalizeLiveCatalog([item], location, staff).products[0]?.price).toBe(30);
+    expect(normalizeLiveCatalog([item, photo], location, staff).products[0]?.price).toBe(30);
     expect(normalizeLiveCatalog([{ ...item, is_deleted: true }], location, staff).products).toEqual([]);
   });
   it("uses location prices and reads all Square pages fresh on subsequent requests", async () => {
     const v = service("new", 90, 10000);
     v.item_variation_data!.location_overrides = [{ location_id: location, price_money: { amount: 12000, currency: "USD" } }];
     const fetchMock = vi.fn()
-      .mockResolvedValueOnce(Response.json({ objects: [massage([v])], cursor: "next" }))
+      .mockResolvedValueOnce(Response.json({ objects: [massage([v]), photo], cursor: "next" }))
       .mockResolvedValueOnce(Response.json({ objects: [product("p", 2500)] }))
       .mockResolvedValueOnce(Response.json({ objects: [] }));
     vi.stubGlobal("fetch", fetchMock);

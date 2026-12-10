@@ -13,7 +13,7 @@ The booking endpoints independently resolve the current variation on every
 new request; a stale link cannot book a removed duration. New fixed-price
 regular products are listed per sellable variation. Variable-price items,
 archived items, deleted items and items restricted to another location are
-not published. Unknown items without photos receive a local fallback image;
+not published. New items require a description and image, matching the existing website publication policy;
 known slugs and owner photography are retained where available. Checkout
 continues to verify Square inventory, tax, order total and payment status.
 
