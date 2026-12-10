@@ -44,6 +44,14 @@ export const POST: APIRoute = async ({ request }) => {
   let variationId: string;
   try {
     const { content } = await catalogForRequest();
+    const slug = input.serviceKey.split(":")[0] ?? "";
+    if (content.services[slug]?.bookableOnline === false) {
+      return jsonError(
+        "SERVICE_NOT_BOOKABLE",
+        "Online booking isn't open for this session yet. Please call or text the studio.",
+        503
+      );
+    }
     variationId = resolveVariationId(input.serviceKey as ServiceKey, content);
   } catch (err) {
     if (err instanceof ServiceNotConfiguredError) {

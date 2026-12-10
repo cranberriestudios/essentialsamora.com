@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "syncedAt": "2026-12-10T20:26:49.133Z",
+  "syncedAt": "2026-12-10T20:53:59.992Z",
   "services": {
     "deep-tissue-swedish-massage": {
       "slug": "deep-tissue-swedish-massage",
@@ -14,6 +14,7 @@
       ],
       "priceLabel": "From $75",
       "priceFrom": 75,
+      "bookableOnline": true,
       "image": "https://items-images-production.s3.us-west-2.amazonaws.com/files/914e23c2549be3ab51d0be87d797ed580130056a/original.png",
       "imageAlt": "Soluna Touch Therapy treatment room"
     },
@@ -28,6 +29,7 @@
       ],
       "priceLabel": "$90 · 1 hr",
       "priceFrom": 90,
+      "bookableOnline": true,
       "image": "https://items-images-production.s3.us-west-2.amazonaws.com/files/d8ca4224eebf7e08013ff55dae2c1813167e1388/original.jpeg",
       "imageAlt": "Luminous Glow red light therapy"
     },
@@ -42,6 +44,7 @@
       ],
       "priceLabel": "$85 · 1 hr",
       "priceFrom": 85,
+      "bookableOnline": true,
       "image": "https://items-images-production.s3.us-west-2.amazonaws.com/files/ea42fe721a4c3b5f4bdcb99c791a21c8f946a53b/original.png",
       "imageAlt": "Fragrant Flow aromatherapy oils"
     },
@@ -56,6 +59,7 @@
       ],
       "priceLabel": "$140 · 2 hr",
       "priceFrom": 140,
+      "bookableOnline": true,
       "image": "https://items-images-production.s3.us-west-2.amazonaws.com/files/510d5b455fe0bddce229803ccf8d72914d73ba1c/original.jpeg",
       "imageAlt": "Soluna Touch Therapy studio"
     },
@@ -70,6 +74,7 @@
       ],
       "priceLabel": "$100 · 1 hr",
       "priceFrom": 100,
+      "bookableOnline": true,
       "image": "https://items-images-production.s3.us-west-2.amazonaws.com/files/dc4dad42fe6235332ef9aa098512a4eb927e2a30/original.jpeg",
       "imageAlt": "Herbal infusion oils and botanicals"
     },
@@ -84,6 +89,7 @@
       ],
       "priceLabel": "$115 · 90 min",
       "priceFrom": 115,
+      "bookableOnline": false,
       "image": "https://items-images-production.s3.us-west-2.amazonaws.com/files/db66b857758ccac520ac08c554ad86dfb28bc0d5/original.jpeg",
       "imageAlt": "The Soluna Touch Therapy treatment room"
     }

@@ -117,6 +117,9 @@ export const POST: APIRoute = async ({ request }) => {
   const { content } = await catalogForRequest();
   const service = serviceFrom(content, slug);
   if (!service) return jsonError("VALIDATION", "Unknown service.", 400);
+  if (service.bookableOnline === false) {
+    return jsonError("SERVICE_NOT_CONFIGURED", "This service is not yet bookable online.", 503);
+  }
 
   // A Square card nonce is transient. Excluding it lets a pending operation
   // reconcile with a newly tokenized card without changing the booking intent.

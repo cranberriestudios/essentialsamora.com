@@ -15,6 +15,10 @@ export const POST: APIRoute = async ({ request }) => {
     const env = readEnv(workerEnv as unknown as Record<string, unknown>);
     const input = bookingQuoteRequestSchema.parse(await request.json());
     const { content } = await catalogForRequest();
+    const slug = input.serviceKey.split(":")[0] ?? "";
+    if (content.services[slug]?.bookableOnline === false) {
+      return Response.json({ error: { message: "This service is not yet bookable online." } }, { status: 503 });
+    }
     const variationId = resolveVariationId(input.serviceKey as ServiceKey, content);
     const variation = await getServiceVariation(env, variationId);
     const discountAmount = input.promoCode === "FIRST1"

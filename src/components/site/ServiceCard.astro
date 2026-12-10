@@ -1,5 +1,6 @@
 ---
 import type { Service } from "../../data/services";
+import { business } from "../../data/business";
 import ResponsiveImage from "./ResponsiveImage.astro";
 
 interface Props {
@@ -41,7 +42,11 @@ const serviceSubtitle = serviceNameParts?.[2] ?? "\u00a0";
     </div>
   </button>
   <div class="flex flex-wrap items-center justify-between gap-3 border-t border-amora-line px-4 py-3 sm:px-5">
-    <a href={`/book/?service=${service.slug}`} class="rounded-full bg-amora-terra px-4 py-2 text-sm font-semibold text-white no-underline transition-colors hover:bg-amora-terra-deep">Book</a>
+    {service.bookableOnline === false ? (
+      <a href={`tel:${business.phoneHref}`} class="rounded-full bg-amora-terra px-4 py-2 text-sm font-semibold text-white no-underline transition-colors hover:bg-amora-terra-deep">Call to book</a>
+    ) : (
+      <a href={`/book/?service=${service.slug}`} class="rounded-full bg-amora-terra px-4 py-2 text-sm font-semibold text-white no-underline transition-colors hover:bg-amora-terra-deep">Book</a>
+    )}
     <span class="inline-flex items-center gap-2">
       <span class="text-amora-teal" aria-hidden="true">♥</span>
       <button type="button" data-preview-open={`service-preview-${service.slug}`} class="min-h-10 text-sm font-semibold text-amora-terra-deep underline decoration-amora-line underline-offset-4" aria-haspopup="dialog">More details</button>
@@ -74,9 +79,16 @@ const serviceSubtitle = serviceNameParts?.[2] ?? "\u00a0";
           </span>
         </div>
         <div class="mt-7 grid grid-cols-2 gap-3">
-          <a href={`/book/?service=${service.slug}`} class="rounded-full bg-amora-terra px-4 py-2 text-center text-sm font-semibold text-white no-underline transition-colors hover:bg-amora-terra-deep">Book this session</a>
+          {service.bookableOnline === false ? (
+            <a href={`tel:${business.phoneHref}`} class="rounded-full bg-amora-terra px-4 py-2 text-center text-sm font-semibold text-white no-underline transition-colors hover:bg-amora-terra-deep">Call to book</a>
+          ) : (
+            <a href={`/book/?service=${service.slug}`} class="rounded-full bg-amora-terra px-4 py-2 text-center text-sm font-semibold text-white no-underline transition-colors hover:bg-amora-terra-deep">Book this session</a>
+          )}
           <a href={`/massage/${service.slug}/`} class="rounded-full border border-amora-terra px-4 py-2 text-center text-sm font-semibold text-amora-terra-deep no-underline transition-colors hover:bg-amora-terra hover:text-white">Full service details</a>
         </div>
+        {service.bookableOnline === false && (
+          <p class="mt-3 text-sm text-amora-ink-soft">Online booking isn't open for this session yet. Call or text <a class="font-semibold text-amora-terra-deep" href={`tel:${business.phoneHref}`}>{business.phone}</a>.</p>
+        )}
       </div>
     </div>
   </dialog>

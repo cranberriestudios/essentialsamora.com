@@ -111,6 +111,7 @@ describe("Square website content", () => {
       durations: [90],
       priceFrom: 115,
       priceLabel: "$115 · 90 min",
+      bookableOnline: false,
       image: "/assets/img/services/treatment-room",
     });
     expect(result.services["90-min-reset"].description).toContain("90 min");
@@ -119,6 +120,7 @@ describe("Square website content", () => {
 
   it("honors Square visibility and booking toggles", () => {
     const visibleVariation = variation("VISIBLE-VARIATION", "VISIBLE", 5000, 60);
+    visibleVariation.item_variation_data.available_for_booking = true;
     const hiddenVariation = variation("HIDDEN-VARIATION", "HIDDEN", 5000, 60);
     const offVariation = variation("OFF-VARIATION", "OFF", 5000, 60);
     offVariation.item_variation_data.available_for_booking = false;
@@ -155,7 +157,7 @@ describe("Square website content", () => {
       },
     }, offVariation], locationId);
 
-    expect(result.services["visible-session"]).toBeDefined();
+    expect(result.services["visible-session"]).toMatchObject({ bookableOnline: true });
     expect(result.services["hidden-session"]).toBeUndefined();
     expect(result.services["unbookable-session"]).toBeUndefined();
   });

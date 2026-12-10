@@ -33,9 +33,16 @@ const serviceNameParts = service.name.match(/^(.*?)\s+(\(.+\))$/);
           </span>
         </div>
         <div class="flex gap-3 flex-wrap">
-          <a href={`/book/?service=${service.slug}`} class="rounded-full bg-amora-terra px-6 py-3 font-semibold text-white no-underline hover:bg-amora-terra-deep transition-colors">Book This Session</a>
+          {service.bookableOnline === false ? (
+            <a href={`tel:${business.phoneHref}`} class="rounded-full bg-amora-terra px-6 py-3 font-semibold text-white no-underline hover:bg-amora-terra-deep transition-colors">Call to book</a>
+          ) : (
+            <a href={`/book/?service=${service.slug}`} class="rounded-full bg-amora-terra px-6 py-3 font-semibold text-white no-underline hover:bg-amora-terra-deep transition-colors">Book This Session</a>
+          )}
           <a href="/contact/" class="rounded-full border border-amora-terra px-6 py-3 font-semibold text-amora-terra-deep no-underline hover:bg-amora-terra hover:text-white transition-colors">Ask a Question</a>
         </div>
+        {service.bookableOnline === false && (
+          <p class="mt-3 text-sm text-amora-ink-soft">Online booking for this session isn't open yet. Call or text <a class="font-semibold text-amora-terra-deep" href={`tel:${business.phoneHref}`}>{business.phone}</a> and we'll get you scheduled.</p>
+        )}
       </div>
       <ResponsiveImage
         src={service.image}

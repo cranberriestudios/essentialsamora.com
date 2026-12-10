@@ -134,6 +134,10 @@ export function normalizeSquareContent(catalogObjects, locationId) {
       if (isService) {
         const durations = bookable.map((variation) => Math.round(Number(required(variation.item_variation_data?.service_duration, `${variation.id} duration`)) / 60000));
         const minimum = Math.min(...prices);
+        // Square only offers online booking when every published variation is
+        // explicitly flagged. Missing/disabled flags stay visible but route to
+        // the studio instead of promising a booking Square will reject.
+        const bookableOnline = bookable.every((variation) => variation.item_variation_data?.available_for_booking === true);
         const descriptionText = description || `${name} is a ${durationLabel(durations[0])} Soluna Touch Therapy session tailored to your needs.`;
         services[slug] = {
           slug,
@@ -144,6 +148,7 @@ export function normalizeSquareContent(catalogObjects, locationId) {
           durations: durations.toSorted((a, b) => a - b),
           priceLabel: prices.length > 1 ? `From ${money(minimum)}` : `${money(minimum)} · ${durationLabel(durations[0])}`,
           priceFrom: minimum / 100,
+          bookableOnline,
           image,
           imageAlt: images[0]?.image_data?.caption || fallback?.imageAlt || newServiceImage.imageAlt,
         };
