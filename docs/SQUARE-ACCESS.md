@@ -187,15 +187,18 @@ Decision + date: hybrid personal-token plus least-privilege OAuth, 2026-08-25.
       booking operation; do not upgrade to Plus for API access alone
       (Google Calendar sync alone is not worth $49/mo).
 - [ ] Webhooks: create endpoint → signature key → set `SQUARE_WEBHOOK_URL`
-- [ ] Subscribe to `catalog.version.updated` and `location.updated`; create a
-      protected GitLab pipeline trigger and store its complete URL as the
-      Cloudflare secret `SQUARE_CONTENT_REFRESH_URL`.
+- [ ] Subscribe to `catalog.version.updated` and `location.updated`. A signed
+      event clears the `SQUARE_CATALOG` KV cache; the next page load reads
+      Square. Without the subscription the 15-minute scheduled refresh still
+      applies, and the cache never serves content older than 60 seconds.
 - [ ] Configure protected GitLab variables `SQUARE_ENVIRONMENT`,
       `SQUARE_CONTENT_URL`, `SQUARE_CONTENT_EXPORT_TOKEN`,
-      `CLOUDFLARE_API_TOKEN`, and `CLOUDFLARE_ACCOUNT_ID` so refresh pipelines
-      can generate the catalog snapshot and deploy it. Store the matching
+      `CLOUDFLARE_API_TOKEN`, and `CLOUDFLARE_ACCOUNT_ID` so pipelines can
+      produce the fallback snapshot and deploy. Store the matching
       `SQUARE_CONTENT_EXPORT_TOKEN` as a Cloudflare Worker secret; do not copy
       `SQUARE_ACCESS_TOKEN` into GitLab.
+- [ ] Confirm the Worker has the `SQUARE_CATALOG` KV binding (same namespace as
+      OAuth, key prefix `catalog:content:v1`).
 
 ## Blocker report format
 

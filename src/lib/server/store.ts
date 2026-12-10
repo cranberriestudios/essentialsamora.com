@@ -1,5 +1,6 @@
 import { resolveProductVariationId, squareProductTaxId } from "../../data/square-store-map";
-import { cbdOnlineSalesEnabled, products } from "../../data/products";
+import { snapshotCatalog, type SquareCatalogContent } from "../../data/catalog-content";
+import { cbdOnlineSalesEnabled, productsFrom } from "../../data/products";
 import type { Money, StoreQuote } from "../contracts/store";
 import { squareFetch, SquareApiError } from "./square";
 import type { SquareEnv } from "./env";
@@ -56,9 +57,10 @@ export class PaymentStatusUnknownError extends Error {
   }
 }
 
-function assertProductsAvailable(items: CartItem[]) {
+function assertProductsAvailable(items: CartItem[], catalog: SquareCatalogContent) {
+  const published = productsFrom(catalog);
   const unavailable = items.find((item) => {
-    const product = products.find((candidate) => candidate.slug === item.productKey);
+    const product = published.find((candidate) => candidate.slug === item.productKey);
     return product?.cbd && !cbdOnlineSalesEnabled;
   });
   if (unavailable) {
@@ -73,23 +75,27 @@ function money(value: SquareMoney | undefined, field: string): Money {
   return { amount: value.amount!, currency: value.currency };
 }
 
-function productName(productKey: string): string {
-  return products.find((product) => product.slug === productKey)?.name ?? productKey;
+function productName(productKey: string, catalog: SquareCatalogContent): string {
+  return productsFrom(catalog).find((product) => product.slug === productKey)?.name ?? productKey;
 }
 
-export async function assertSquareProductsAvailable(env: SquareEnv, items: CartItem[]): Promise<void> {
-  const variationIds = items.map((item) => resolveProductVariationId(item.productKey));
-  const catalog = await squareFetch<{ objects?: SquareCatalogObject[] }>({
+export async function assertSquareProductsAvailable(
+  env: SquareEnv,
+  items: CartItem[],
+  catalog: SquareCatalogContent = snapshotCatalog,
+): Promise<void> {
+  const variationIds = items.map((item) => resolveProductVariationId(item.productKey, catalog));
+  const retrieved = await squareFetch<{ objects?: SquareCatalogObject[] }>({
     env,
     path: "/v2/catalog/batch-retrieve",
     method: "POST",
     body: { object_ids: variationIds, include_related_objects: false },
   });
-  const objects = new Map((catalog.objects ?? []).map((object) => [object.id, object]));
+  const objects = new Map((retrieved.objects ?? []).map((object) => [object.id, object]));
   const tracked: { variationId: string; item: CartItem }[] = [];
 
   for (const item of items) {
-    const variationId = resolveProductVariationId(item.productKey);
+    const variationId = resolveProductVariationId(item.productKey, catalog);
     const object = objects.get(variationId);
     const override = object?.item_variation_data?.location_overrides?.find(
       (candidate) => candidate.location_id === env.SQUARE_LOCATION_ID,
@@ -99,7 +105,7 @@ export async function assertSquareProductsAvailable(env: SquareEnv, items: CartI
       && Array.isArray(object.present_at_location_ids)
       && !object.present_at_location_ids.includes(env.SQUARE_LOCATION_ID);
     if (object?.type !== "ITEM_VARIATION" || absent || locationRestricted || override?.sold_out) {
-      throw new ProductUnavailableError(`${productName(item.productKey)} is currently unavailable.`, "OUT_OF_STOCK");
+      throw new ProductUnavailableError(`${productName(item.productKey, catalog)} is currently unavailable.`, "OUT_OF_STOCK");
     }
     if (override?.track_inventory ?? object.item_variation_data?.track_inventory ?? false) {
       tracked.push({ variationId, item });
@@ -126,19 +132,19 @@ export async function assertSquareProductsAvailable(env: SquareEnv, items: CartI
     if (available < item.quantity) {
       throw new ProductUnavailableError(
         available > 0
-          ? `Only ${available} ${productName(item.productKey)} available.`
-          : `${productName(item.productKey)} is currently out of stock.`,
+          ? `Only ${available} ${productName(item.productKey, catalog)} available.`
+          : `${productName(item.productKey, catalog)} is currently out of stock.`,
         "OUT_OF_STOCK",
       );
     }
   }
 }
 
-function orderDraft(locationId: string, items: CartItem[], fulfillment?: Record<string, unknown>) {
+function orderDraft(locationId: string, items: CartItem[], catalog: SquareCatalogContent, fulfillment?: Record<string, unknown>) {
   return {
     location_id: locationId,
     line_items: items.map((item) => ({
-      catalog_object_id: resolveProductVariationId(item.productKey),
+      catalog_object_id: resolveProductVariationId(item.productKey, catalog),
       quantity: String(item.quantity),
     })),
     taxes: [{ uid: "product-tax", catalog_object_id: squareProductTaxId, scope: "ORDER" }],
@@ -146,14 +152,18 @@ function orderDraft(locationId: string, items: CartItem[], fulfillment?: Record<
   };
 }
 
-export async function quoteProducts(env: SquareEnv, items: CartItem[]): Promise<StoreQuote> {
-  assertProductsAvailable(items);
-  await assertSquareProductsAvailable(env, items);
+export async function quoteProducts(
+  env: SquareEnv,
+  items: CartItem[],
+  catalog: SquareCatalogContent = snapshotCatalog,
+): Promise<StoreQuote> {
+  assertProductsAvailable(items, catalog);
+  await assertSquareProductsAvailable(env, items, catalog);
   const response = await squareFetch<{ order?: SquareOrder }>({
     env,
     path: "/v2/orders/calculate",
     method: "POST",
-    body: { order: orderDraft(env.SQUARE_LOCATION_ID, items) },
+    body: { order: orderDraft(env.SQUARE_LOCATION_ID, items, catalog) },
   });
   const order = response.order;
   if (!order?.total_money || !order.total_tax_money || order.line_items?.length !== items.length) {
@@ -169,7 +179,7 @@ export async function quoteProducts(env: SquareEnv, items: CartItem[]): Promise<
       }
       return {
         productKey: item.productKey,
-        name: line.name ?? productName(item.productKey),
+        name: line.name ?? productName(item.productKey, catalog),
         quantity: item.quantity,
         total: money(line.total_money, "quote line total"),
       };
@@ -187,9 +197,11 @@ export async function createProductOrder(args: {
   items: CartItem[];
   fulfillment: "PICKUP";
   recipient: { givenName: string; familyName: string; email: string; phone: string };
+  catalog?: SquareCatalogContent;
 }): Promise<{ orderId: string; version: number; total: Money }> {
-  assertProductsAvailable(args.items);
-  await assertSquareProductsAvailable(args.env, args.items);
+  const catalog = args.catalog ?? snapshotCatalog;
+  assertProductsAvailable(args.items, catalog);
+  await assertSquareProductsAvailable(args.env, args.items, catalog);
   const recipient = {
     display_name: `${args.recipient.givenName} ${args.recipient.familyName}`,
     email_address: args.recipient.email,
@@ -202,7 +214,7 @@ export async function createProductOrder(args: {
     method: "POST",
     body: {
       idempotency_key: `${args.operationId}:order`,
-      order: orderDraft(args.env.SQUARE_LOCATION_ID, args.items, fulfillment),
+      order: orderDraft(args.env.SQUARE_LOCATION_ID, args.items, catalog, fulfillment),
     },
   });
   if (!response.order?.id || response.order.version === undefined || !response.order.total_money) {

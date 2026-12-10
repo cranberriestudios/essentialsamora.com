@@ -1,4 +1,5 @@
-import squareContent from "./square-content.generated.json";
+import type { SquareCatalogContent } from "./catalog-content";
+import { snapshotCatalog } from "./catalog-content";
 
 /** Website-owned service presentation with Square-owned catalog fields. */
 export interface Service {
@@ -85,16 +86,31 @@ const serviceDefaults: Service[] = [
   },
 ];
 
-type SquareServiceContent = Service;
+const defaultsBySlug = new Map(serviceDefaults.map((service, index) => [service.slug, { service, index }]));
 
-const squareServices = squareContent.services as Record<string, SquareServiceContent>;
+/** Square fields win; website defaults fill presentation gaps for known items. */
+export function mergeService(squareService: Service): Service {
+  return { ...defaultsBySlug.get(squareService.slug)?.service, ...squareService };
+}
 
-const defaultsBySlug = new Map(serviceDefaults.map((service) => [service.slug, service]));
+/** Published services, ordered so established items keep their current placement. */
+export function servicesFrom(content: SquareCatalogContent): Service[] {
+  return Object.values(content.services)
+    .map(mergeService)
+    .sort((a, b) => {
+      const aIndex = defaultsBySlug.get(a.slug)?.index ?? Number.MAX_SAFE_INTEGER;
+      const bIndex = defaultsBySlug.get(b.slug)?.index ?? Number.MAX_SAFE_INTEGER;
+      return aIndex === bIndex ? a.name.localeCompare(b.name) : aIndex - bIndex;
+    });
+}
 
-export const services: Service[] = squareContent.syncedAt
-  ? Object.values(squareServices).map((service) => ({ ...defaultsBySlug.get(service.slug), ...service }))
-  : serviceDefaults;
+export function serviceFrom(content: SquareCatalogContent, slug: string): Service | undefined {
+  return servicesFrom(content).find((service) => service.slug === slug);
+}
+
+/** Checked-in snapshot view, retained for build-time compatibility and tests. */
+export const services: Service[] = servicesFrom(snapshotCatalog);
 
 export function serviceBySlug(slug: string): Service | undefined {
-  return services.find((s) => s.slug === slug);
+  return services.find((service) => service.slug === slug);
 }

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "syncedAt": "2026-09-01T16:41:39.126Z",
+  "syncedAt": "2026-12-10T20:26:49.133Z",
   "services": {
     "deep-tissue-swedish-massage": {
       "slug": "deep-tissue-swedish-massage",
@@ -72,6 +72,20 @@
       "priceFrom": 100,
       "image": "https://items-images-production.s3.us-west-2.amazonaws.com/files/dc4dad42fe6235332ef9aa098512a4eb927e2a30/original.jpeg",
       "imageAlt": "Herbal infusion oils and botanicals"
+    },
+    "90-min-reset": {
+      "slug": "90-min-reset",
+      "name": "90 Min Reset",
+      "shortName": "90 Min Reset",
+      "tagline": "90 Min Reset is a 90 min Soluna Touch Therapy session tailored to your needs.",
+      "description": "90 Min Reset is a 90 min Soluna Touch Therapy session tailored to your needs.",
+      "durations": [
+        90
+      ],
+      "priceLabel": "$115 · 90 min",
+      "priceFrom": 115,
+      "image": "https://items-images-production.s3.us-west-2.amazonaws.com/files/db66b857758ccac520ac08c554ad86dfb28bc0d5/original.jpeg",
+      "imageAlt": "The Soluna Touch Therapy treatment room"
     }
   },
   "products": {
@@ -138,6 +152,9 @@
     },
     "herbal-throw:60": {
       "variationId": "WAIWMX3RL3GOMLMMMR2VCLY2"
+    },
+    "90-min-reset:90": {
+      "variationId": "TMZRDTZPRVSDWCGDG42AXH3D"
     }
   },
   "productVariations": {

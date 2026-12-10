@@ -1,4 +1,5 @@
-import squareContent from "./square-content.generated.json";
+import type { SquareCatalogContent } from "./catalog-content";
+import { snapshotCatalog } from "./catalog-content";
 
 export interface Product {
   slug: string;
@@ -63,12 +64,27 @@ const productDefaults: Product[] = [
   },
 ];
 
-type SquareProductContent = Product;
+const defaultsBySlug = new Map(productDefaults.map((product, index) => [product.slug, { product, index }]));
 
-const squareProducts = squareContent.products as Record<string, SquareProductContent>;
+/** Square fields win; website defaults fill presentation gaps for known items. */
+export function mergeProduct(squareProduct: Product): Product {
+  return { ...defaultsBySlug.get(squareProduct.slug)?.product, ...squareProduct };
+}
 
-const defaultsBySlug = new Map(productDefaults.map((product) => [product.slug, product]));
+/** Published products, ordered so established items keep their current placement. */
+export function productsFrom(content: SquareCatalogContent): Product[] {
+  return Object.values(content.products)
+    .map(mergeProduct)
+    .sort((a, b) => {
+      const aIndex = defaultsBySlug.get(a.slug)?.index ?? Number.MAX_SAFE_INTEGER;
+      const bIndex = defaultsBySlug.get(b.slug)?.index ?? Number.MAX_SAFE_INTEGER;
+      return aIndex === bIndex ? a.name.localeCompare(b.name) : aIndex - bIndex;
+    });
+}
 
-export const products: Product[] = squareContent.syncedAt
-  ? Object.values(squareProducts).map((product) => ({ ...defaultsBySlug.get(product.slug), ...product }))
-  : productDefaults;
+export function productFrom(content: SquareCatalogContent, slug: string): Product | undefined {
+  return productsFrom(content).find((product) => product.slug === slug);
+}
+
+/** Checked-in snapshot view, retained for build-time compatibility and tests. */
+export const products: Product[] = productsFrom(snapshotCatalog);

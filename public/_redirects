@@ -40,3 +40,10 @@
 # Intentional 404s (no redirect): /blog and /portfolio carried no real
 # content on the Wix site and are not being reproduced. They fall through
 # to the custom 404 page with documented rationale in docs/MIGRATION.md.
+
+# Catalog pages render on demand; keep the old trailing-slash redirects
+/massage /massage/ 307
+/shop /shop/ 307
+/book /book/ 307
+/cart /cart/ 307
+/booking-status /booking-status/ 307

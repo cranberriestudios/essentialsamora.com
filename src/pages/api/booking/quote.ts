@@ -2,6 +2,7 @@ import type { APIRoute } from "astro";
 import { bookingQuoteRequestSchema, type BookingQuote } from "../../../lib/contracts/booking";
 import { resolveVariationId, ServiceNotConfiguredError, type ServiceKey } from "../../../data/square-map";
 import { ConfigurationError, readEnv } from "../../../lib/server/env";
+import { catalogForRequest } from "../../../lib/server/catalog";
 import { getServiceVariation, SquareApiError } from "../../../lib/server/square";
 
 export const prerender = false;
@@ -13,7 +14,8 @@ export const POST: APIRoute = async ({ request }) => {
   try {
     const env = readEnv(workerEnv as unknown as Record<string, unknown>);
     const input = bookingQuoteRequestSchema.parse(await request.json());
-    const variationId = resolveVariationId(input.serviceKey as ServiceKey);
+    const { content } = await catalogForRequest();
+    const variationId = resolveVariationId(input.serviceKey as ServiceKey, content);
     const variation = await getServiceVariation(env, variationId);
     const discountAmount = input.promoCode === "FIRST1"
       ? Math.min(FIRST_VISIT_DISCOUNT, variation.amount)

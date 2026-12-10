@@ -1,19 +1,20 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import ProductPage from "../../components/site/ProductPage.astro";
-import { products, type Product } from "../../data/products";
+import { productFrom } from "../../data/products";
+import { catalogForRequest } from "../../lib/server/catalog";
 
-export const prerender = true;
+export const prerender = false;
 
-export function getStaticPaths() {
-  const existingPages = new Set(["de-blest-body-butter", "solar-flare", "bengal-butter"]);
-  return products.filter((product) => !existingPages.has(product.slug)).map((product) => ({ params: { slug: product.slug }, props: { product } }));
-}
+const { content } = await catalogForRequest();
+const slug = Astro.params.slug ?? "";
+const product = productFrom(content, slug);
+if (!product) Astro.response.status = 404;
 
-interface Props { product: Product }
-const { product } = Astro.props;
-const socialImage = /^https:\/\//.test(product.image) ? product.image : `${product.image}-1280w.jpg`;
-const jsonld = {
+const socialImage = product
+  ? (/^https:\/\//.test(product.image) ? product.image : `${product.image}-1280w.jpg`)
+  : undefined;
+const jsonld = product ? {
   "@context": "https://schema.org",
   "@type": "Product",
   name: product.name,
@@ -22,9 +23,22 @@ const jsonld = {
   image: socialImage,
   brand: { "@type": "Brand", name: "Essentials Amora" },
   offers: { "@type": "Offer", priceCurrency: "USD", price: product.price.toFixed(2), availability: "https://schema.org/LimitedAvailability" },
-};
+} : undefined;
 ---
 
-<BaseLayout title={`${product.name} | Essentials Amora`} description={product.description[0] ?? product.tagline} nav="shop" jsonld={jsonld} ogType="product" socialImage={socialImage} socialImageAlt={`${product.name} by Essentials Amora`}>
-  <ProductPage product={product} />
-</BaseLayout>
+{product ? (
+  <BaseLayout title={`${product.name} | Essentials Amora`} description={product.description[0] ?? product.tagline} nav="shop" jsonld={jsonld} ogType="product" socialImage={socialImage} socialImageAlt={`${product.name} by Essentials Amora`}>
+    <ProductPage product={product} />
+  </BaseLayout>
+) : (
+  <BaseLayout title="Product Not Found | Essentials Amora" description="This product is no longer available." noindex>
+    <section class="mx-auto max-w-2xl px-5 py-24 text-center">
+      <h1 class="font-display text-5xl m-0 mb-4">This product has moved on</h1>
+      <p class="text-lg text-amora-ink-soft m-0 mb-8">It is no longer available in the shop. Browse the current collection instead.</p>
+      <div class="flex justify-center gap-3 flex-wrap">
+        <a href="/shop/" class="rounded-full bg-amora-terra px-6 py-3 font-semibold text-white no-underline hover:bg-amora-terra-deep transition-colors">Shop body care</a>
+        <a href="/" class="rounded-full border border-amora-line px-6 py-3 font-semibold text-amora-ink no-underline">Home</a>
+      </div>
+    </section>
+  </BaseLayout>
+)}

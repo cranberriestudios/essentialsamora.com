@@ -15,6 +15,7 @@ interface Env {
   PUBLIC_SITE_URL: string;
   BOOKING_TIMEZONE: string;
   SQUARE_BOOKING_OAUTH: KVNamespace;
+  SQUARE_CATALOG: KVNamespace;
 }
 
 type Runtime = import("@astrojs/cloudflare").Runtime<Env>;

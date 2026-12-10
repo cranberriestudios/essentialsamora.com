@@ -3,10 +3,12 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import ServiceCard from "../../components/site/ServiceCard.astro";
 import SolunaLogo from "../../components/site/SolunaLogo.astro";
 import SocialIcon from "../../components/site/SocialIcon.astro";
-import { services } from "../../data/services";
+import { servicesFrom } from "../../data/services";
+import { catalogForRequest } from "../../lib/server/catalog";
 import { business, externalLinks } from "../../data/business";
 
-export const prerender = true;
+const { content } = await catalogForRequest();
+const services = servicesFrom(content);
 
 const jsonld = {
   "@context": "https://schema.org",

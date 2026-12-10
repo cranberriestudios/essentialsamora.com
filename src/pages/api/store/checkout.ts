@@ -20,6 +20,7 @@ import {
   operationFingerprint,
   renewOperationLease,
 } from "../../../lib/server/operations";
+import { catalogForRequest } from "../../../lib/server/catalog";
 
 export const prerender = false;
 
@@ -32,6 +33,7 @@ export const POST: APIRoute = async ({ request }) => {
   try {
     const env = readEnv(runtime as unknown as Record<string, unknown>);
     const input = storeCheckoutRequestSchema.parse(await request.json());
+    const { content: catalog } = await catalogForRequest();
     operationId = input.operationId;
     fingerprint = await operationFingerprint(input);
     const existing = await getOperation<StoreCheckoutConfirmation>(
@@ -80,6 +82,7 @@ export const POST: APIRoute = async ({ request }) => {
     await renewLease();
     const order = await createProductOrder({
       env,
+      catalog,
       operationId: input.operationId,
       items: input.items,
       fulfillment: input.fulfillment,

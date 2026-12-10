@@ -46,15 +46,24 @@ Amora site throughout booking and product checkout.
 | Orders and payment records | Square Orders/Payments |
 | Business administration | Square Dashboard/App |
 
-`npm run square:sync` generates the catalog snapshot used by prerendered pages.
+`npm run square:sync` still produces a checked-in build snapshot, but the
+deployed Worker no longer depends on it for routine changes. Catalog pages read
+the normalized Square catalog from the `SQUARE_CATALOG` KV binding at request
+time: a cache hit at most 60 seconds old is served, and a stale or invalidated
+entry is rebuilt from Square. Square changes therefore appear on the next page
+load (webhook invalidation) or within 60 seconds without a rebuild or deploy.
+The 15-minute scheduled handler refreshes the cache as a safety net.
+
 Existing and newly published Square items are normalized into the site's stable
 card and detail-page presentation; the Worker still resolves transactional
 catalog objects and totals from Square at the moment of booking or checkout.
-The snapshot is a build artifact, not an independently editable catalog.
-Existing owner photography remains as a fallback when a mapped Square item has
-no image. New items remain unpublished until Square contains a usable image,
-description, fixed price, and location-visible variation, preventing broken
-cards without allowing one incomplete draft to block unrelated updates.
+The snapshot is a build artifact and last-resort fallback, not an independently
+editable catalog. Existing owner photography remains as a fallback when a mapped
+Square item has no image; new services fall back to the studio photograph so a
+Square-only addition is publishable. New products still require an image,
+description, fixed price, and location-visible variation. Square's
+`ecom_visibility`, `is_archived`, `available_for_booking`, and `sellable`
+switches are honored.
 
 ## Authentication
 
@@ -167,14 +176,14 @@ The webhook endpoint verifies
 type only and responds quickly. Square remains authoritative; webhook payloads
 are not used as a parallel transactional database.
 
-Signed `catalog.version.updated` and `location.updated` events call the secret
-`SQUARE_CONTENT_REFRESH_URL`. In production this is a GitLab pipeline trigger:
-the pipeline retrieves the complete catalog, prerenders the unchanged frontend
-with current Square content, and deploys it to Cloudflare. Other event types are
-acknowledged without causing a rebuild.
+Signed `catalog.version.updated` and `location.updated` events delete the
+`SQUARE_CATALOG` KV entry, so the next page load reads Square immediately. Other
+event types are acknowledged without touching the cache. The scheduled handler
+also refreshes the cache every 15 minutes, which covers projects where the
+webhook subscription is not configured.
 
 GitLab retrieves catalog objects from the bearer-protected
-`/api/square/content` endpoint. This keeps `SQUARE_ACCESS_TOKEN` exclusively in
-Cloudflare while allowing CI to build from current Square data. The export
-contains catalog objects and the configured location ID only; it never includes
-credentials, customers, appointments, orders, or payments.
+`/api/square/content` endpoint during builds. This keeps `SQUARE_ACCESS_TOKEN`
+exclusively in Cloudflare while allowing CI to produce the fallback snapshot.
+The export contains catalog objects and the configured location ID only; it
+never includes credentials, customers, appointments, orders, or payments.

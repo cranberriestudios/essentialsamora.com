@@ -3,6 +3,7 @@
 // Runtime types generated with workerd@1.20260820.1 2026-08-22 nodejs_compat
 interface __BaseEnv_Env {
 	SQUARE_BOOKING_OAUTH: KVNamespace;
+	SQUARE_CATALOG: KVNamespace;
 	OPERATIONS_DB: D1Database;
 	ASSETS: Fetcher;
 	SQUARE_ENVIRONMENT: "production";

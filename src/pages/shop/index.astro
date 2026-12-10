@@ -2,10 +2,12 @@
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import ProductCard from "../../components/site/ProductCard.astro";
 import SocialIcon from "../../components/site/SocialIcon.astro";
-import { products } from "../../data/products";
+import { productsFrom } from "../../data/products";
+import { catalogForRequest } from "../../lib/server/catalog";
 import { externalLinks } from "../../data/business";
 
-export const prerender = true;
+const { content } = await catalogForRequest();
+const products = productsFrom(content);
 
 const jsonld = {
   "@context": "https://schema.org",

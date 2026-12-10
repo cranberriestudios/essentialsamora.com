@@ -1,10 +1,15 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import BookingHealth from "../components/booking/BookingHealth.vue";
-import { squareServiceMap } from "../data/square-map";
-export const prerender = true;
+import { publishedServiceKeys } from "../data/square-map";
+import { catalogForRequest } from "../lib/server/catalog";
+
+export const prerender = false;
+
+const { content } = await catalogForRequest();
 const preferred = "deep-tissue-swedish-massage:60";
-const serviceKey = squareServiceMap[preferred] ? preferred : (Object.keys(squareServiceMap)[0] ?? preferred);
+const published = publishedServiceKeys(content);
+const serviceKey = preferred in content.serviceVariations ? preferred : (published[0] ?? preferred);
 ---
 <BaseLayout title="Booking status | Essentials Amora" description="Live appointment booking service health." noindex>
   <section class="mx-auto max-w-2xl px-5 py-12">
