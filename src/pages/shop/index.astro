@@ -2,10 +2,12 @@
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import ProductCard from "../../components/site/ProductCard.astro";
 import SocialIcon from "../../components/site/SocialIcon.astro";
-import { products } from "../../data/products";
 import { externalLinks } from "../../data/business";
 
-export const prerender = true;
+import { pageCatalog } from "../../lib/server/catalog";
+
+export const prerender = false;
+const { products, available } = await pageCatalog(Astro.response);
 
 const jsonld = {
   "@context": "https://schema.org",
@@ -51,7 +53,7 @@ const jsonld = {
         </div>
       </div>
       <div class="grid auto-rows-fr items-stretch gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {products.map((p) => <ProductCard product={p} headingLevel="h2" />)}
+        {!available ? <p role="status">The live catalog is temporarily unavailable. Please try again shortly.</p> : !products.length ? <p>No products are currently listed.</p> : products.map((p) => <ProductCard product={p} headingLevel="h2" />)}
       </div>
     </div>
   </section>

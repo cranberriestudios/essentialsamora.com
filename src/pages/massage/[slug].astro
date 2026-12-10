@@ -1,17 +1,13 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import ServicePage from "../../components/site/ServicePage.astro";
-import { services, type Service } from "../../data/services";
+import { pageCatalog } from "../../lib/server/catalog";
 
-export const prerender = true;
-
-export function getStaticPaths() {
-  const existingPages = new Set(["deep-tissue-swedish-massage", "herbal-throw", "luminous-glow-red-light-therapy", "fragrant-flow-aromatherapy", "deep-dive"]);
-  return services.filter((service) => !existingPages.has(service.slug)).map((service) => ({ params: { slug: service.slug }, props: { service } }));
-}
-
-interface Props { service: Service }
-const { service } = Astro.props;
+export const prerender = false;
+const { services, available } = await pageCatalog(Astro.response);
+if (!available) return new Response("The live catalog is temporarily unavailable. Please try again shortly.", { status: 503, headers: { "Cache-Control": "no-store" } });
+const service = services.find((entry) => entry.slug === Astro.params.slug);
+if (!service) return Astro.redirect("/massage/", 302);
 const jsonld = {
   "@context": "https://schema.org",
   "@type": "Service",

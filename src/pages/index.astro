@@ -4,11 +4,12 @@ import ServiceCard from "../components/site/ServiceCard.astro";
 import ProductCard from "../components/site/ProductCard.astro";
 import ResponsiveImage from "../components/site/ResponsiveImage.astro";
 import SolunaLogo from "../components/site/SolunaLogo.astro";
-import { services } from "../data/services";
-import { products } from "../data/products";
 import { business } from "../data/business";
 
-export const prerender = true;
+import { pageCatalog } from "../lib/server/catalog";
+
+export const prerender = false;
+const { services, products, available } = await pageCatalog(Astro.response);
 ---
 
 <BaseLayout
@@ -58,7 +59,7 @@ export const prerender = true;
         </p>
       </div>
       <div class="grid auto-rows-fr items-stretch gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {products.map((p) => <ProductCard product={p} />)}
+        {!available ? <p role="status">The live catalog is temporarily unavailable. Please try again shortly.</p> : !products.length ? <p>No products are currently listed.</p> : products.map((p) => <ProductCard product={p} />)}
       </div>
       <p class="mt-7"><a href="/shop/" class="font-semibold text-amora-terra-deep underline decoration-amora-line underline-offset-4 hover:decoration-amora-terra">Explore the full body-care collection</a></p>
     </div>
@@ -106,7 +107,7 @@ export const prerender = true;
       </ul>
     </div>
     <div class="grid auto-rows-fr items-stretch gap-5 sm:grid-cols-2 lg:grid-cols-3">
-      {services.map((s) => <ServiceCard service={s} />)}
+      {!available ? <p role="status">The live catalog is temporarily unavailable. Please try again shortly.</p> : !services.length ? <p>No services are currently listed.</p> : services.map((s) => <ServiceCard service={s} />)}
     </div>
     <p class="mt-7"><a href="/massage/" class="font-semibold text-amora-terra-deep underline decoration-amora-line underline-offset-4 hover:decoration-amora-terra">Explore all massage services</a></p>
   </section>

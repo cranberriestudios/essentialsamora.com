@@ -253,6 +253,7 @@ export interface CatalogVariation {
     item_variation_data?: {
       price_money?: { amount?: number; currency?: string };
       service_duration?: number;
+      location_overrides?: { location_id?: string; price_money?: { amount?: number; currency?: string } }[];
     };
   };
 }
@@ -270,8 +271,9 @@ export async function getServiceVariation(env: SquareEnv, variationId: string): 
   });
   const data = res.object?.item_variation_data;
   const version = res.object?.version;
-  const amount = data?.price_money?.amount;
-  const currency = data?.price_money?.currency ?? "USD";
+  const price = data?.location_overrides?.find((override) => override.location_id === env.SQUARE_LOCATION_ID)?.price_money ?? data?.price_money;
+  const amount = price?.amount;
+  const currency = price?.currency ?? "USD";
   // Square stores durations in milliseconds
   const durationMinutes = data?.service_duration ? Math.round(data.service_duration / 60000) : NaN;
   if (!version || amount === undefined || !Number.isFinite(durationMinutes)) {
