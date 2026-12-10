@@ -6,7 +6,8 @@ import { catalogForRequest } from "../../lib/server/catalog";
 
 export const prerender = false;
 
-const { content } = await catalogForRequest();
+const { content, source } = await catalogForRequest();
+Astro.response.headers.set("X-Catalog-Source", source);
 const slug = Astro.params.slug ?? "";
 const product = productFrom(content, slug);
 if (!product) Astro.response.status = 404;
