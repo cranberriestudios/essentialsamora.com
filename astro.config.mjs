@@ -3,6 +3,21 @@ import cloudflare from "@astrojs/cloudflare";
 import vue from "@astrojs/vue";
 import sitemap from "@astrojs/sitemap";
 import tailwindcss from "@tailwindcss/vite";
+import { readFileSync } from "node:fs";
+
+// Catalog routes render on demand; the sitemap is built from the current
+// snapshot so crawlers still get a complete starting map.
+const catalogSnapshot = JSON.parse(
+  readFileSync(new URL("./src/data/square-content.generated.json", import.meta.url), "utf8"),
+);
+const catalogPages = [
+  "https://www.essentialsamora.com/",
+  "https://www.essentialsamora.com/massage/",
+  "https://www.essentialsamora.com/shop/",
+  "https://www.essentialsamora.com/book/",
+  ...Object.keys(catalogSnapshot.services).map((slug) => `https://www.essentialsamora.com/massage/${slug}/`),
+  ...Object.keys(catalogSnapshot.products).map((slug) => `https://www.essentialsamora.com/shop/${slug}/`),
+];
 
 // https://astro.build/config
 export default defineConfig({
@@ -35,6 +50,7 @@ export default defineConfig({
     vue(),
     sitemap({
       filter: (page) => !page.endsWith("/404/") && !page.endsWith("/brandkit/") && !page.endsWith("/cart/") && !page.endsWith("/booking-status/"),
+      customPages: catalogPages,
     }),
   ],
   vite: {

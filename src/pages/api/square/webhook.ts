@@ -1,6 +1,7 @@
 import type { APIRoute } from "astro";
 import { readEnv } from "../../../lib/server/env";
-import { shouldRefreshSquareContent, triggerSquareContentRefresh, verifySquareWebhook } from "../../../lib/server/webhook";
+import { invalidateCatalog } from "../../../lib/server/catalog";
+import { shouldRefreshSquareContent, verifySquareWebhook } from "../../../lib/server/webhook";
 
 export const prerender = false;
 
@@ -12,6 +13,7 @@ export const prerender = false;
  */
 export const POST: APIRoute = async ({ request }) => {
   const { env: workerEnv } = await import("cloudflare:workers");
+  const runtime = workerEnv as unknown as Env;
   let env;
   try {
     env = readEnv(workerEnv as unknown as Record<string, unknown>);
@@ -39,8 +41,16 @@ export const POST: APIRoute = async ({ request }) => {
   }
 
   let refreshTriggered: boolean | undefined;
-  if (shouldRefreshSquareContent(eventType) && env.SQUARE_CONTENT_REFRESH_URL) {
-    refreshTriggered = await triggerSquareContentRefresh(env.SQUARE_CONTENT_REFRESH_URL);
+  if (shouldRefreshSquareContent(eventType)) {
+    try {
+      await invalidateCatalog(runtime.SQUARE_CATALOG);
+      refreshTriggered = true;
+    } catch (error) {
+      console.error("Square catalog invalidation failed", {
+        kind: error instanceof Error ? error.name : "unknown",
+      });
+      refreshTriggered = false;
+    }
   }
   console.log("square webhook", { eventType, refreshTriggered });
 

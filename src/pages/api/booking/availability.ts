@@ -10,6 +10,7 @@ import {
   ServiceNotConfiguredError,
   type ServiceKey,
 } from "../../../data/square-map";
+import { catalogForRequest } from "../../../lib/server/catalog";
 
 export const prerender = false;
 
@@ -42,7 +43,8 @@ export const POST: APIRoute = async ({ request }) => {
 
   let variationId: string;
   try {
-    variationId = resolveVariationId(input.serviceKey as ServiceKey);
+    const { content } = await catalogForRequest();
+    variationId = resolveVariationId(input.serviceKey as ServiceKey, content);
   } catch (err) {
     if (err instanceof ServiceNotConfiguredError) {
       return jsonError("SERVICE_NOT_CONFIGURED", "This service is not yet bookable online.", 503);

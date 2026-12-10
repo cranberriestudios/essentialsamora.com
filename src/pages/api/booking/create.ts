@@ -21,7 +21,8 @@ import {
   searchAvailability,
   SquareApiError,
 } from "../../../lib/server/square";
-import { serviceBySlug } from "../../../data/services";
+import { serviceFrom } from "../../../data/services";
+import { catalogForRequest } from "../../../lib/server/catalog";
 import { getBookingAccessToken } from "../../../lib/server/square-oauth";
 import {
   claimOperation,
@@ -113,7 +114,8 @@ export const POST: APIRoute = async ({ request }) => {
   }
 
   const slug = input.serviceKey.split(":")[0] ?? "";
-  const service = serviceBySlug(slug);
+  const { content } = await catalogForRequest();
+  const service = serviceFrom(content, slug);
   if (!service) return jsonError("VALIDATION", "Unknown service.", 400);
 
   // A Square card nonce is transient. Excluding it lets a pending operation
@@ -148,7 +150,7 @@ export const POST: APIRoute = async ({ request }) => {
 
   let variationId: string;
   try {
-    variationId = resolveVariationId(input.serviceKey as ServiceKey);
+    variationId = resolveVariationId(input.serviceKey as ServiceKey, content);
   } catch (err) {
     if (err instanceof ServiceNotConfiguredError) {
       return jsonError("SERVICE_NOT_CONFIGURED", "This service is not yet bookable online.", 503);

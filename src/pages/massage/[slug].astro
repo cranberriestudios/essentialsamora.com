@@ -1,18 +1,17 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import ServicePage from "../../components/site/ServicePage.astro";
-import { services, type Service } from "../../data/services";
+import { serviceFrom } from "../../data/services";
+import { catalogForRequest } from "../../lib/server/catalog";
 
-export const prerender = true;
+export const prerender = false;
 
-export function getStaticPaths() {
-  const existingPages = new Set(["deep-tissue-swedish-massage", "herbal-throw", "luminous-glow-red-light-therapy", "fragrant-flow-aromatherapy", "deep-dive"]);
-  return services.filter((service) => !existingPages.has(service.slug)).map((service) => ({ params: { slug: service.slug }, props: { service } }));
-}
+const { content } = await catalogForRequest();
+const slug = Astro.params.slug ?? "";
+const service = serviceFrom(content, slug);
+if (!service) Astro.response.status = 404;
 
-interface Props { service: Service }
-const { service } = Astro.props;
-const jsonld = {
+const jsonld = service ? {
   "@context": "https://schema.org",
   "@type": "Service",
   serviceType: service.name,
@@ -22,9 +21,22 @@ const jsonld = {
   provider: { "@id": "https://www.essentialsamora.com/#soluna" },
   areaServed: "Gainesville, FL",
   offers: { "@type": "Offer", priceCurrency: "USD", price: service.priceFrom.toFixed(2) },
-};
+} : undefined;
 ---
 
-<BaseLayout title={`${service.name} in Gainesville, FL | Essentials Amora`} description={service.description} nav="massage" jsonld={jsonld}>
-  <ServicePage service={service} />
-</BaseLayout>
+{service ? (
+  <BaseLayout title={`${service.name} in Gainesville, FL | Essentials Amora`} description={service.description} nav="massage" jsonld={jsonld}>
+    <ServicePage service={service} />
+  </BaseLayout>
+) : (
+  <BaseLayout title="Session Not Found | Essentials Amora" description="This massage session is no longer offered." noindex>
+    <section class="mx-auto max-w-2xl px-5 py-24 text-center">
+      <h1 class="font-display text-5xl m-0 mb-4">This session has changed</h1>
+      <p class="text-lg text-amora-ink-soft m-0 mb-8">It is no longer offered on the website. See the current sessions or book a time.</p>
+      <div class="flex justify-center gap-3 flex-wrap">
+        <a href="/massage/" class="rounded-full bg-amora-terra px-6 py-3 font-semibold text-white no-underline hover:bg-amora-terra-deep transition-colors">Massage services</a>
+        <a href="/book/" class="rounded-full border border-amora-terra px-6 py-3 font-semibold text-amora-terra-deep no-underline">Book now</a>
+      </div>
+    </section>
+  </BaseLayout>
+)}

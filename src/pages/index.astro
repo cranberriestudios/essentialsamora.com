@@ -4,11 +4,14 @@ import ServiceCard from "../components/site/ServiceCard.astro";
 import ProductCard from "../components/site/ProductCard.astro";
 import ResponsiveImage from "../components/site/ResponsiveImage.astro";
 import SolunaLogo from "../components/site/SolunaLogo.astro";
-import { services } from "../data/services";
-import { products } from "../data/products";
+import { servicesFrom } from "../data/services";
+import { productsFrom } from "../data/products";
+import { catalogForRequest } from "../lib/server/catalog";
 import { business } from "../data/business";
 
-export const prerender = true;
+const { content } = await catalogForRequest();
+const services = servicesFrom(content);
+const products = productsFrom(content);
 ---
 
 <BaseLayout

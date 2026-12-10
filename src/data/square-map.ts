@@ -1,11 +1,13 @@
+import type { SquareCatalogContent } from "./catalog-content";
+import { snapshotCatalog } from "./catalog-content";
+
 /**
  * Site service/duration → Square Catalog service-variation mapping.
  *
  * Square Catalog is the authoritative transactional source for price,
- * duration and bookability. These IDs come from the Square inventory
- * step (docs/MIGRATION.md, step 6). Square variation IDs are identifiers,
- * not secrets — but EMPTY values fail closed: booking refuses to proceed
- * until the real IDs are populated (see tests + Worker validation).
+ * duration and bookability. The published map is derived from the active
+ * catalog (Square at runtime, checked-in snapshot at build time). Resolution
+ * fails CLOSED: unknown or unpublished keys are never guessed.
  */
 export interface SquareServiceTarget {
   /** Catalog ITEM_VARIATION id for this service + duration */
@@ -14,19 +16,9 @@ export interface SquareServiceTarget {
 
 export type ServiceKey = `${string}:${number}`;
 
-const configuredServiceMap: Record<ServiceKey, SquareServiceTarget> = {
-  "deep-tissue-swedish-massage:60": { variationId: "Y2MPNYB7O5XEKWGJQW3DGZIK" },
-  "deep-tissue-swedish-massage:120": { variationId: "SQYFVZOK2SNOCS6NQZC56YS7" },
-  "herbal-throw:60": { variationId: "WAIWMX3RL3GOMLMMMR2VCLY2" },
-  "luminous-glow-red-light-therapy:60": { variationId: "OHFTC3ETDW443EOAPXHJKJ5W" },
-  "fragrant-flow-aromatherapy:60": { variationId: "IFM3JVK5MHXLN7JTB72H2744" },
-  "deep-dive:120": { variationId: "X2376IX3GWBFR5JWYMUNK2VM" },
-};
-
-export const squareServiceMap: Record<ServiceKey, SquareServiceTarget> = {
-  ...(squareContent.syncedAt ? {} : configuredServiceMap),
-  ...(squareContent.serviceVariations as Record<ServiceKey, SquareServiceTarget>),
-};
+/** Snapshot view, retained for build-time compatibility and tests. */
+export const squareServiceMap: Record<ServiceKey, SquareServiceTarget> =
+  snapshotCatalog.serviceVariations as Record<ServiceKey, SquareServiceTarget>;
 
 export class ServiceNotConfiguredError extends Error {
   constructor(public readonly key: ServiceKey) {
@@ -35,13 +27,17 @@ export class ServiceNotConfiguredError extends Error {
   }
 }
 
-export function isConfiguredKey(key: ServiceKey): boolean {
-  return Boolean(squareServiceMap[key]?.variationId);
+export function isConfiguredKey(key: ServiceKey, content: SquareCatalogContent = snapshotCatalog): boolean {
+  return Boolean(content.serviceVariations[key]?.variationId);
 }
 
-export function resolveVariationId(key: ServiceKey): string {
-  const target = squareServiceMap[key];
+export function resolveVariationId(key: ServiceKey, content: SquareCatalogContent = snapshotCatalog): string {
+  const target = content.serviceVariations[key];
   if (!target?.variationId) throw new ServiceNotConfiguredError(key);
   return target.variationId;
 }
-import squareContent from "./square-content.generated.json";
+
+/** Every currently published service/duration key. */
+export function publishedServiceKeys(content: SquareCatalogContent = snapshotCatalog): ServiceKey[] {
+  return Object.keys(content.serviceVariations) as ServiceKey[];
+}

@@ -3,11 +3,14 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import BookingFlow from "../components/booking/BookingFlow.vue";
 import PolicyBlock from "../components/site/PolicyBlock.astro";
 import SolunaLogo from "../components/site/SolunaLogo.astro";
-import { services } from "../data/services";
+import { servicesFrom } from "../data/services";
+import { catalogForRequest } from "../lib/server/catalog";
 import { business } from "../data/business";
 
-export const prerender = true;
+export const prerender = false;
 
+const { content } = await catalogForRequest();
+const services = servicesFrom(content);
 const preselect = Astro.url.searchParams.get("service") ?? undefined;
 const flowServices = services.map((s) => ({
   slug: s.slug,

@@ -50,14 +50,14 @@ describe("Square website content", () => {
       image("PRODUCT-IMAGE", "https://items-images-production.s3.us-west-2.amazonaws.com/product.jpg"),
     ], locationId);
 
-    expect(result.services["item-service"]).toMatchObject({
+    expect(result.services["moon-flow-massage"]).toMatchObject({
       name: "Moon Flow Massage",
       durations: [60],
       priceLabel: "$95 · 1 hr",
     });
-    expect(result.serviceVariations["item-service:60"]).toEqual({ variationId: "SERVICE-VARIATION" });
-    expect(result.products["item-product"]).toMatchObject({ name: "Calm Balm", price: 27.5, size: "1 oz" });
-    expect(result.productVariations["item-product"]).toBe("PRODUCT-VARIATION");
+    expect(result.serviceVariations["moon-flow-massage:60"]).toEqual({ variationId: "SERVICE-VARIATION" });
+    expect(result.products["calm-balm"]).toMatchObject({ name: "Calm Balm", price: 27.5, size: "1 oz" });
+    expect(result.productVariations["calm-balm"]).toBe("PRODUCT-VARIATION");
   });
 
   it("does not publish items absent from the configured office", () => {
@@ -91,5 +91,72 @@ describe("Square website content", () => {
 
     expect(result.products["de-blest-body-butter"].image).toBe("/assets/img/products/de-blest-body-butter");
     expect(result.products["de-blest-body-butter"].size).toBeUndefined();
+  });
+
+  it("publishes a service added in Square without owner copy or photography", () => {
+    const resetVariation = variation("RESET-VARIATION", "RESET", 11500, 90, "Regular");
+    const result = normalizeSquareContent([{
+      id: "RESET",
+      type: "ITEM",
+      present_at_all_locations: true,
+      item_data: {
+        name: "90 Min Reset ",
+        product_type: "APPOINTMENTS_SERVICE",
+        variations: [resetVariation],
+      },
+    }, resetVariation], locationId);
+
+    expect(result.services["90-min-reset"]).toMatchObject({
+      name: "90 Min Reset",
+      durations: [90],
+      priceFrom: 115,
+      priceLabel: "$115 · 90 min",
+      image: "/assets/img/services/treatment-room",
+    });
+    expect(result.services["90-min-reset"].description).toContain("90 min");
+    expect(result.serviceVariations["90-min-reset:90"]).toEqual({ variationId: "RESET-VARIATION" });
+  });
+
+  it("honors Square visibility and booking toggles", () => {
+    const visibleVariation = variation("VISIBLE-VARIATION", "VISIBLE", 5000, 60);
+    const hiddenVariation = variation("HIDDEN-VARIATION", "HIDDEN", 5000, 60);
+    const offVariation = variation("OFF-VARIATION", "OFF", 5000, 60);
+    offVariation.item_variation_data.available_for_booking = false;
+    const result = normalizeSquareContent([{
+      id: "VISIBLE",
+      type: "ITEM",
+      present_at_all_locations: true,
+      item_data: {
+        name: "Visible Session",
+        description_plaintext: "On the website.",
+        product_type: "APPOINTMENTS_SERVICE",
+        variations: [visibleVariation],
+      },
+    }, visibleVariation, {
+      id: "HIDDEN",
+      type: "ITEM",
+      present_at_all_locations: true,
+      item_data: {
+        name: "Hidden Session",
+        description_plaintext: "Not on the website.",
+        product_type: "APPOINTMENTS_SERVICE",
+        ecom_visibility: "HIDDEN",
+        variations: [hiddenVariation],
+      },
+    }, hiddenVariation, {
+      id: "OFF",
+      type: "ITEM",
+      present_at_all_locations: true,
+      item_data: {
+        name: "Unbookable Session",
+        description_plaintext: "Switched off in Square.",
+        product_type: "APPOINTMENTS_SERVICE",
+        variations: [offVariation],
+      },
+    }, offVariation], locationId);
+
+    expect(result.services["visible-session"]).toBeDefined();
+    expect(result.services["hidden-session"]).toBeUndefined();
+    expect(result.services["unbookable-session"]).toBeUndefined();
   });
 });

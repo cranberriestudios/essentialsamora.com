@@ -3,6 +3,7 @@ import { storeQuoteRequestSchema } from "../../../lib/contracts/store";
 import { readEnv, ConfigurationError } from "../../../lib/server/env";
 import { SquareApiError } from "../../../lib/server/square";
 import { ProductUnavailableError, quoteProducts } from "../../../lib/server/store";
+import { catalogForRequest } from "../../../lib/server/catalog";
 
 export const prerender = false;
 
@@ -11,7 +12,8 @@ export const POST: APIRoute = async ({ request }) => {
   try {
     const env = readEnv(workerEnv as unknown as Record<string, unknown>);
     const input = storeQuoteRequestSchema.parse(await request.json());
-    return Response.json(await quoteProducts(env, input.items), {
+    const { content } = await catalogForRequest();
+    return Response.json(await quoteProducts(env, input.items, content), {
       headers: { "Cache-Control": "no-store" },
     });
   } catch (error) {

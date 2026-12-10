@@ -1,10 +1,13 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import CartView from "../components/shop/CartView.vue";
-import { products } from "../data/products";
+import { productsFrom } from "../data/products";
+import { catalogForRequest } from "../lib/server/catalog";
 
-export const prerender = true;
+export const prerender = false;
 
+const { content } = await catalogForRequest();
+const products = productsFrom(content);
 const productSummaries = products.map(({ slug, name, price, size, image, cbd }) => ({ slug, name, price, size, image, cbd }));
 ---
 

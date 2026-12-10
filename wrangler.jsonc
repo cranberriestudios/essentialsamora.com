@@ -10,12 +10,27 @@
     "binding": "ASSETS",
     "directory": "./dist",
     "not_found_handling": "404-page",
-    "run_worker_first": ["/api/*"]
+    // Catalog-driven pages render on demand so Square changes appear without a
+    // rebuild. Static assets keep the fast asset path.
+    "run_worker_first": [
+      "/api/*",
+      "/",
+      "/massage/*",
+      "/shop/*",
+      "/book/*",
+      "/cart/*",
+      "/booking-status/*"
+    ]
   },
   "observability": { "enabled": true },
   "kv_namespaces": [
     {
       "binding": "SQUARE_BOOKING_OAUTH",
+      "id": "be35f2bbce8e48ccbefa8f98e793fa26"
+    },
+    {
+      // Runtime catalog cache. Same namespace, distinct key prefix from OAuth.
+      "binding": "SQUARE_CATALOG",
       "id": "be35f2bbce8e48ccbefa8f98e793fa26"
     }
   ],
