@@ -13,6 +13,12 @@ export interface Service {
   /** Display-only cached price, in USD. Square Catalog is authoritative. */
   priceLabel: string;
   priceFrom: number;
+  /**
+   * True only when Square explicitly marks every published variation as
+   * available for booking. False/missing means the studio takes the booking
+   * by phone instead of showing a flow Square will reject.
+   */
+  bookableOnline?: boolean;
   /** ResponsiveImage stem (no extension) — derivatives generated from media/originals. */
   image: string;
   imageAlt: string;

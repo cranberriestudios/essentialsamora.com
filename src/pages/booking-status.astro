@@ -9,8 +9,12 @@ export const prerender = false;
 const { content, source } = await catalogForRequest();
 Astro.response.headers.set("X-Catalog-Source", source);
 const preferred = "deep-tissue-swedish-massage:60";
-const published = publishedServiceKeys(content);
-const serviceKey = preferred in content.serviceVariations ? preferred : (published[0] ?? preferred);
+const published = publishedServiceKeys(content).filter(
+  (key) => content.services[key.split(":")[0] ?? ""]?.bookableOnline !== false,
+);
+const serviceKey = preferred in content.serviceVariations && published.includes(preferred)
+  ? preferred
+  : (published[0] ?? preferred);
 ---
 <BaseLayout title="Booking status | Essentials Amora" description="Live appointment booking service health." noindex>
   <section class="mx-auto max-w-2xl px-5 py-12">

@@ -63,7 +63,10 @@ Square item has no image; new services fall back to the studio photograph so a
 Square-only addition is publishable. New products still require an image,
 description, fixed price, and location-visible variation. Square's
 `ecom_visibility`, `is_archived`, `available_for_booking`, and `sellable`
-switches are honored.
+switches are honored. A service is offered for online booking only when Square
+explicitly marks every published variation as available for booking; otherwise
+the site keeps the service visible with a call-to-book action, so a
+half-configured Square item never produces a booking flow that Square rejects.
 
 ## Authentication
 
